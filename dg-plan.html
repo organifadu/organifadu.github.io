@@ -658,7 +658,7 @@ function sim(over){
     if(id==='OPT'){pend.push({at:e.k==='c1'?e.y+'f7':e.y+'f12',o:3,d:e.k==='c1'?D(e.y,7,3):e.r[1]});return}
     const m=by[id],an=AN.has(id);prog.add(id);pend.push({at:an||e.k==='c2'?e.y+'f12':e.y+'f7',id,d:an||e.k==='c2'?e.r[1]:D(e.y,7,3)})});
   }
-  if(e.k!=='f'&&!S1.cur.length){const cnt={};CORE.forEach(m=>{if(!vz(m)||S(st,m.id)||prog.has(m.id))return;m.f.forEach(i=>{if(S(st,i)!==2)cnt[i]=(cnt[i]||0)+1})});S1.blk=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).slice(0,3)}
+  if(e.k!=='f'&&!S1.cur.length){const cnt={};CORE.forEach(m=>{if(!vz(m)||S(st,m.id)||prog.has(m.id))return;m.f.forEach(i=>{if(S(st,i)!==2)cnt[i]=(cnt[i]||0)+1});if(m.cb)CORE.forEach(x=>{if(x.y===m.cb&&S(st,x.id)!==2)cnt[x.id]=(cnt[x.id]||0)+1})});S1.blk=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).slice(0,3);S1.cbc=Object.keys(cnt).some(i=>by[i]&&by[i].y==='1')}
   if(e.k!=='f'&&e.k!=='v')S1.fit=fit([...S1.cont,...S1.cur],e.k==='c1'?'1':'2',cfg.sl);
   steps.push(S1);
  }
@@ -780,7 +780,7 @@ function per(s,f,md){const e=s.e,pid=e.id,cfg=P.pl[pid]||{};PS[pid]=s;const ro=m
  if(s.fit&&(!s.fit.ok||s.fit.dob))body+=`<div class="npn"><i${s.fit.ok?` class="hw"`:""}></i>${esc(fitTxt(s.fit))}</div>`;
  if(s.cur.some(x=>x==='OPT'||x==='OPTA')&&MAIN.steps.find(x=>x.e.k==='c1'||x.e.k==='c2')===s)body+=`<div class="npn"><i class="hw"></i>elegí cuál optativa vas a cursar antes de inscribirte: tocá el lugar "Opt"</div>`;
  if(s.fb)body+=`<div class="empty">${s.fb}</div>`;
- if(!s.opts.length&&!s.cur.length)body+=`<div class="empty">${(s.blk||[]).length?'Para destrabar más te falta aprobar '+esc(list(s.blk))+'. ':''}${e.k==='v'?(s.lv?'No hay '+(s.lv===2?'anuales':'cuatrimestrales')+' de verano que puedas cursar.':'Verano libre.'):s.cont.length?'Solo seguís con las anuales.':'No hay materias disponibles para cursar.'}</div>`;
+ if(!s.opts.length&&!s.cur.length)body+=`<div class="empty">${s.cbc?'Para destrabar más te falta terminar el CBC. ':(s.blk||[]).length?'Para destrabar más te falta aprobar '+esc(list(s.blk))+'. ':''}${e.k==='v'?(s.lv?'No hay '+(s.lv===2?'anuales':'cuatrimestrales')+' de verano que puedas cursar.':'Verano libre.'):s.cont.length?'Solo seguís con las anuales.':'No hay materias disponibles para cursar.'}</div>`;
  if(!s.opts.length&&s.cont.length&&!s.cur.length)body=rowC([],0,true,'')+body;
  return `<div class="per ed ${e.k}"><div class="ph"><div class="t">${PN[e.k]}</div></div><div class="ctl">${ctl}</div>${calP?'':calH}${body}${wins(f)}<div class="acts">${md==='edit'&&CONF?`<p class="conf">Esto cambia ${esc(PN[e.k].toLowerCase())} ${e.y}. Las etapas que vienen después se van a recalcular según su modo.</p><button class="pill" data-ecancel>Volver</button><button class="pill on" data-econf="${pid}">Guardar igual</button>`:`<button class="pill on big" ${md==='edit'?`data-esave="${pid}"`:`data-close="${pid}"`}>Guardar</button>`}</div></div>`;
 }

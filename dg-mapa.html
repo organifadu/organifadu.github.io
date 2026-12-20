@@ -305,7 +305,7 @@ body.trun #sydot{opacity:0}#tgl{position:fixed;inset:0;z-index:95;background:col
 #tan{opacity:0;transition:opacity .35s ease}#tan.on{opacity:1}#tan svg{opacity:1}#tan #tat{opacity:1;transform:none!important}#tan #tat.sw{opacity:0}
 body.trun.fs #fsinfo.has{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 134px)}
 body.trun #syb,body.trun #hbar,body.trun #fsbar,body.trun #lg{opacity:0;pointer-events:none;transition:opacity .35s ease}body.trun #stg{transition:opacity .35s ease}#tat{transition:opacity .25s ease!important}
-</style></head>
+body.nopl #syb,body.nopl #sydot{display:none!important}</style></head>
 <body>
 <header class="band">
 <div class="wrap mnw">
@@ -395,7 +395,8 @@ const hGo=(from,to)=>{if(!from.length)return;to.push(HC);if(to.length>5)to.shift
 const SYK='dg-correl-sync';
 const canon=v=>v&&typeof v==='object'?(Array.isArray(v)?'['+v.map(canon).join(',')+']':'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}'):JSON.stringify(v);
 const syC=(a,b,c)=>canon({st:a||{},nt:b||{},op:c||[]});
-const syUpd=()=>{const b=document.getElementById('syb'),d=document.getElementById('sydot');if(!b)return;let k=null;try{k=JSON.parse(localStorage.getItem(SYK)||'null')}catch(e){}
+const hasPlan=()=>{try{const p=JSON.parse(localStorage.getItem('dg-plan-v1')||'null');if(!p)return false;return (p.closed||[]).length>0||(p.plans||[]).some(x=>(x.closed||[]).length>0)}catch(e){return false}};
+const syUpd=()=>{const b=document.getElementById('syb'),d=document.getElementById('sydot');if(!b)return;document.body.classList.toggle('nopl',!hasPlan());let k=null;try{k=JSON.parse(localStorage.getItem(SYK)||'null')}catch(e){}
  const dirty=!!k&&syC(k.st,k.nt,k.op)!==syC(st,nt,OP);b.classList.toggle('dirty',dirty);d.classList.toggle('on',dirty);if(!dirty)b.classList.remove('open')};
 const save=()=>{if(window.__TUT!==undefined){syUpd&&0;return}hRec();try{const v=JSON.stringify({st,coh,sel,nt,op:OP,stats:STATS});localStorage.setItem(KEY,v);let k=null;try{k=JSON.parse(localStorage.getItem(SYK)||'null')}catch(e){}if(Object.keys(st).length&&(!k||!k.st||!Object.keys(k.st).length))localStorage.setItem(SYK,v)}catch(e){}syUpd()};
 const vz=m=>!(m.coh&&coh==='old');
