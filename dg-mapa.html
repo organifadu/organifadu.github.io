@@ -786,10 +786,12 @@ document.getElementById('mnx').addEventListener('click',()=>document.body.classL
    const sx=tl-8,sy=tt+12,ex=p.x,ey=p.y-14;P=[sx,sy,ex,sy,ex,ey-36,ex,ey]}
   else if(sd==='nl'){const bx=AT.box&&AT.box();const x0=(bx?bx.right:p.x+60)+26;tx.style.width=Math.max(150,Math.min(250,W-x0-16))+'px';const tw=tx.offsetWidth;tl=Math.min(W-16-tw,x0);tt=p.y-40;
    const sx=tl-10,sy=tt+11,ex=p.x,ey=p.y-12;P=[sx,sy,ex+14,sy,ex,sy,ex,ey]}
-  else if(sd==='sr'){tx.style.width=Math.max(150,Math.min(210,W-p.x-66))+'px';const th=tx.offsetHeight;tl=Math.min(W-16-tx.offsetWidth,p.x+50);tt=Math.min(H-150-th,p.y-24);
-   const sx=tl-6,sy=tt+10,ex=p.x+10,ey=p.y-3;P=[sx,sy,sx-14,sy,ex+16,ey-4,ex,ey]}
-  else if(sd==='above'){tx.style.width='';const tw=tx.offsetWidth,th=tx.offsetHeight;tl=Math.max(24,Math.min(W-24-tw,W/2-tw/2));tt=AT.box().top-th-56;
-   const sx=Math.max(tl+16,Math.min(tl+tw-16,p.x)),sy=tt+th+10,ex=p.x,ey=p.y-8;P=[sx,sy,sx,sy+34,ex,ey-34,ex,ey]}
+  else if(sd==='nl2'){const bx=AT.box&&AT.box();const x0=(bx?bx.right:p.x+60)+26;tx.style.width=Math.max(150,Math.min(250,W-x0-16))+'px';const tw=tx.offsetWidth;tl=Math.min(W-16-tw,x0);tt=Math.max(16,p.y-30);
+   const sx=tl-10,sy=tt+11,ex=p.x+3,ey=p.y-10;P=[sx,sy,ex+24,sy,ex+4,sy+4,ex,ey]}
+  else if(sd==='sr'){tx.style.width=Math.max(150,Math.min(210,W-p.x-66))+'px';const th=tx.offsetHeight;tl=Math.min(W-16-tx.offsetWidth,p.x+62);tt=Math.min(H-150-th,p.y-24);
+   const sx=tl-8,sy=tt+11,ex=p.x+9,ey=p.y-1;P=[sx,sy,sx-16,sy,ex+18,ey,ex,ey]}
+  else if(sd==='above'){tx.style.width='';const tw=tx.offsetWidth,th=tx.offsetHeight;tl=Math.max(24,Math.min(W-24-tw,W/2-tw/2));tt=Math.min(AT.box().top,p.y-6)-th-38;
+   const sx=Math.max(tl+16,Math.min(tl+tw-16,p.x)),sy=tt+th+8,ex=p.x,ey=p.y-8;P=[sx,sy,sx,sy+(ey-sy)*.45,ex,ey-(ey-sy)*.45,ex,ey]}
   else{tx.style.width='';const tw=tx.offsetWidth,th=tx.offsetHeight;tl=Math.max(24,Math.min(W-24-tw,W/2-tw/2));tt=Math.min(H-190-th,Math.max(p.y+80,H*.62));
    tx.style.left=tl+'px';tx.style.top=tt+'px';const bt=tx.querySelector('b'),br=bt?bt.getBoundingClientRect():{right:tl+tw/2,top:tt,height:20};
    const sx=br.right+10,sy=br.top+br.height/2,ex=p.x,ey=p.y+10;P=[sx,sy,sx+46,sy,ex,ey+60,ex,ey]}
@@ -815,7 +817,7 @@ document.getElementById('mnx').addEventListener('click',()=>document.body.classL
   const arw=()=>{const g=document.getElementById('arr');const p=g&&g.querySelector('path,polyline,line');if(!p)return null;try{const L=p.getTotalLength(),q=p.getPointAtLength(L*.55),m=p.getScreenCTM();return {x:q.x*m.a+q.y*m.c+m.e,y:q.x*m.b+q.y*m.d+m.f}}catch(e){return null}};
   let run=true;const lp=()=>{if(!run)return;drawNote();requestAnimationFrame(lp)};lp();
   const N=[['<b>Cursada requerida</b><small>El circulito hueco marca una materia cuya cursada tenés que aprobar para poder cursar la seleccionada.</small>',dot('C2'),'sr'],
-   ['<b>Final requerido</b><small>El círculo lleno marca una materia cuyo final tenés que aprobar para poder cursar la seleccionada.</small>',dot('DG2'),'nl',()=>ndR('DG2')],
+   ['<b>Final requerido</b><small>El círculo lleno marca una materia cuyo final tenés que aprobar para poder cursar la seleccionada.</small>',dot('DG2'),'nl2',()=>ndR('DG2')],
    ['<b>Final para rendir</b><small>La flecha sale de la materia cuyo final tenés que aprobar para promocionar o rendir el final de la seleccionada.</small>',arw,'above',()=>U(['H1','H2'].map(ndR))]];
   blk.classList.add('on');
   for(const [t,g,sd,bx] of N){if(t.includes('Final para rendir')){an.classList.remove('on');AT=null;await wt(260);sel='H2';paint();setHS(true);await wt(600)}await note(t,g,sd,bx);nx2.classList.add('on');await new Promise(res=>nx2.addEventListener('click',e=>{e.stopPropagation();res()},{once:true}));nx2.classList.remove('on')}
