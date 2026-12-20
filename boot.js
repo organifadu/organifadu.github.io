@@ -67,7 +67,7 @@ html.fb-espera body{visibility:hidden}
  font-family:'Hanken Grotesk',system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
 #fbLogin .c{max-width:400px;margin:0 auto;padding:max(56px,env(safe-area-inset-top)) 22px 40px;display:flex;flex-direction:column;gap:12px}
 #fbLogin img{width:72px;height:72px;border-radius:18px;align-self:center;margin-bottom:6px}
-#fbLogin h1{margin:0;text-align:center;font-size:28px;font-weight:600;letter-spacing:-.01em}
+#fbLogin h1{margin:0 0 18px;text-align:center;font-size:28px;font-weight:600;letter-spacing:-.01em}
 #fbLogin .s{margin:0 0 12px;text-align:center;color:#a5a5a1;font-size:15.5px;line-height:1.4}
 #fbLogin button,#fbLogin input{font:inherit;box-sizing:border-box;width:100%}
 #fbLogin .g{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border:0;border-radius:999px;background:#fff;color:#1f1f1f;font-size:17px;font-weight:600}
@@ -119,7 +119,6 @@ function mostrarLogin() {
   w.innerHTML = `<div class="c">
     <img src="icon-180.png" alt="">
     <h1>Organifadu</h1>
-    <p class="s">Entrá para guardar tu avance en la carrera y verlo desde cualquier dispositivo.</p>
     <button class="g" id="fbG" type="button">${GOOGLE}Continuar con Google</button>
     <div class="o"><span>o con tu email</span></div>
     <form id="fbF" novalidate>
