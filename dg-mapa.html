@@ -283,7 +283,7 @@ body.fs #gw{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 242px);height:au
 #ttx small{display:block;font-size:14px;font-weight:500;color:var(--mut);margin-top:6px}
 #tov.on #ttx{opacity:1;transform:none}
 body.trun #sydot{opacity:0}#tgl{position:fixed;inset:0;z-index:95;background:color-mix(in srgb,var(--vl,#000) 62%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);opacity:0;pointer-events:none;transition:opacity .45s ease}
-#tgl.on{opacity:1;pointer-events:auto}
+#tgl.on{opacity:1;pointer-events:auto}#tgl.lite{-webkit-backdrop-filter:none;backdrop-filter:none;background:color-mix(in srgb,var(--vl,#000) 95%,transparent)}
 #stg{transition:opacity .3s}body.trun #stg{opacity:0;pointer-events:none}
 #g .fl{transition:opacity .3s}body.tcol #g .fl{opacity:0}
 #tpn{position:fixed;inset:0;z-index:96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;padding:0 22px;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .4s ease,transform .4s ease}
@@ -725,7 +725,9 @@ document.getElementById('mnx').addEventListener('click',()=>document.body.classL
  const loop=()=>{if(I<0)return;try{arrow()}catch(e){}if(!CHK)CHK=setInterval(chk,100);RAF=requestAnimationFrame(loop)};
  const say=t=>{ov.classList.remove('on');setTimeout(()=>{document.getElementById('ttx').innerHTML=t;arrow();const pa=document.getElementById('tarw');try{pa.style.setProperty('--L',Math.ceil(pa.getTotalLength()+4))}catch(e){}requestAnimationFrame(()=>ov.classList.add('on'))},I>0?260:0)};
  // Si la página se recarga con el tutorial a medias (sincronización de la cuenta, o el teléfono que la recarga por memoria), retoma desde lo ya hecho: no repite el primer paso.
- const ssK=k=>'dg-tut-mapa:'+k,ssG=k=>{try{return sessionStorage.getItem(ssK(k))}catch(e){return null}},ssS=k=>{try{sessionStorage.setItem(ssK(k),'1')}catch(e){}},ssD=()=>{try{sessionStorage.removeItem(ssK('p1'));sessionStorage.removeItem(ssK('done'))}catch(e){}};
+ // Se guarda en localStorage con la hora: si el teléfono cierra la página por memoria y la recarga, sessionStorage se pierde.
+ // p1 = primer paso hecho (vale 3 min); done = terminado (vale 1 min, para no volver a abrirlo si recarga justo al final).
+ const ssK=k=>'dg-tut-mapa:'+k,SSM={p1:18e4,done:6e4},ssG=k=>{try{const t=+localStorage.getItem(ssK(k));return t>0&&Date.now()-t<SSM[k]}catch(e){return false}},ssS=k=>{try{localStorage.setItem(ssK(k),String(Date.now()))}catch(e){}},ssD=()=>{try{localStorage.removeItem(ssK('p1'));localStorage.removeItem(ssK('done'))}catch(e){}};
  // Mientras dura el paso de mantener apretado, el mapa queda fijo: sin zoom ni deslizamiento.
  let TLK=false;const lock=on=>{TLK=on;gw.style.overflow=on?'hidden':''};
  {const blkE=e=>{if(!TLK)return;if(e.type==='touchstart'&&e.touches.length<2)return;if(e.cancelable)e.preventDefault();e.stopImmediatePropagation()};['touchstart','touchmove','wheel','gesturestart','gesturechange'].forEach(t=>addEventListener(t,blkE,{capture:true,passive:false}))}
@@ -745,7 +747,8 @@ document.getElementById('mnx').addEventListener('click',()=>document.body.classL
  let pn=document.createElement('div');pn.id='tpn';document.body.appendChild(pn);
  const panel=k=>new Promise(res=>{const p=PANELS[k];pn.innerHTML=`<div class="row" style="--n:${p.n}">${p.it.map(([g,t,d])=>`<div class="it">${g}<span>${t}<small>${d}</small></span></div>`).join('')}</div><button type="button" class="nx">Siguiente</button>`;
   requestAnimationFrame(()=>pn.classList.add('on'));pn.querySelector('.nx').addEventListener('click',e=>{e.stopPropagation();pn.classList.remove('on');setTimeout(res,380)},{once:true})});
- const finish=async()=>{I=-1;cancelAnimationFrame(RAF);ov.classList.remove('on');blk.classList.add('on');await new Promise(r=>setTimeout(r,450));
+ // Sin un segundo desenfoque encima del vidrio: dos desenfoques a pantalla completa sobre el mapa ampliado pesan mucho en el iPhone.
+ const finish=async()=>{I=-1;cancelAnimationFrame(RAF);ov.classList.remove('on');blk.classList.add('on');gl.classList.add('lite');await new Promise(r=>setTimeout(r,450));
   gl.classList.add('on');await new Promise(r=>setTimeout(r,480));unsel();blk.classList.remove('on');
   const pr=panel(0);setTimeout(()=>{setZ(zMin());padOff();gw.scrollLeft=0;gw.scrollTop=0},120);await pr;
   for(let k=1;k<PANELS.length;k++)await panel(k);
@@ -818,7 +821,7 @@ document.getElementById('mnx').addEventListener('click',()=>document.body.classL
  const start=async()=>{if(window.__TUT)return;document.body.classList.remove('menu');try{localStorage.setItem('dg-tut-mapa','1')}catch(e){}window.__TUT=1;SV=JSON.parse(JSON.stringify({st,nt,OP,pA3}));document.body.classList.add('trun');if(svg.classList.contains('hs'))unsel();st={};nt={};OP=[];opBuild();pA3=0;shown=null;paint();setZ(zMin());gw.scrollLeft=0;gw.scrollTop=0;
   blk.classList.add('on');await new Promise(r=>setTimeout(r,700));
   const P0=[gw.style.paddingLeft,gw.style.paddingRight,gw.style.paddingBottom];padOn();
-  await zoomTo(ZT,true,900);sel=X;paint();setHS(true);await new Promise(r=>setTimeout(r,450));blk.classList.remove('on');const rs=ssG('p1');lock(!rs);step(rs?STEPS.length:0);cancelAnimationFrame(RAF);loop()};
+  const rs=ssG('p1');if(!rs){await zoomTo(ZT,true,900);sel=X;paint();setHS(true);await new Promise(r=>setTimeout(r,450))}blk.classList.remove('on');lock(!rs);step(rs?STEPS.length:0);cancelAnimationFrame(RAF);loop()};
  document.getElementById('tutb').addEventListener('click',e=>{e.stopPropagation();ssD();start()});
  // TEMPORAL (20 dic, pedido del usuario para probarlo): el tutorial aparece siempre al abrir el mapa. Volver a "una sola vez" quitando el true.
  {let seen=null;try{seen=localStorage.getItem('dg-tut-mapa')}catch(e){}if((true&&!ssG('done'))||!seen)setTimeout(start,700)}}
