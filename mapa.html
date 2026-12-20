@@ -743,12 +743,15 @@ document.getElementById('mnx').addEventListener('click',()=>document.body.classL
  // Si la página se recarga con el tutorial a medias (sincronización de la cuenta, o el teléfono que la recarga por memoria), retoma desde lo ya hecho: no repite el primer paso.
  // Se guarda en localStorage con la hora: si el teléfono cierra la página por memoria y la recarga, sessionStorage se pierde.
  // p1 = primer paso hecho (vale 3 min); done = terminado (vale 1 min, para no volver a abrirlo si recarga justo al final).
- const ssK=k=>'arq-tut-mapa:'+k,SSM={p1:18e4,done:6e4},ssG=k=>{try{const t=+localStorage.getItem(ssK(k));return t>0&&Date.now()-t<SSM[k]}catch(e){return false}},ssS=k=>{try{localStorage.setItem(ssK(k),String(Date.now()))}catch(e){}},ssD=()=>{try{localStorage.removeItem(ssK('p1'));localStorage.removeItem(ssK('done'));localStorage.removeItem(ssK('i'))}catch(e){}};
+ const TL=(()=>{const K='arq-tut-log',pg=location.pathname.split('/').pop();let tmr=0;const up=async()=>{try{const c=window.claude;if(!c||!c.use)return;const db=await c.use('db'),u=await c.use('user'),id=u&&await u.id();if(db&&id)await db.doc('data/users/'+id+'/tut-log').set({v:localStorage.getItem(K)||'[]'})}catch(e){}};
+  return ev=>{try{const a=JSON.parse(localStorage.getItem(K)||'[]');a.push([new Date().toISOString().slice(11,23),pg,ev]);localStorage.setItem(K,JSON.stringify(a.slice(-80)))}catch(e){}clearTimeout(tmr);tmr=setTimeout(up,1500)}})();
+ TL('carga');addEventListener('pagehide',()=>TL('pagehide'));document.addEventListener('visibilitychange',()=>TL('visible '+document.visibilityState));
+ const ssK=k=>'arq-tut-mapa:'+k,SSM={p1:6e4,done:6e4},ssG=k=>{try{const t=+localStorage.getItem(ssK(k));return t>0&&Date.now()-t<SSM[k]}catch(e){return false}},ssS=k=>{try{localStorage.setItem(ssK(k),String(Date.now()))}catch(e){}},ssD=()=>{try{localStorage.removeItem(ssK('p1'));localStorage.removeItem(ssK('done'));localStorage.removeItem(ssK('i'))}catch(e){}};
  // Mientras dura el paso de mantener apretado, el mapa queda fijo: sin zoom ni deslizamiento.
  let TLK=false;const lock=on=>{TLK=on;gw.style.overflow=on?'hidden':''};
  {const blkE=e=>{if(!TLK)return;if(e.type==='touchstart'&&e.touches.length<2)return;if(e.cancelable)e.preventDefault();e.stopImmediatePropagation()};['touchstart','touchmove','wheel','gesturestart','gesturechange'].forEach(t=>addEventListener(t,blkE,{capture:true,passive:false}))}
- const step=i=>{I=i;if(i>=STEPS.length){ssS('p1');lock(false);return finish()}try{localStorage.setItem(ssK('i'),i+':'+Date.now())}catch(e){}say(STEPS[i][0])};
- const ssI=()=>{try{const [a,t]=(localStorage.getItem(ssK('i'))||'').split(':');return Date.now()-(+t||0)<18e4?(+a||0):0}catch(e){return 0}};
+ const step=i=>{I=i;TL('paso '+i+' S='+S(X));if(i>=STEPS.length){ssS('p1');lock(false);return finish()}try{localStorage.setItem(ssK('i'),i+':'+Date.now())}catch(e){}say(STEPS[i][0])};
+ const ssI=()=>{try{const [a,t]=(localStorage.getItem(ssK('i'))||'').split(':');return Date.now()-(+t||0)<6e4?(+a||0):0}catch(e){return 0}};
  const padOn=()=>{const sl=gw.scrollLeft,st0=gw.scrollTop,W=innerWidth,H=innerHeight,a=svg.getBoundingClientRect();gw.style.paddingLeft=W/2+'px';gw.style.paddingRight=W/2+'px';gw.style.paddingBottom=H/2+'px';const b=svg.getBoundingClientRect();gw.scrollLeft=sl+(b.left-a.left);gw.scrollTop=st0+(b.top-a.top)};
  const padOff=()=>{const a=svg.getBoundingClientRect();gw.style.paddingLeft='';gw.style.paddingRight='';gw.style.paddingBottom='';const b=svg.getBoundingClientRect();gw.scrollLeft+=b.left-a.left;gw.scrollTop+=b.top-a.top};
  const C=(c,k)=>{const col=c==='o'?'var(--or)':'var(--bl)',dim=`color-mix(in srgb,${col} 82%,transparent)`;
@@ -765,7 +768,7 @@ document.getElementById('mnx').addEventListener('click',()=>document.body.classL
  const panel=k=>new Promise(res=>{const p=PANELS[k];pn.innerHTML=`<div class="row" style="--n:${p.n}">${p.it.map(([g,t,d])=>`<div class="it">${g}<span>${t}<small>${d}</small></span></div>`).join('')}</div><button type="button" class="nx">Siguiente</button>`;
   requestAnimationFrame(()=>pn.classList.add('on'));pn.querySelector('.nx').addEventListener('click',e=>{e.stopPropagation();pn.classList.remove('on');setTimeout(res,380)},{once:true})});
  // Sin un segundo desenfoque encima del vidrio: dos desenfoques a pantalla completa sobre el mapa ampliado pesan mucho en el iPhone.
- const finish=async()=>{I=-1;cancelAnimationFrame(RAF);ov.classList.remove('on');blk.classList.add('on');gl.classList.add('lite');await new Promise(r=>setTimeout(r,450));
+ const finish=async()=>{TL('fin paso 1');I=-1;cancelAnimationFrame(RAF);ov.classList.remove('on');blk.classList.add('on');gl.classList.add('lite');await new Promise(r=>setTimeout(r,450));
   gl.classList.add('on');await new Promise(r=>setTimeout(r,480));unsel();blk.classList.remove('on');
   const pr=panel(0);setTimeout(()=>{setZ(zMin());padOff();gw.scrollLeft=0;gw.scrollTop=0},120);await pr;
   for(let k=1;k<PANELS.length;k++)await panel(k);
@@ -835,13 +838,13 @@ document.getElementById('mnx').addEventListener('click',()=>document.body.classL
  const pillStep=async()=>{const fi=document.getElementById('fsinfo');if(!fi)return;fi.style.transition='opacity .35s ease';fi.style.opacity='0';fi.classList.add('has');fi.getBoundingClientRect();fi.style.opacity='1';await wt(380);const nb=()=>{const b=fi.querySelector('.nb')||fi;const q=b.getBoundingClientRect();return {x:q.left+q.width/2,y:q.top}};
   await note('<b>Materia seleccionada</b><small>Acá ves su nombre. Con ☰ abrís su ficha para cargar las notas y ver qué pide y qué habilita.</small>',nb,'above',()=>fi.getBoundingClientRect());await nxNext();an.classList.remove('on');AT=null;await wt(300)};
  let SV=null;const restore=()=>{if(SV){st=SV.st;nt=SV.nt;OP=SV.OP;pA3=SV.pA3;opBuild();shown=null;sel=null;paint()}SV=null;delete window.__TUT;try{syUpd()}catch(e){}};
- const start=async()=>{if(window.__TUT)return;document.body.classList.remove('menu');try{localStorage.setItem('arq-tut-mapa','1')}catch(e){}window.__TUT=1;SV=JSON.parse(JSON.stringify({st,nt,OP,pA3}));document.body.classList.add('trun');if(svg.classList.contains('hs'))unsel();st={};nt={};OP=[];opBuild();pA3=0;shown=null;paint();setZ(zMin());gw.scrollLeft=0;gw.scrollTop=0;
+ const start=async()=>{TL('start '+(window.__TUT?'(ya corría)':''));if(window.__TUT)return;document.body.classList.remove('menu');try{localStorage.setItem('arq-tut-mapa','1')}catch(e){}window.__TUT=1;SV=JSON.parse(JSON.stringify({st,nt,OP,pA3}));document.body.classList.add('trun');if(svg.classList.contains('hs'))unsel();st={};nt={};OP=[];opBuild();pA3=0;shown=null;paint();setZ(zMin());gw.scrollLeft=0;gw.scrollTop=0;
   blk.classList.add('on');await new Promise(r=>setTimeout(r,700));
   const P0=[gw.style.paddingLeft,gw.style.paddingRight,gw.style.paddingBottom];padOn();
-  const rs=ssG('p1'),ri=rs?0:ssI();if(!rs){if(ri)st[X]=ri;await zoomTo(ZT,true,900);sel=X;paint();setHS(true);await new Promise(r=>setTimeout(r,450))}blk.classList.remove('on');lock(!rs);step(rs?STEPS.length:ri);cancelAnimationFrame(RAF);loop()};
+  const rs=ssG('p1'),ri=rs?0:ssI();TL('retoma p1='+rs+' i='+ri);if(!rs){if(ri)st[X]=ri;await zoomTo(ZT,true,900);sel=X;paint();setHS(true);await new Promise(r=>setTimeout(r,450))}blk.classList.remove('on');lock(!rs);step(rs?STEPS.length:ri);cancelAnimationFrame(RAF);loop()};
  document.getElementById('tutb').addEventListener('click',e=>{e.stopPropagation();ssD();start()});
  // TEMPORAL (20 dic, pedido del usuario para probarlo): el tutorial aparece siempre al abrir el mapa. Volver a "una sola vez" quitando el true.
- {let seen=null;try{seen=localStorage.getItem('arq-tut-mapa')}catch(e){}if((true&&!ssG('done'))||!seen)Promise.race([window.__syncP||Promise.resolve(),wt(8000)]).then(()=>setTimeout(start,700))}}
+ {let seen=null;try{seen=localStorage.getItem('arq-tut-mapa')}catch(e){}if(true||!seen)Promise.race([window.__syncP||Promise.resolve(),wt(8000)]).then(()=>setTimeout(start,700))}}
 {const lg=document.getElementById('lg');let busy=false;const lgT=()=>{if(busy)return;
   const a=lg.getBoundingClientRect();lg.classList.toggle('min');const opening=!lg.classList.contains('min');const b=lg.getBoundingClientRect();
   if(RM()){return}busy=true;lg.style.overflow='hidden';lg.style.width=a.width+'px';lg.style.height=a.height+'px';lg.classList.add('anim');if(opening)lg.classList.add('pre');lg.getBoundingClientRect();
