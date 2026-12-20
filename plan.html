@@ -508,6 +508,8 @@ P.pl=P.pl||{};P.fn=P.fn||{};P.closed=P.closed||[];P.res=P.res||{};P.ok=P.ok||{};
 if(!P.plans){P.plans=[{n:'Plan 1'}];P.pi=0}
 // Hasta que se guarde la primera etapa de algún plan no queda nada guardado: el armado arranca de cero y toma el avance actual del mapa.
 if(!(P.closed||[]).length&&!P.plans.some(p=>(p.closed||[]).length)){P.plans=[{n:'Plan 1'}];P.pi=0;P.act=0;P.pl={};P.fn={};P.closed=[]}
+// Al abrir, los planes que nunca se guardaron (ninguna etapa con "Guardar") no aparecen.
+{if(!P.plans[P.pi|0])P.pi=0;const c=p=>(p.closed||[]).length;P.plans[P.pi|0]&&(P.plans[P.pi|0].closed=P.closed);if(P.plans.some(c)&&P.plans.some(p=>!c(p))){const keep=P.plans.filter(c),cur=P.plans[P.pi|0],act=P.plans[P.act|0];P.plans=keep;P.act=Math.max(0,keep.indexOf(act));P.pi=keep.includes(cur)?keep.indexOf(cur):P.act;const p=P.plans[P.pi];P.pl=p.pl||{};P.fn=p.fn||{};P.closed=p.closed||[]}}
 const stash=()=>{const p=P.plans[P.pi];p.pl=P.pl;p.fn=P.fn;p.closed=P.closed};
 // Un plan nuevo sin ninguna etapa guardada se descarta al salir del armado.
 const dropEmpty=()=>{if(VIEW!=='wiz'||P.plans.length<2||(P.closed||[]).length)return false;const i=P.pi;P.plans.splice(i,1);if((P.act|0)>i)P.act--;else if((P.act|0)===i)P.act=0;const j=Math.min(P.act|0,P.plans.length-1);P.pi=j;const p=P.plans[j];P.pl=p.pl||{};P.fn=p.fn||{};P.closed=p.closed||[];save();return true};
