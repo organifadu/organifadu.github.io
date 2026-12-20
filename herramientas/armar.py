@@ -1,0 +1,21 @@
+# Arma las páginas publicadas a partir de las del artefacto de Claude.
+# Uso: python3 herramientas/armar.py CARPETA_CON_LOS_HTML_DEL_ARTEFACTO
+# A cada página le agrega: cuenta.js (antes que todo), el manifest y los íconos, y boot.js al final.
+import pathlib, re, sys
+src, dst = pathlib.Path(sys.argv[1]), pathlib.Path(__file__).resolve().parent.parent
+CABEZA = ('<script src="cuenta.js"></script>'
+          '<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">'
+          '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">'
+          '<meta name="apple-mobile-web-app-title" content="Organifadu"><meta name="apple-mobile-web-app-status-bar-style" content="black">'
+          '<meta name="theme-color" content="#0a0a0a">\n')
+PIE = '<script type="module" src="boot.js"></script>\n'
+for f in sorted(src.glob('*.html')):
+    t = f.read_text(encoding='utf-8')
+    if 'cuenta.js' in t:
+        sys.exit(f'{f.name} ya está armada: pasá las páginas originales del artefacto')
+    if t.count('<head>') != 1 or t.count('</body>') != 1:
+        sys.exit(f'{f.name}: no encuentro <head> o </body>')
+    t = t.replace('<head>', '<head>\n' + CABEZA, 1)
+    t = t.replace('</body>', PIE + '</body>', 1)
+    (dst / f.name).write_text(t, encoding='utf-8')
+    print('ok', f.name)

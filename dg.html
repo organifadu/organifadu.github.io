@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script src="cuenta.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Organifadu"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#0a0a0a">
+
+<meta name="color-scheme" content="dark"><style>html.fwdin body{opacity:0}html{background:#0a0a0a}@view-transition{navigation:auto}::view-transition{background:#0a0a0a}::view-transition-group(root){background:#0a0a0a}::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal;animation-duration:.3s}html.vtf::view-transition-old(root){animation:vtl .3s cubic-bezier(.4,0,.6,1) both}html.vtf::view-transition-new(root){animation:vtr .3s cubic-bezier(.4,0,.6,1) 50ms both}html.vtb::view-transition-old(root){animation:vtr2 .3s cubic-bezier(.4,0,.6,1) both}html.vtb::view-transition-new(root){animation:vtl2 .3s cubic-bezier(.4,0,.6,1) 50ms both}@keyframes vtl{to{transform:translateX(-110%);opacity:0}}@keyframes vtr{from{transform:translateX(110%);opacity:0}}@keyframes vtr2{to{transform:translateX(110%);opacity:0}}@keyframes vtl2{from{transform:translateX(-110%);opacity:0}}@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
+<script>
+// Transición entre páginas: con View Transitions las dos páginas se ven a la vez y se superponen.
+window.__VT='onpagereveal' in window&&!!(window.CSS&&CSS.supports('view-transition-name: a'));
+try{const H=document.documentElement,f=sessionStorage.getItem('arq-fwd'),b=sessionStorage.getItem('arq-back');if(f)H.classList.add('fwdin');
+ if(window.__VT){H.classList.add(f?'vtf':b?'vtb':'vtn');addEventListener('pagereveal',e=>{if(!e.viewTransition)return;window.__VTIN=true;H.classList.remove('fwdin');try{sessionStorage.removeItem('arq-fwd');sessionStorage.removeItem('arq-back')}catch(_){}
+  const m=document.querySelector('main')||document.body;m.style.transition='none';m.style.transform='';m.style.opacity='';m.classList.remove('inl')})}}catch(e){}
+// Guarda el avance en tu cuenta (db, documentos privados en data/users/<id>/) además del navegador.
+// El navegador puede vaciarse; al abrir, si la cuenta tiene una versión más nueva, se usa esa.
+{const KS={'arq-correl-v3':'correl','arq-plan-v1':'plan','arq-correl-sync':'correl-sync','dg-correl-v3':'dg-correl','dg-plan-v1':'dg-plan','dg-correl-sync':'dg-correl-sync'},TK=k=>'arq-sync-t:'+k,orig=Storage.prototype.setItem;
+ const lg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},ls=(k,v)=>{try{orig.call(localStorage,k,v)}catch(e){}};
+ let REF=null;const tm={};
+ const push=k=>{clearTimeout(tm[k]);tm[k]=setTimeout(()=>{const v=lg(k);if(REF&&v!=null)REF(k).set({v,t:+lg(TK(k))||Date.now()}).catch(()=>{})},800)};
+ Storage.prototype.setItem=function(k,v){orig.call(this,k,v);if(this===localStorage&&KS[k]){try{orig.call(this,TK(k),String(Date.now()))}catch(e){}push(k)}};
+ addEventListener('pagehide',()=>Object.keys(tm).forEach(k=>{clearTimeout(tm[k]);const v=lg(k);if(REF&&v!=null)REF(k).set({v,t:+lg(TK(k))||Date.now()}).catch(()=>{})}));
+ (async()=>{try{const c=window.claude;if(!c||!c.use)return;const db=await c.use('db'),u=await c.use('user');if(!db||!u)return;const id=await u.id();if(!id)return;
+  const ref=k=>db.doc('data/users/'+id+'/'+KS[k]);let ch=false;
+  for(const k of Object.keys(KS)){const sn=await ref(k).get(),r=sn.exists?sn.data():null,lv=lg(k),lt=+lg(TK(k))||0;
+   if(r&&typeof r.v==='string'&&r.v!==lv&&(lv==null||(r.t||0)>lt)){ls(k,r.v);ls(TK(k),String(r.t||Date.now()));ch=true}
+   else if(lv!=null&&((!r&&!(sn.metadata&&sn.metadata.fromCache))||(r&&lt>(r.t||0)&&r.v!==lv)))await ref(k).set({v:lv,t:lt||Date.now()})}
+  REF=ref;Object.keys(tm).forEach(push);
+  if(ch){let g=0;try{g=+sessionStorage.getItem('arq-sync-rl')||0}catch(e){}if(Date.now()-g>15000){try{sessionStorage.setItem('arq-sync-rl',String(Date.now()))}catch(e){}location.reload()}}
+ }catch(e){}})();}
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Diseño Gráfico FADU</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>document.documentElement.dataset.theme='dark'</script>
+<style>
+:root{color-scheme:dark;--bg:#0a0a0a;--ink:#f2f2f0;--mut:#a5a5a1;--con:#3d3d3a;--card:#171716;--bl:#3b7ce4;--or:#d97757}
+:root[data-theme=light]{color-scheme:light;--bg:#fff;--ink:#111;--mut:#6b6b68;--con:#c6c6c1;--card:#f1f1ee;--bl:#2f6fd6;--or:#d97757}
+*{box-sizing:border-box}
+html{background:var(--bg);overscroll-behavior-x:none}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Hanken Grotesk',system-ui,sans-serif}
+main{min-height:100vh;min-height:100dvh;max-width:520px;margin:0 auto;padding:max(40px,env(safe-area-inset-top)) 20px 40px;display:flex;flex-direction:column;box-sizing:border-box}
+.btns{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;padding-bottom:40px}
+h1{font-size:28px;font-weight:600;margin:0;letter-spacing:-.01em;text-align:center}
+.sub{color:var(--mut);margin:0 0 22px;font-size:16px}
+a.go{display:flex;align-items:center;gap:18px;text-decoration:none;color:inherit;background:var(--card);border:1.5px solid var(--con);border-radius:28px;padding:22px 20px;min-height:112px;transition:transform .15s,border-color .2s}
+a.go:active{transform:scale(.985)}
+a.go:hover{border-color:var(--bl)}
+a.go svg{flex:none}
+a.go b{display:block;font-size:22px;font-weight:600}
+a.go span{display:block;color:var(--mut);font-size:15px;margin-top:4px}
+.c .b{fill:none;stroke-width:2.5}
+main.inl{animation:inl .26s cubic-bezier(0,0,.2,1)}@keyframes inl{from{transform:translateX(-70%);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Diseño Gráfico</h1>
+<div class="btns">
+<a class="go" href="dg-plan.html">
+ <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true" class="c"><circle class="b" cx="14" cy="32" r="10" stroke="var(--bl)"/><circle class="b" cx="38" cy="32" r="10" stroke="var(--or)"/><circle class="b" cx="56" cy="32" r="6" stroke="var(--mut)" stroke-dasharray="3 3"/></svg>
+ <div><b>Plan de cursada</b><span id="ps">Armá tu plan por etapas</span></div>
+</a>
+<a class="go" href="dg-mapa.html">
+ <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true" class="c"><circle class="b" cx="16" cy="46" r="9" stroke="var(--bl)" style="fill:var(--bl)"/><circle class="b" cx="32" cy="22" r="9" stroke="var(--bl)" style="stroke-width:5"/><circle class="b" cx="50" cy="44" r="9" stroke="var(--or)"/></svg>
+ <div><b>Mapa de correlatividades</b><span id="ms">Marcá lo que ya cursaste</span></div>
+</a>
+</div>
+</main>
+<script>
+document.querySelectorAll('a.go').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const m=document.querySelector('main');try{sessionStorage.setItem('arq-fwd','1');sessionStorage.removeItem('arq-back')}catch(_){}if(window.__VT||matchMedia('(prefers-reduced-motion: reduce)').matches){location.href=a.getAttribute('href');return}m.style.transition='transform .24s cubic-bezier(.4,0,1,1),opacity .24s';m.style.transform='translateX(-110%)';m.style.opacity='0';setTimeout(()=>{location.href=a.getAttribute('href')},110)}));
+addEventListener('pageshow',e=>{if(e.persisted){const m=document.querySelector('main');m.style.transition='none';m.style.transform='';m.style.opacity=''}});
+try{if(!window.__VTIN&&sessionStorage.getItem('arq-back')){sessionStorage.removeItem('arq-back');const mm=document.querySelector('main');mm.style.opacity='0';const fr0=f=>{try{Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,150))]).then(f)}catch(_){f()}};fr0(()=>{if(window.__VTIN)return;mm.style.opacity='';mm.classList.add('inl')})}}catch(e){}
+try{const m=JSON.parse(localStorage.getItem('dg-correl-v3')||'null');if(m&&m.st){const v=Object.entries(m.st).filter(([k])=>!k.startsWith('o_')).map(([,x])=>x);const f=v.filter(x=>x===2).length,c=v.filter(x=>x===1).length;if(f||c)document.getElementById('ms').textContent=f+' aprobadas'+(c?' · '+c+' cursadas':'')}}catch(e){}
+try{const p=JSON.parse(localStorage.getItem('dg-plan-v1')||'null');if(p&&p.plans&&p.plans.length){const a=p.plans[p.act|0]||p.plans[0];document.getElementById('ps').textContent=p.plans.length===1?a.n:p.plans.length+' planes · activo: '+a.n}}catch(e){}
+</script>
+<script>window.__home='index.html'</script><script>
+// Volver a la pantalla anterior deslizando desde el borde izquierdo: la pantalla sigue al dedo y sale a la derecha;
+// la anterior entra desde la izquierda (mismo movimiento que el "Guardar" de las etapas, .26s).
+(()=>{let x0=null,y0=0,t0=0,dx=0,el=null,cu=false;const EZ='transform .26s cubic-bezier(0,0,.2,1),opacity .26s',EZO='transform .24s cubic-bezier(.4,0,1,1),opacity .24s';
+ const T=()=>document.querySelector('main')||document.body;
+ const rm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const set=(x,tr)=>{el.style.transition=tr?(tr==='o'?EZO:EZ):'none';el.style.transform=x?`translateX(${x}px)`:'';el.style.opacity=x?String(Math.max(.35,1-x/innerWidth)):''};
+ addEventListener('touchstart',e=>{const t=e.touches[0];if(e.touches.length===1&&t.clientX<22){x0=t.clientX;y0=t.clientY;t0=Date.now();dx=0;el=T();cu=!!(window.__customOK&&window.__customOK());e.stopPropagation()}else x0=null},{capture:true,passive:true});
+ addEventListener('touchmove',e=>{if(x0===null)return;e.stopPropagation();const t=e.touches[0];if(!dx&&Math.abs(t.clientY-y0)>Math.abs(t.clientX-x0)+8){x0=null;set(0,true);return}dx=Math.max(0,t.clientX-x0);if(!rm()&&!cu)set(dx,false)},{capture:true,passive:true});
+ addEventListener('touchend',e=>{if(x0===null)return;e.stopPropagation();x0=null;const fast=dx>40&&Date.now()-t0<250;
+  if(!(dx>innerWidth*.28||fast)){if(!cu)set(0,true);return}
+  if(rm()){if(!(window.__back&&window.__back()))location.href=(window.__home||'index.html');set(0,false);return}
+  if(cu&&window.__backCustom&&window.__backCustom())return;
+  if(window.__back&&window.__OVL){let h=false;window.__OVL(el,()=>{h=!!window.__back();return h?el:null},-1);if(h)return}
+  if(window.__VT){try{sessionStorage.setItem('arq-back','1')}catch(_){}location.href=(window.__home||'index.html');return}
+  set(innerWidth*1.1,'o');
+  setTimeout(()=>{try{sessionStorage.setItem('arq-back','1')}catch(_){}location.href=(window.__home||'index.html')},110)},{capture:true});
+ // Al llegar desde el menú: entra desde la derecha.
+ if(!window.__VTIN&&document.documentElement.classList.contains('fwdin')){try{sessionStorage.removeItem('arq-fwd')}catch(_){}el=T();if(rm()){document.documentElement.classList.remove('fwdin')}else{el.style.transition='none';el.style.transform='translateX(70%)';el.style.opacity='0';const fr0=f=>{try{Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,150))]).then(f)}catch(_){f()}};fr0(()=>{if(window.__VTIN)return;document.documentElement.classList.remove('fwdin');requestAnimationFrame(()=>requestAnimationFrame(()=>set(0,true)))})}}
+})();
+</script>
+<script type="module" src="boot.js"></script>
+</body>
+</html>
