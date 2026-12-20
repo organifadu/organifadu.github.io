@@ -764,7 +764,7 @@ document.getElementById('mnx').addEventListener('click',()=>document.body.classL
   gl.classList.remove('on');await wt(450);
   const bars=['syb','hbar','fsbar','lg','stg'].map(i=>document.getElementById(i)).filter(Boolean);bars.forEach(e=>{e.style.opacity='0'});document.body.classList.remove('trun');bars.forEach(e=>e.getBoundingClientRect());
   bars.forEach(e=>{e.style.transition='opacity .35s ease';e.style.opacity='1'});await wt(400);bars.forEach(e=>{e.style.transition='';e.style.opacity=''});
-  blk.classList.remove('on');ssS('done');restore()};
+  blk.classList.remove('on');ssD();TL('terminado');restore()};
  const wt=ms=>new Promise(r=>setTimeout(r,ms));
  const an=document.createElement('div');an.id='tan';an.innerHTML='<svg><path id="tap"/><path id="tah"/></svg><div id="tat"></div>';document.body.appendChild(an);
  const nx2=document.createElement('button');nx2.id='tnx2';nx2.type='button';nx2.textContent='Siguiente';document.body.appendChild(nx2);
