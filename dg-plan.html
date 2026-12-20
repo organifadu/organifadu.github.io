@@ -512,6 +512,8 @@ const fromMap=()=>{try{const s=JSON.parse(localStorage.getItem('dg-correl-sync')
 try{const s=JSON.parse(localStorage.getItem(PK)||'null');if(s)P=Object.assign(P,s)}catch(e){}
 P.pl=P.pl||{};P.fn=P.fn||{};P.closed=P.closed||[];P.res=P.res||{};P.ok=P.ok||{};
 if(!P.plans){P.plans=[{n:'Plan 1'}];P.pi=0}
+// Hasta que se guarde la primera etapa de algún plan no queda nada guardado: el armado arranca de cero y toma el avance actual del mapa.
+if(!(P.closed||[]).length&&!P.plans.some(p=>(p.closed||[]).length)){P.plans=[{n:'Plan 1'}];P.pi=0;P.act=0;P.pl={};P.fn={};P.closed=[]}
 const stash=()=>{const p=P.plans[P.pi];p.pl=P.pl;p.fn=P.fn;p.closed=P.closed};
 // Un plan nuevo sin ninguna etapa guardada se descarta al salir del armado.
 const dropEmpty=()=>{if(VIEW!=='wiz'||P.plans.length<2||(P.closed||[]).length)return false;const i=P.pi;P.plans.splice(i,1);if((P.act|0)>i)P.act--;else if((P.act|0)===i)P.act=0;const j=Math.min(P.act|0,P.plans.length-1);P.pi=j;const p=P.plans[j];P.pl=p.pl||{};P.fn=p.fn||{};P.closed=p.closed||[];save();return true};

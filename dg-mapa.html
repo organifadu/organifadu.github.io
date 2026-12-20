@@ -398,7 +398,7 @@ const syC=(a,b,c)=>canon({st:a||{},nt:b||{},op:c||[]});
 const hasPlan=()=>{try{const p=JSON.parse(localStorage.getItem('dg-plan-v1')||'null');if(!p)return false;return (p.closed||[]).length>0||(p.plans||[]).some(x=>(x.closed||[]).length>0)}catch(e){return false}};
 const syUpd=()=>{const b=document.getElementById('syb'),d=document.getElementById('sydot');if(!b)return;document.body.classList.toggle('nopl',!hasPlan());let k=null;try{k=JSON.parse(localStorage.getItem(SYK)||'null')}catch(e){}
  const dirty=!!k&&syC(k.st,k.nt,k.op)!==syC(st,nt,OP);b.classList.toggle('dirty',dirty);d.classList.toggle('on',dirty);if(!dirty)b.classList.remove('open')};
-const save=()=>{if(window.__TUT!==undefined){syUpd&&0;return}hRec();try{const v=JSON.stringify({st,coh,sel,nt,op:OP,stats:STATS});localStorage.setItem(KEY,v);let k=null;try{k=JSON.parse(localStorage.getItem(SYK)||'null')}catch(e){}if(Object.keys(st).length&&(!k||!k.st||!Object.keys(k.st).length))localStorage.setItem(SYK,v)}catch(e){}syUpd()};
+const save=()=>{if(window.__TUT!==undefined){syUpd&&0;return}hRec();try{const v=JSON.stringify({st,coh,sel,nt,op:OP,stats:STATS});localStorage.setItem(KEY,v);let k=null;try{k=JSON.parse(localStorage.getItem(SYK)||'null')}catch(e){}if(!hasPlan()||(Object.keys(st).length&&(!k||!k.st||!Object.keys(k.st).length)))localStorage.setItem(SYK,v)}catch(e){}syUpd()};
 const vz=m=>!(m.coh&&coh==='old');
 const S=id=>st[id]||0;
 const okF=id=>S(id)===2, okT=id=>S(id)>=1;
