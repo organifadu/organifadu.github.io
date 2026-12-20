@@ -737,7 +737,12 @@ document.getElementById('mnx').addEventListener('click',()=>document.body.classL
  let OKT=0,CHK=0;const chk=()=>{if(I<0){clearInterval(CHK);CHK=0;return}let ok=false;try{ok=STEPS[I][1]()}catch(e){}if(!ok){OKT=0;return}const now=performance.now();if(!OKT)OKT=now;const hd=svg.querySelector(`.nd.hold[data-id="${X}"]`);if((!hd&&now-OKT>350)||now-OKT>1500){OKT=0;step(I+1)}};
  const loop=()=>{if(I<0)return;try{arrow()}catch(e){}if(!CHK)CHK=setInterval(chk,100);RAF=requestAnimationFrame(loop)};
  const say=t=>{ov.classList.remove('on');setTimeout(()=>{document.getElementById('ttx').innerHTML=t;arrow();const pa=document.getElementById('tarw');try{pa.style.setProperty('--L',Math.ceil(pa.getTotalLength()+4))}catch(e){}requestAnimationFrame(()=>ov.classList.add('on'))},I>0?260:0)};
- const step=i=>{I=i;if(i>=STEPS.length)return finish();say(STEPS[i][0])};
+ // Si la página se recarga con el tutorial a medias (sincronización de la cuenta, o el teléfono que la recarga por memoria), retoma desde lo ya hecho: no repite el primer paso.
+ const ssK=k=>'arq-tut-mapa:'+k,ssG=k=>{try{return sessionStorage.getItem(ssK(k))}catch(e){return null}},ssS=k=>{try{sessionStorage.setItem(ssK(k),'1')}catch(e){}},ssD=()=>{try{sessionStorage.removeItem(ssK('p1'));sessionStorage.removeItem(ssK('done'))}catch(e){}};
+ // Mientras dura el paso de mantener apretado, el mapa queda fijo: sin zoom ni deslizamiento.
+ let TLK=false;const lock=on=>{TLK=on;gw.style.overflow=on?'hidden':''};
+ {const blkE=e=>{if(!TLK)return;if(e.type==='touchstart'&&e.touches.length<2)return;if(e.cancelable)e.preventDefault();e.stopImmediatePropagation()};['touchstart','touchmove','wheel','gesturestart','gesturechange'].forEach(t=>addEventListener(t,blkE,{capture:true,passive:false}))}
+ const step=i=>{I=i;if(i>=STEPS.length){ssS('p1');lock(false);return finish()}say(STEPS[i][0])};
  const padOn=()=>{const sl=gw.scrollLeft,st0=gw.scrollTop,W=innerWidth,H=innerHeight,a=svg.getBoundingClientRect();gw.style.paddingLeft=W/2+'px';gw.style.paddingRight=W/2+'px';gw.style.paddingBottom=H/2+'px';const b=svg.getBoundingClientRect();gw.scrollLeft=sl+(b.left-a.left);gw.scrollTop=st0+(b.top-a.top)};
  const padOff=()=>{const a=svg.getBoundingClientRect();gw.style.paddingLeft='';gw.style.paddingRight='';gw.style.paddingBottom='';const b=svg.getBoundingClientRect();gw.scrollLeft+=b.left-a.left;gw.scrollTop+=b.top-a.top};
  const C=(c,k)=>{const col=c==='o'?'var(--or)':'var(--bl)',dim=`color-mix(in srgb,${col} 82%,transparent)`;
@@ -762,7 +767,7 @@ document.getElementById('mnx').addEventListener('click',()=>document.body.classL
   gl.classList.remove('on');await wt(450);
   const bars=['syb','hbar','fsbar','lg','stg'].map(i=>document.getElementById(i)).filter(Boolean);bars.forEach(e=>{e.style.opacity='0'});document.body.classList.remove('trun');bars.forEach(e=>e.getBoundingClientRect());
   bars.forEach(e=>{e.style.transition='opacity .35s ease';e.style.opacity='1'});await wt(400);bars.forEach(e=>{e.style.transition='';e.style.opacity=''});
-  blk.classList.remove('on');restore()};
+  blk.classList.remove('on');ssS('done');restore()};
  const wt=ms=>new Promise(r=>setTimeout(r,ms));
  const an=document.createElement('div');an.id='tan';an.innerHTML='<svg><path id="tap"/><path id="tah"/></svg><div id="tat"></div>';document.body.appendChild(an);
  const nx2=document.createElement('button');nx2.id='tnx2';nx2.type='button';nx2.textContent='Siguiente';document.body.appendChild(nx2);
@@ -784,6 +789,8 @@ document.getElementById('mnx').addEventListener('click',()=>document.body.classL
    const sx=tl-8,sy=tt+12,ex=p.x,ey=p.y-14;P=[sx,sy,ex,sy,ex,ey-36,ex,ey]}
   else if(sd==='nl'){const bx=AT.box&&AT.box();const x0=(bx?bx.right:p.x+60)+26;tx.style.width=Math.max(150,Math.min(250,W-x0-16))+'px';const tw=tx.offsetWidth;tl=Math.min(W-16-tw,x0);tt=p.y-40;
    const sx=tl-10,sy=tt+11,ex=p.x,ey=p.y-12;P=[sx,sy,ex+14,sy,ex,sy,ex,ey]}
+  else if(sd==='sr'){tx.style.width=Math.max(150,Math.min(210,W-p.x-66))+'px';const th=tx.offsetHeight;tl=Math.min(W-16-tx.offsetWidth,p.x+50);tt=Math.min(H-150-th,p.y-24);
+   const sx=tl-6,sy=tt+10,ex=p.x+10,ey=p.y-3;P=[sx,sy,sx-14,sy,ex+16,ey-4,ex,ey]}
   else if(sd==='above'){tx.style.width='';const tw=tx.offsetWidth,th=tx.offsetHeight;tl=Math.max(24,Math.min(W-24-tw,W/2-tw/2));tt=AT.box().top-th-56;
    const sx=Math.max(tl+16,Math.min(tl+tw-16,p.x)),sy=tt+th+10,ex=p.x,ey=p.y-8;P=[sx,sy,sx,sy+34,ex,ey-34,ex,ey]}
   else{tx.style.width='';const tw=tx.offsetWidth,th=tx.offsetHeight;tl=Math.max(24,Math.min(W-24-tw,W/2-tw/2));tt=Math.min(H-190-th,Math.max(p.y+80,H*.62));
@@ -824,10 +831,10 @@ document.getElementById('mnx').addEventListener('click',()=>document.body.classL
  const start=async()=>{if(window.__TUT)return;document.body.classList.remove('menu');try{localStorage.setItem('arq-tut-mapa','1')}catch(e){}window.__TUT=1;SV=JSON.parse(JSON.stringify({st,nt,OP,pA3}));document.body.classList.add('trun');if(svg.classList.contains('hs'))unsel();st={};nt={};OP=[];opBuild();pA3=0;shown=null;paint();setZ(zMin());gw.scrollLeft=0;gw.scrollTop=0;
   blk.classList.add('on');await new Promise(r=>setTimeout(r,700));
   const P0=[gw.style.paddingLeft,gw.style.paddingRight,gw.style.paddingBottom];padOn();
-  await zoomTo(ZT,true,900);sel=X;paint();setHS(true);await new Promise(r=>setTimeout(r,450));blk.classList.remove('on');step(0);cancelAnimationFrame(RAF);loop()};
- document.getElementById('tutb').addEventListener('click',e=>{e.stopPropagation();start()});
+  await zoomTo(ZT,true,900);sel=X;paint();setHS(true);await new Promise(r=>setTimeout(r,450));blk.classList.remove('on');const rs=ssG('p1');lock(!rs);step(rs?STEPS.length:0);cancelAnimationFrame(RAF);loop()};
+ document.getElementById('tutb').addEventListener('click',e=>{e.stopPropagation();ssD();start()});
  // TEMPORAL (20 dic, pedido del usuario para probarlo): el tutorial aparece siempre al abrir el mapa. Volver a "una sola vez" quitando el true.
- {let seen=null;try{seen=localStorage.getItem('arq-tut-mapa')}catch(e){}if(true||!seen)setTimeout(start,700)}}
+ {let seen=null;try{seen=localStorage.getItem('arq-tut-mapa')}catch(e){}if((true&&!ssG('done'))||!seen)setTimeout(start,700)}}
 {const lg=document.getElementById('lg');let busy=false;const lgT=()=>{if(busy)return;
   const a=lg.getBoundingClientRect();lg.classList.toggle('min');const opening=!lg.classList.contains('min');const b=lg.getBoundingClientRect();
   if(RM()){return}busy=true;lg.style.overflow='hidden';lg.style.width=a.width+'px';lg.style.height=a.height+'px';lg.classList.add('anim');if(opening)lg.classList.add('pre');lg.getBoundingClientRect();
