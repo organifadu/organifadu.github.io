@@ -4,7 +4,7 @@
 import pathlib, re, sys
 src, dst = pathlib.Path(sys.argv[1]), pathlib.Path(__file__).resolve().parent.parent
 CABEZA = ('<script src="cuenta.js"></script>'
-          '<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">'
+          '<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png?v=2">'
           '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">'
           '<meta name="apple-mobile-web-app-title" content="Organifadu"><meta name="apple-mobile-web-app-status-bar-style" content="black">'
           '<meta name="theme-color" content="#0a0a0a">\n')

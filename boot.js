@@ -117,7 +117,7 @@ function mostrarLogin() {
   const w = document.createElement('div');
   w.id = 'fbLogin';
   w.innerHTML = `<div class="c">
-    <img src="icon-180.png" alt="">
+    <img src="icon-180.png?v=2" alt="">
     <h1>Organifadu</h1>
     <button class="g" id="fbG" type="button">${GOOGLE}Continuar con Google</button>
     <div class="o"><span>o con tu email</span></div>
