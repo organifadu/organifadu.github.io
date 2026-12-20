@@ -788,6 +788,8 @@ document.getElementById('mnx').addEventListener('click',()=>document.body.classL
    const sx=tl-10,sy=tt+11,ex=p.x,ey=p.y-12;P=[sx,sy,ex+14,sy,ex,sy,ex,ey]}
   else if(sd==='nl2'){const bx=AT.box&&AT.box();const x0=(bx?bx.right:p.x+60)+26;tx.style.width=Math.max(150,Math.min(250,W-x0-16))+'px';const tw=tx.offsetWidth;tl=Math.min(W-16-tw,x0);tt=Math.max(16,p.y-30);
    const sx=tl-10,sy=tt+11,ex=p.x+3,ey=p.y-10;P=[sx,sy,ex+24,sy,ex+4,sy+4,ex,ey]}
+  else if(sd==='ml'){const bx=AT.box();tl=14;tx.style.width=Math.max(150,Math.min(250,bx.right-14-tl))+'px';const tw=tx.offsetWidth;tt=bx.bottom+8;
+   const sx=Math.min(tl+tw-24,p.x-40),sy=tt-8,ex=p.x-9,ey=p.y+1;P=[sx,sy,sx+2,sy-28,ex-30,ey,ex,ey]}
   else if(sd==='bl'){const bx=AT.box();tx.style.width=Math.max(150,Math.min(220,W-p.x-20))+'px';tl=Math.min(W-16-tx.offsetWidth,p.x+6);tt=bx.bottom+14;
    const sx=tl-8,sy=tt+10,ex=p.x-9,ey=p.y+1;P=[sx,sy,sx-14,sy-34,ex-24,ey+8,ex,ey]}
   else if(sd==='sr'){tx.style.width=Math.max(150,Math.min(210,W-p.x-66))+'px';const th=tx.offsetHeight;tl=Math.min(W-16-tx.offsetWidth,p.x+62);tt=Math.min(H-150-th,p.y-24);
@@ -819,7 +821,7 @@ document.getElementById('mnx').addEventListener('click',()=>document.body.classL
   const arw=()=>{const g=document.getElementById('arr');const p=g&&g.querySelector('path,polyline,line');if(!p)return null;try{const L=p.getTotalLength(),q=p.getPointAtLength(L*.55),m=p.getScreenCTM();return {x:q.x*m.a+q.y*m.c+m.e,y:q.x*m.b+q.y*m.d+m.f}}catch(e){return null}};
   let run=true;const lp=()=>{if(!run)return;drawNote();requestAnimationFrame(lp)};lp();
   const N=[['<b>Cursada requerida</b><small>El circulito hueco marca una materia cuya cursada tenés que aprobar para poder cursar la seleccionada.</small>',dot('C2'),'bl',()=>ndR('C2')],
-   ['<b>Final requerido</b><small>El círculo lleno marca una materia cuyo final tenés que aprobar para poder cursar la seleccionada.</small>',dot('DG2'),'nl2',()=>ndR('DG2')],
+   ['<b>Final requerido</b><small>El círculo lleno marca una materia cuyo final tenés que aprobar para poder cursar la seleccionada.</small>',dot('M2'),'ml',()=>{const a=ndR('M2'),c=ndR('TIP2');return {left:a.left,top:a.top,bottom:a.bottom,right:c?c.left:a.right+60}}],
    ['<b>Final para rendir</b><small>La flecha sale de la materia cuyo final tenés que aprobar para promocionar o rendir el final de la seleccionada.</small>',arw,'above',()=>ndR('H1')]];
   blk.classList.add('on');
   for(const [t,g,sd,bx] of N){if(t.includes('Final para rendir')){an.classList.remove('on');AT=null;await wt(260);sel='H2';paint();setHS(true);await wt(350);await zoomFit(()=>U(['H1','H2'].map(ndR)),.72,.3,innerHeight*.46,650);await wt(250)}await note(t,g,sd,bx);nx2.classList.add('on');await new Promise(res=>nx2.addEventListener('click',e=>{e.stopPropagation();res()},{once:true}));nx2.classList.remove('on')}

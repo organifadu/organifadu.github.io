@@ -801,6 +801,8 @@ document.getElementById('mnx').addEventListener('click',()=>document.body.classL
    const sx=tl-10,sy=tt+11,ex=p.x,ey=p.y-12;P=[sx,sy,ex+14,sy,ex,sy,ex,ey]}
   else if(sd==='nl2'){const bx=AT.box&&AT.box();const x0=(bx?bx.right:p.x+60)+26;tx.style.width=Math.max(150,Math.min(250,W-x0-16))+'px';const tw=tx.offsetWidth;tl=Math.min(W-16-tw,x0);tt=Math.max(16,p.y-30);
    const sx=tl-10,sy=tt+11,ex=p.x+3,ey=p.y-10;P=[sx,sy,ex+24,sy,ex+4,sy+4,ex,ey]}
+  else if(sd==='ml'){const bx=AT.box();tl=14;tx.style.width=Math.max(150,Math.min(250,bx.right-14-tl))+'px';const tw=tx.offsetWidth;tt=bx.bottom+8;
+   const sx=Math.min(tl+tw-24,p.x-40),sy=tt-8,ex=p.x-9,ey=p.y+1;P=[sx,sy,sx+2,sy-28,ex-30,ey,ex,ey]}
   else if(sd==='bl'){const bx=AT.box();tx.style.width=Math.max(150,Math.min(220,W-p.x-20))+'px';tl=Math.min(W-16-tx.offsetWidth,p.x+6);tt=bx.bottom+14;
    const sx=tl-8,sy=tt+10,ex=p.x-9,ey=p.y+1;P=[sx,sy,sx-14,sy-34,ex-24,ey+8,ex,ey]}
   else if(sd==='sr'){tx.style.width=Math.max(150,Math.min(210,W-p.x-66))+'px';const th=tx.offsetHeight;tl=Math.min(W-16-tx.offsetWidth,p.x+62);tt=Math.min(H-150-th,p.y-24);
