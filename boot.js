@@ -234,12 +234,15 @@ async function arrancar(user) {
   } catch (e) {}
   // Lo que la página guardó al abrir sin tener avance en este dispositivo (o lo de otra persona, recién borrado)
   // queda como lo más viejo, así la sincronización trae lo de la cuenta en vez de pisarlo.
+  // Solo si la cuenta tiene algo guardado: si no, queda como está y se sube.
+  const DOCS = { 'arq-correl-v3': 'correl', 'arq-plan-v1': 'plan', 'arq-correl-sync': 'correl-sync', 'dg-correl-v3': 'dg-correl', 'dg-plan-v1': 'dg-plan', 'dg-correl-sync': 'dg-correl-sync' };
   try {
-    const habia = window.__habiaAlAbrir || {}, cambio = prevDistinto;
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      if (k && k.indexOf('arq-sync-t:') === 0 && (cambio || !habia[k.slice(11)])) localStorage.setItem(k, '0');
-    }
+    const habia = window.__habiaAlAbrir || {};
+    await Promise.all(Object.keys(DOCS).map(async k => {
+      if (!prevDistinto && habia[k]) return;
+      if (localStorage.getItem('arq-sync-t:' + k) == null) return;
+      try { const d = await getDoc(doc(fs, 'data/users/' + user.uid + '/' + DOCS[k])); if (d.exists()) localStorage.setItem('arq-sync-t:' + k, '0'); } catch (e) {}
+    }));
   } catch (e) {}
   const w = document.getElementById('fbLogin');
   if (w) w.remove();
