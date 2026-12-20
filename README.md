@@ -2,7 +2,7 @@
 
 App para organizar la carrera en FADU (UBA): correlatividades, mapa de materias y plan de cursada.
 
-- Se abre en https://lmasajniks-web.github.io/Organifadu/
+- Se abre en https://organifadu.github.io/
 - Las páginas salen del artefacto de Claude "Correlatividades de Arquitectura". Para actualizarlas:
   bajar los HTML del artefacto a una carpeta y correr `python3 herramientas/armar.py CARPETA`.
 - `cuenta.js` + `boot.js`: inicio de sesión con Firebase y guardado del avance en Firestore
