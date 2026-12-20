@@ -12,7 +12,7 @@ try{const H=document.documentElement,f=sessionStorage.getItem('arq-fwd'),b=sessi
   const m=document.querySelector('main')||document.body;m.style.transition='none';m.style.transform='';m.style.opacity='';m.classList.remove('inl')})}}catch(e){}
 // Guarda el avance en tu cuenta (db, documentos privados en data/users/<id>/) además del navegador.
 // El navegador puede vaciarse; al abrir, si la cuenta tiene una versión más nueva, se usa esa.
-{const KS={'arq-correl-v3':'correl','arq-plan-v1':'plan','arq-correl-sync':'correl-sync','dg-correl-v3':'dg-correl','dg-plan-v1':'dg-plan','dg-correl-sync':'dg-correl-sync','di-correl-v3':'di-correl','di-plan-v1':'di-plan','di-correl-sync':'di-correl-sync','in-correl-v3':'in-correl','in-plan-v1':'in-plan','in-correl-sync':'in-correl-sync'},TK=k=>'arq-sync-t:'+k,orig=Storage.prototype.setItem;
+{const KS={'arq-correl-v3':'correl','arq-plan-v1':'plan','arq-correl-sync':'correl-sync','dg-correl-v3':'dg-correl','dg-plan-v1':'dg-plan','dg-correl-sync':'dg-correl-sync','di-correl-v3':'di-correl','di-plan-v1':'di-plan','di-correl-sync':'di-correl-sync','in-correl-v3':'in-correl','in-plan-v1':'in-plan','in-correl-sync':'in-correl-sync','tx-correl-v3':'tx-correl','tx-plan-v1':'tx-plan','tx-correl-sync':'tx-correl-sync'},TK=k=>'arq-sync-t:'+k,orig=Storage.prototype.setItem;
  const lg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},ls=(k,v)=>{try{orig.call(localStorage,k,v)}catch(e){}};
  let REF=null;const tm={};
  const push=k=>{clearTimeout(tm[k]);tm[k]=setTimeout(()=>{const v=lg(k);if(REF&&v!=null)REF(k).set({v,t:+lg(TK(k))||Date.now()}).catch(()=>{})},800)};
@@ -26,7 +26,7 @@ try{const H=document.documentElement,f=sessionStorage.getItem('arq-fwd'),b=sessi
   REF=ref;Object.keys(tm).forEach(push);
   if(ch){let g=0;try{g=+sessionStorage.getItem('arq-sync-rl')||0}catch(e){}if(Date.now()-g>15000){try{sessionStorage.setItem('arq-sync-rl',String(Date.now()))}catch(e){}location.reload()}}
  }catch(e){}})();}
-</script><script>try{const c=localStorage.getItem('arq-carrera'),u={arq:'arq.html',dg:'dg.html',di:'di.html',in:'in.html'}[c];if(u&&!sessionStorage.getItem('arq-back')){document.documentElement.style.visibility='hidden';location.replace(u)}}catch(e){}</script>
+</script><script>try{const c=localStorage.getItem('arq-carrera'),u={arq:'arq.html',dg:'dg.html',di:'di.html',in:'in.html',tx:'tx.html'}[c];if(u&&!sessionStorage.getItem('arq-back')){document.documentElement.style.visibility='hidden';location.replace(u)}}catch(e){}</script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -66,7 +66,7 @@ main.inl{animation:inl .26s cubic-bezier(0,0,.2,1)}@keyframes inl{from{transform
 <a class="car" href="di.html">Diseño Industrial</a>
 <div class="car off" aria-disabled="true">Diseño de Imagen y Sonido<span>Aún no disponible</span></div>
 <a class="car" href="in.html">Diseño de Indumentaria</a>
-<div class="car off" aria-disabled="true">Diseño Textil<span>Aún no disponible</span></div>
+<a class="car" href="tx.html">Diseño Textil</a>
 <div class="car off" aria-disabled="true">Diseño del Paisaje<span>Aún no disponible</span></div>
 </div>
 </main>
