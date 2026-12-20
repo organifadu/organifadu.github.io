@@ -16,11 +16,12 @@ window.__VT='onpagereveal' in window&&!!(window.CSS&&CSS.supports('view-transiti
 try{const H=document.documentElement,f=sessionStorage.getItem('arq-fwd'),b=sessionStorage.getItem('arq-back');if(f)H.classList.add('fwdin');
  if(window.__VT){H.classList.add(f?'vtf':b?'vtb':'vtn');addEventListener('pagereveal',e=>{if(!e.viewTransition)return;window.__VTIN=true;H.classList.remove('fwdin');try{sessionStorage.removeItem('arq-fwd');sessionStorage.removeItem('arq-back')}catch(_){}
   const m=document.querySelector('main')||document.body;m.style.transition='none';m.style.transform='';m.style.opacity='';m.classList.remove('inl')})}}catch(e){}
+// Antes de arrancar el tutorial se espera esta sincronización (__syncP): si hay que recargar, recarga antes y no en medio del primer paso.
 // Guarda el avance en tu cuenta (db, documentos privados en data/users/<id>/) además del navegador.
 // El navegador puede vaciarse; al abrir, si la cuenta tiene una versión más nueva, se usa esa.
 {const KS={'arq-correl-v3':'correl','arq-plan-v1':'plan','arq-correl-sync':'correl-sync'},TK=k=>'arq-sync-t:'+k,orig=Storage.prototype.setItem;
  const lg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},ls=(k,v)=>{try{orig.call(localStorage,k,v)}catch(e){}};
- let REF=null;const tm={};
+ let REF=null;const tm={};let SYR;window.__syncP=new Promise(r=>SYR=r);let RL=false;
  const push=k=>{clearTimeout(tm[k]);tm[k]=setTimeout(()=>{const v=lg(k);if(REF&&v!=null)REF(k).set({v,t:+lg(TK(k))||Date.now()}).catch(()=>{})},800)};
  Storage.prototype.setItem=function(k,v){orig.call(this,k,v);if(this===localStorage&&KS[k]){try{orig.call(this,TK(k),String(Date.now()))}catch(e){}push(k)}};
  addEventListener('pagehide',()=>Object.keys(tm).forEach(k=>{clearTimeout(tm[k]);const v=lg(k);if(REF&&v!=null)REF(k).set({v,t:+lg(TK(k))||Date.now()}).catch(()=>{})}));
@@ -30,8 +31,8 @@ try{const H=document.documentElement,f=sessionStorage.getItem('arq-fwd'),b=sessi
    if(r&&typeof r.v==='string'&&r.v!==lv&&(lv==null||(r.t||0)>lt)){ls(k,r.v);ls(TK(k),String(r.t||Date.now()));ch=true}
    else if(lv!=null&&((!r&&!(sn.metadata&&sn.metadata.fromCache))||(r&&lt>(r.t||0)&&r.v!==lv)))await ref(k).set({v:lv,t:lt||Date.now()})}
   REF=ref;Object.keys(tm).forEach(push);
-  if(ch){let g=0;try{g=+sessionStorage.getItem('arq-sync-rl')||0}catch(e){}if(Date.now()-g>15000){try{sessionStorage.setItem('arq-sync-rl',String(Date.now()))}catch(e){}location.reload()}}
- }catch(e){}})();}
+  if(ch){let g=0;try{g=+sessionStorage.getItem('arq-sync-rl')||0}catch(e){}if(Date.now()-g>15000){try{sessionStorage.setItem('arq-sync-rl',String(Date.now()))}catch(e){}RL=true;location.reload()}}
+ }catch(e){}finally{if(!RL)SYR()}})();}
 </script>
 
 <meta charset="utf-8">
@@ -742,11 +743,12 @@ document.getElementById('mnx').addEventListener('click',()=>document.body.classL
  // Si la página se recarga con el tutorial a medias (sincronización de la cuenta, o el teléfono que la recarga por memoria), retoma desde lo ya hecho: no repite el primer paso.
  // Se guarda en localStorage con la hora: si el teléfono cierra la página por memoria y la recarga, sessionStorage se pierde.
  // p1 = primer paso hecho (vale 3 min); done = terminado (vale 1 min, para no volver a abrirlo si recarga justo al final).
- const ssK=k=>'arq-tut-mapa:'+k,SSM={p1:18e4,done:6e4},ssG=k=>{try{const t=+localStorage.getItem(ssK(k));return t>0&&Date.now()-t<SSM[k]}catch(e){return false}},ssS=k=>{try{localStorage.setItem(ssK(k),String(Date.now()))}catch(e){}},ssD=()=>{try{localStorage.removeItem(ssK('p1'));localStorage.removeItem(ssK('done'))}catch(e){}};
+ const ssK=k=>'arq-tut-mapa:'+k,SSM={p1:18e4,done:6e4},ssG=k=>{try{const t=+localStorage.getItem(ssK(k));return t>0&&Date.now()-t<SSM[k]}catch(e){return false}},ssS=k=>{try{localStorage.setItem(ssK(k),String(Date.now()))}catch(e){}},ssD=()=>{try{localStorage.removeItem(ssK('p1'));localStorage.removeItem(ssK('done'));localStorage.removeItem(ssK('i'))}catch(e){}};
  // Mientras dura el paso de mantener apretado, el mapa queda fijo: sin zoom ni deslizamiento.
  let TLK=false;const lock=on=>{TLK=on;gw.style.overflow=on?'hidden':''};
  {const blkE=e=>{if(!TLK)return;if(e.type==='touchstart'&&e.touches.length<2)return;if(e.cancelable)e.preventDefault();e.stopImmediatePropagation()};['touchstart','touchmove','wheel','gesturestart','gesturechange'].forEach(t=>addEventListener(t,blkE,{capture:true,passive:false}))}
- const step=i=>{I=i;if(i>=STEPS.length){ssS('p1');lock(false);return finish()}say(STEPS[i][0])};
+ const step=i=>{I=i;if(i>=STEPS.length){ssS('p1');lock(false);return finish()}try{localStorage.setItem(ssK('i'),i+':'+Date.now())}catch(e){}say(STEPS[i][0])};
+ const ssI=()=>{try{const [a,t]=(localStorage.getItem(ssK('i'))||'').split(':');return Date.now()-(+t||0)<18e4?(+a||0):0}catch(e){return 0}};
  const padOn=()=>{const sl=gw.scrollLeft,st0=gw.scrollTop,W=innerWidth,H=innerHeight,a=svg.getBoundingClientRect();gw.style.paddingLeft=W/2+'px';gw.style.paddingRight=W/2+'px';gw.style.paddingBottom=H/2+'px';const b=svg.getBoundingClientRect();gw.scrollLeft=sl+(b.left-a.left);gw.scrollTop=st0+(b.top-a.top)};
  const padOff=()=>{const a=svg.getBoundingClientRect();gw.style.paddingLeft='';gw.style.paddingRight='';gw.style.paddingBottom='';const b=svg.getBoundingClientRect();gw.scrollLeft+=b.left-a.left;gw.scrollTop+=b.top-a.top};
  const C=(c,k)=>{const col=c==='o'?'var(--or)':'var(--bl)',dim=`color-mix(in srgb,${col} 82%,transparent)`;
@@ -836,10 +838,10 @@ document.getElementById('mnx').addEventListener('click',()=>document.body.classL
  const start=async()=>{if(window.__TUT)return;document.body.classList.remove('menu');try{localStorage.setItem('arq-tut-mapa','1')}catch(e){}window.__TUT=1;SV=JSON.parse(JSON.stringify({st,nt,OP,pA3}));document.body.classList.add('trun');if(svg.classList.contains('hs'))unsel();st={};nt={};OP=[];opBuild();pA3=0;shown=null;paint();setZ(zMin());gw.scrollLeft=0;gw.scrollTop=0;
   blk.classList.add('on');await new Promise(r=>setTimeout(r,700));
   const P0=[gw.style.paddingLeft,gw.style.paddingRight,gw.style.paddingBottom];padOn();
-  const rs=ssG('p1');if(!rs){await zoomTo(ZT,true,900);sel=X;paint();setHS(true);await new Promise(r=>setTimeout(r,450))}blk.classList.remove('on');lock(!rs);step(rs?STEPS.length:0);cancelAnimationFrame(RAF);loop()};
+  const rs=ssG('p1'),ri=rs?0:ssI();if(!rs){if(ri)st[X]=ri;await zoomTo(ZT,true,900);sel=X;paint();setHS(true);await new Promise(r=>setTimeout(r,450))}blk.classList.remove('on');lock(!rs);step(rs?STEPS.length:ri);cancelAnimationFrame(RAF);loop()};
  document.getElementById('tutb').addEventListener('click',e=>{e.stopPropagation();ssD();start()});
  // TEMPORAL (20 dic, pedido del usuario para probarlo): el tutorial aparece siempre al abrir el mapa. Volver a "una sola vez" quitando el true.
- {let seen=null;try{seen=localStorage.getItem('arq-tut-mapa')}catch(e){}if((true&&!ssG('done'))||!seen)setTimeout(start,700)}}
+ {let seen=null;try{seen=localStorage.getItem('arq-tut-mapa')}catch(e){}if((true&&!ssG('done'))||!seen)Promise.race([window.__syncP||Promise.resolve(),wt(8000)]).then(()=>setTimeout(start,700))}}
 {const lg=document.getElementById('lg');let busy=false;const lgT=()=>{if(busy)return;
   const a=lg.getBoundingClientRect();lg.classList.toggle('min');const opening=!lg.classList.contains('min');const b=lg.getBoundingClientRect();
   if(RM()){return}busy=true;lg.style.overflow='hidden';lg.style.width=a.width+'px';lg.style.height=a.height+'px';lg.classList.add('anim');if(opening)lg.classList.add('pre');lg.getBoundingClientRect();
