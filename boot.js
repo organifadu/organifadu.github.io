@@ -43,7 +43,7 @@ const DB = {
 
 /* ---------- lo guardado en este dispositivo ---------- */
 // Solo se tocan las claves de esta app (en lmasajniks-web.github.io conviven otras apps).
-const esNuestra = k => /^(arq-|dg-)/.test(k);
+const esNuestra = k => /^(arq-|dg-|di-|in-|tx-|is-|dp-)/.test(k);
 function borrarLocal() {
   try {
     const ks = [];
@@ -235,7 +235,7 @@ async function arrancar(user) {
   // Lo que la página guardó al abrir sin tener avance en este dispositivo (o lo de otra persona, recién borrado)
   // queda como lo más viejo, así la sincronización trae lo de la cuenta en vez de pisarlo.
   // Solo si la cuenta tiene algo guardado: si no, queda como está y se sube.
-  const DOCS = { 'arq-correl-v3': 'correl', 'arq-plan-v1': 'plan', 'arq-correl-sync': 'correl-sync', 'dg-correl-v3': 'dg-correl', 'dg-plan-v1': 'dg-plan', 'dg-correl-sync': 'dg-correl-sync' };
+  const DOCS = { 'arq-correl-v3': 'correl', 'arq-plan-v1': 'plan', 'arq-correl-sync': 'correl-sync', 'dg-correl-v3': 'dg-correl', 'dg-plan-v1': 'dg-plan', 'dg-correl-sync': 'dg-correl-sync', 'di-correl-v3': 'di-correl', 'di-plan-v1': 'di-plan', 'di-correl-sync': 'di-correl-sync', 'in-correl-v3': 'in-correl', 'in-plan-v1': 'in-plan', 'in-correl-sync': 'in-correl-sync', 'tx-correl-v3': 'tx-correl', 'tx-plan-v1': 'tx-plan', 'tx-correl-sync': 'tx-correl-sync', 'is-correl-v3': 'is-correl', 'is-plan-v1': 'is-plan', 'is-correl-sync': 'is-correl-sync', 'dp-correl-v3': 'dp-correl', 'dp-plan-v1': 'dp-plan', 'dp-correl-sync': 'dp-correl-sync' };
   try {
     const habia = window.__habiaAlAbrir || {};
     await Promise.all(Object.keys(DOCS).map(async k => {
