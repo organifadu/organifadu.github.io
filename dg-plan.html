@@ -355,7 +355,7 @@ html.light .lc .bc1,body.light .lc .bc1{fill:#000;opacity:.025}html.light .lc .b
 .lc .chc{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .36s cubic-bezier(.3,.7,.2,1),opacity .3s ease}.lc .chc>div{overflow:hidden;min-height:0}
 .lc.open .chc{grid-template-rows:1fr;opacity:1}.lc{transition:padding .36s cubic-bezier(.3,.7,.2,1)}.lc:not(.open){padding:2px 12px}.lc .lch{transition:margin .36s cubic-bezier(.3,.7,.2,1)}.lc:not(.open) .lch{margin-bottom:0}.lc:not(.open) .ct{min-height:34px}
 .lc .chm{transition:opacity .25s}.lc:not(.open) .chm{opacity:0;pointer-events:none}
-.per .ph{position:relative}.per.ed .ph{padding-right:0}
+.per .ph{position:relative}.per.ed .ph{padding-right:0}.per.ed .ph .pd{font-size:12px;color:var(--mut);white-space:nowrap}
 .calb{position:absolute;right:-4px;top:-4px;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--con);background:transparent;color:var(--mut);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background-color .22s,color .22s,border-color .22s}
 .calb[aria-expanded=true]{background:var(--bl);border-color:var(--bl);color:#fff}
 .cal .calc{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .55s cubic-bezier(.4,0,.2,1),opacity .38s ease .17s}.cal .calc>div{overflow:hidden;min-height:0}.cal.open .calc{grid-template-rows:1fr;opacity:1}
@@ -786,8 +786,9 @@ function per(s,f,md){const e=s.e,pid=e.id,cfg=P.pl[pid]||{};PS[pid]=s;const ro=m
  if(s.fb)body+=`<div class="empty">${s.fb}</div>`;
  if(!s.opts.length&&!s.cur.length)body+=`<div class="empty">${s.cbc?'Para destrabar más te falta terminar el CBC. ':(s.blk||[]).length?'Para destrabar más te falta aprobar '+esc(list(s.blk))+'. ':''}${e.k==='v'?(s.lv?'No hay '+(s.lv===2?'anuales':'cuatrimestrales')+' de verano que puedas cursar.':'Verano libre.'):s.cont.length?'Solo seguís con las anuales.':'No hay materias disponibles para cursar.'}</div>`;
  if(!s.opts.length&&s.cont.length&&!s.cur.length)body=rowC([],0,true,'')+body;
- return `<div class="per ed ${e.k}"><div class="ph"><div class="t">${PN[e.k]}</div></div><div class="ctl">${ctl}</div>${calP?'':calH}${body}${wins(f)}<div class="acts">${md==='edit'&&CONF?`<p class="conf">Esto cambia ${esc(PN[e.k].toLowerCase())} ${e.y}. Las etapas que vienen después se van a recalcular según su modo.</p><button class="pill" data-ecancel>Volver</button><button class="pill on" data-econf="${pid}">Guardar igual</button>`:`<button class="pill on big" ${md==='edit'?`data-esave="${pid}"`:`data-close="${pid}"`}>Guardar</button>`}</div></div>`;
+ return `<div class="per ed ${e.k}"><div class="ph"><div class="t">${PN[e.k]}</div><span class="pd">${pdTxt(e)}</span></div><div class="ctl">${ctl}</div>${calP?'':calH}${body}${wins(f)}<div class="acts">${md==='edit'&&CONF?`<p class="conf">Esto cambia ${esc(PN[e.k].toLowerCase())} ${e.y}. Las etapas que vienen después se van a recalcular según su modo.</p><button class="pill" data-ecancel>Volver</button><button class="pill on" data-econf="${pid}">Guardar igual</button>`:`<button class="pill on big" ${md==='edit'?`data-esave="${pid}"`:`data-close="${pid}"`}>Guardar</button>`}</div></div>`;
 }
+const pdTxt=e=>{const [a,b]=e.r,M3=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];return e.est?M3[a.getMonth()]+'–'+M3[b.getMonth()]:a.getDate()+'/'+(a.getMonth()+1)+'–'+b.getDate()+'/'+(b.getMonth()+1)};
 function wins(f,ro){if(!f||!f.length)return '';
  const inner=f.map(s=>{const e=s.e;FW[e.id]=s;
   const ch=s.ren.map(id=>{const u=unlocks(s.stB,id,2);return ro?`<span class="ch">${circ(id,'',22)}<span class="l">final</span></span>`:`<button class="ch" data-fw="${e.id}|${id}" aria-label="${esc(NM[id])}, quitar">${circ(id,'',22)}<span class="l">${u.length?'<b>destraba '+u.length+'</b>':'final'}</span></button>`}).join('')+(!ro&&s.rest.length?plus(`data-fa="${e.id}"`,'Sumar un final'):'');
