@@ -719,7 +719,10 @@ document.getElementById('mnx').addEventListener('click',()=>document.body.classL
   const sx=tl+tw/2,sy=ty-10,ex=p.x+p.rad*.5,ey=p.y+p.rad*.95,mx=(sx+ex)/2+40,my=(sy+ey)/2+10;
   const a=Math.atan2(ey-my,ex-mx),h=11;
   document.getElementById('tarw').setAttribute('d',`M${sx} ${sy}Q${mx} ${my} ${ex} ${ey}M${ex-h*Math.cos(a-.5)} ${ey-h*Math.sin(a-.5)}L${ex} ${ey}L${ex-h*Math.cos(a+.5)} ${ey-h*Math.sin(a+.5)}`)};
- let OKT=0;const loop=()=>{if(I<0)return;arrow();if(STEPS[I][1]()){if(svg.querySelector('.nd.hold'))OKT=0;else if(!OKT)OKT=performance.now();else if(performance.now()-OKT>350){OKT=0;step(I+1)}}else OKT=0;RAF=requestAnimationFrame(loop)};
+ // El avance de pasos no depende del cuadro de animación (requestAnimationFrame se puede frenar en el teléfono): se revisa cada 100 ms.
+ // Si la materia sigue marcada como apretada, espera como mucho 1,5 s y avanza igual.
+ let OKT=0,CHK=0;const chk=()=>{if(I<0){clearInterval(CHK);CHK=0;return}let ok=false;try{ok=STEPS[I][1]()}catch(e){}if(!ok){OKT=0;return}const now=performance.now();if(!OKT)OKT=now;const hd=svg.querySelector(`.nd.hold[data-id="${X}"]`);if((!hd&&now-OKT>350)||now-OKT>1500){OKT=0;step(I+1)}};
+ const loop=()=>{if(I<0)return;try{arrow()}catch(e){}if(!CHK)CHK=setInterval(chk,100);RAF=requestAnimationFrame(loop)};
  const say=t=>{ov.classList.remove('on');setTimeout(()=>{document.getElementById('ttx').innerHTML=t;arrow();const pa=document.getElementById('tarw');try{pa.style.setProperty('--L',Math.ceil(pa.getTotalLength()+4))}catch(e){}requestAnimationFrame(()=>ov.classList.add('on'))},I>0?260:0)};
  const step=i=>{I=i;if(i>=STEPS.length)return finish();say(STEPS[i][0])};
  const padOn=()=>{const sl=gw.scrollLeft,st0=gw.scrollTop,W=innerWidth,H=innerHeight,a=svg.getBoundingClientRect();gw.style.paddingLeft=W/2+'px';gw.style.paddingRight=W/2+'px';gw.style.paddingBottom=H/2+'px';const b=svg.getBoundingClientRect();gw.scrollLeft=sl+(b.left-a.left);gw.scrollTop=st0+(b.top-a.top)};
@@ -810,7 +813,8 @@ document.getElementById('mnx').addEventListener('click',()=>document.body.classL
   const P0=[gw.style.paddingLeft,gw.style.paddingRight,gw.style.paddingBottom];padOn();
   await zoomTo(ZT,true,900);sel=X;paint();setHS(true);await new Promise(r=>setTimeout(r,450));blk.classList.remove('on');step(0);cancelAnimationFrame(RAF);loop()};
  document.getElementById('tutb').addEventListener('click',e=>{e.stopPropagation();start()});
- {let seen=null;try{seen=localStorage.getItem('dg-tut-mapa')}catch(e){}if(!seen)setTimeout(start,700)}}
+ // TEMPORAL (20 dic, pedido del usuario para probarlo): el tutorial aparece siempre al abrir el mapa. Volver a "una sola vez" quitando el true.
+ {let seen=null;try{seen=localStorage.getItem('dg-tut-mapa')}catch(e){}if(true||!seen)setTimeout(start,700)}}
 {const lg=document.getElementById('lg');let busy=false;const lgT=()=>{if(busy)return;
   const a=lg.getBoundingClientRect();lg.classList.toggle('min');const opening=!lg.classList.contains('min');const b=lg.getBoundingClientRect();
   if(RM()){return}busy=true;lg.style.overflow='hidden';lg.style.width=a.width+'px';lg.style.height=a.height+'px';lg.classList.add('anim');if(opening)lg.classList.add('pre');lg.getBoundingClientRect();
