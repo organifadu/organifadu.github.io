@@ -9,13 +9,13 @@ import {
   doc, getDoc, setDoc, terminate, clearIndexedDbPersistence
 } from './fb.js';
 
-const firebaseConfig = window.__FIREBASE_CONFIG || {
-  apiKey: 'PENDIENTE',
-  authDomain: 'PENDIENTE.firebaseapp.com',
-  projectId: 'PENDIENTE',
-  storageBucket: 'PENDIENTE.firebasestorage.app',
-  messagingSenderId: 'PENDIENTE',
-  appId: 'PENDIENTE'
+const firebaseConfig = {
+  apiKey: 'AIzaSyAk1fxAJZPMDglLza_WReNhBPzjJopgoBs',
+  authDomain: 'organifadu.firebaseapp.com',
+  projectId: 'organifadu',
+  storageBucket: 'organifadu.firebasestorage.app',
+  messagingSenderId: '58603690443',
+  appId: '1:58603690443:web:edcaf8b5fc5e39a5933e4e'
 };
 
 const app = initializeApp(firebaseConfig);
