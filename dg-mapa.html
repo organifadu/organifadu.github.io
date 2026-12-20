@@ -385,6 +385,8 @@ const OPT_EX=[{"id":"aad","n":"Arquitectura, Arte y Diseño Argentino","sh":"Art
 const opCan=o=>o&&o.req?canC({id:o.id,f:o.f||[],t:o.t||[],cb:o.cb}):canC(by.MO);OPT_EX.forEach(o=>{o.req=!!(o.f||o.cb)});
 const OPB=id=>OPT_EX.find(o=>o.id===id);
 let OPK=false;try{const o=(JSON.parse(localStorage.getItem(KEY)||'{}')||{}).opn||{};Object.keys(o).forEach(id=>{if(o[id].d||o[id].n>=4)st['o_'+id]=2;if(o[id].n)nt['o_'+id]={n:o[id].n}})}catch(e){}
+// Cambios sin sincronizar se descartan al salir: con un plan guardado, el mapa abre desde la copia sincronizada
+try{const p=JSON.parse(localStorage.getItem('dg-plan-v1')||'null');const hp=p&&((p.closed||[]).length||(p.plans||[]).some(x=>(x.closed||[]).length));const k=JSON.parse(localStorage.getItem('dg-correl-sync')||'null');if(hp&&k&&k.st&&Object.keys(k.st).length){st=k.st;nt=k.nt||{};OP=k.op||[];if(k.coh)coh=k.coh}}catch(e){}
 const opOk=id=>S('o_'+id)===2;
 const opW=id=>OPB(id)?Math.round(OPB(id).h/20):0,opNeed=()=>9,opUnits=()=>OP.reduce((a,id)=>a+opW(id),0);
 let STATS={};
