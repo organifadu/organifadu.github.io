@@ -846,7 +846,7 @@ document.getElementById('mnx').addEventListener('click',()=>document.body.classL
   const rs=ssG('p1'),ri=rs?0:ssI();TL('retoma p1='+rs+' i='+ri);if(!rs){if(ri)st[X]=ri;await zoomTo(ZT,true,900);sel=X;paint();setHS(true);await new Promise(r=>setTimeout(r,450))}blk.classList.remove('on');lock(!rs);step(rs?STEPS.length:ri);cancelAnimationFrame(RAF);loop()};
  document.getElementById('tutb').addEventListener('click',e=>{e.stopPropagation();ssD();start()});
  // TEMPORAL (20 dic, pedido del usuario para probarlo): el tutorial aparece siempre al abrir el mapa. Volver a "una sola vez" quitando el true.
- {let seen=null;try{seen=localStorage.getItem('di-tut-mapa')}catch(e){}if(true||!seen)Promise.race([window.__syncP||Promise.resolve(),wt(8000)]).then(()=>setTimeout(start,700))}}
+ {let seen=null;try{seen=localStorage.getItem('di-tut-mapa')}catch(e){}if(true||!seen)Promise.race([window.__syncP||Promise.resolve(),wt(1500)]).then(()=>setTimeout(start,300))}}
 {const lg=document.getElementById('lg');let busy=false;const lgT=()=>{if(busy)return;
   const a=lg.getBoundingClientRect();lg.classList.toggle('min');const opening=!lg.classList.contains('min');const b=lg.getBoundingClientRect();
   if(RM()){return}busy=true;lg.style.overflow='hidden';lg.style.width=a.width+'px';lg.style.height=a.height+'px';lg.classList.add('anim');if(opening)lg.classList.add('pre');lg.getBoundingClientRect();
