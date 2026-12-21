@@ -809,6 +809,7 @@ document.getElementById('mnx').addEventListener('click',()=>document.body.classL
   else{tx.style.width='';const tw=tx.offsetWidth,th=tx.offsetHeight;tl=Math.max(24,Math.min(W-24-tw,W/2-tw/2));tt=Math.min(H-190-th,Math.max(p.y+80,H*.62));
    tx.style.left=tl+'px';tx.style.top=tt+'px';const bt=tx.querySelector('b'),br=bt?bt.getBoundingClientRect():{right:tl+tw/2,top:tt,height:20};
    const sx=br.right+10,sy=br.top+br.height/2,ex=p.x,ey=p.y+10;P=[sx,sy,sx+46,sy,ex,ey+60,ex,ey]}
+  /* la punta queda siempre afuera del circulito, a la vista */if(p.rr){const g=p.rr+6;let dx=P[4]-p.x,dy=P[5]-p.y,d=Math.hypot(dx,dy);if(d<1){dx=P[0]-p.x;dy=P[1]-p.y;d=Math.hypot(dx,dy)||1}const ux=dx/d,uy=dy/d;P[6]=p.x+ux*g;P[7]=p.y+uy*g;if(d<g+16){P[4]=p.x+ux*(g+18);P[5]=p.y+uy*(g+18)}}
   tx.style.left=tl+'px';tx.style.top=tt+'px';const [sx,sy,c1x,c1y,c2x,c2y,ex,ey]=P,bz=(t,a0,a1,a2,a3)=>{const u=1-t;return u*u*u*a0+3*u*u*t*a1+3*u*t*t*a2+t*t*t*a3},qx=bz(.86,sx,c1x,c2x,ex),qy=bz(.86,sy,c1y,c2y,ey),a=Math.atan2(ey-qy,ex-qx),h=8;
   document.getElementById('tap').setAttribute('d',`M${sx} ${sy}C${c1x} ${c1y} ${c2x} ${c2y} ${ex} ${ey}`);
   document.getElementById('tah').setAttribute('d',`M${ex-h*Math.cos(a-.5)} ${ey-h*Math.sin(a-.5)}L${ex} ${ey}L${ex-h*Math.cos(a+.5)} ${ey-h*Math.sin(a+.5)}`)};
@@ -827,7 +828,7 @@ document.getElementById('mnx').addEventListener('click',()=>document.body.classL
  // paso 5: qué significa cada marca al seleccionar una materia
  const reqStep=async()=>{const T='SAD',area=()=>U(['SAD','HDI2','HDI1','ERG'].map(ndR));
   {const H=innerHeight,ty=H*.42,fh=Math.max(.3,Math.min(.46,2*(H-360-ty)/H));await zoomFit(area,.86,fh,ty,700)}sel=T;paint();setHS(true);await wt(600);
-  const dot=id=>()=>{const c=svg.querySelector(`.nd[data-id="${id}"] .rdot`);if(!c)return null;const r=c.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}};
+  const dot=id=>()=>{const c=svg.querySelector(`.nd[data-id="${id}"] .rdot`);if(!c)return null;const r=c.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,rr:r.width/2}};
   const arw=()=>{const g=document.getElementById('arr');const p=g&&g.querySelector('path,polyline,line');if(!p)return null;try{const L=p.getTotalLength(),q=p.getPointAtLength(L*.5),m=p.getScreenCTM();return {x:q.x*m.a+q.y*m.c+m.e,y:q.x*m.b+q.y*m.d+m.f}}catch(e){return null}};
   let run=true;const lp=()=>{if(!run)return;drawNote();requestAnimationFrame(lp)};lp();
   const N=[['<b>Cursada requerida</b><small>El circulito hueco marca una materia cuya cursada tenés que aprobar para poder cursar la seleccionada.</small>',dot('HDI1'),'above',()=>ndR('HDI1')],
