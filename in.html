@@ -3,7 +3,7 @@
 <head>
 <script src="cuenta.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png?v=2"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Organifadu"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#0a0a0a">
 
-<meta name="color-scheme" content="dark"><style>html.fwdin body{opacity:0}html{background:#0a0a0a}::view-transition{background:#0a0a0a}::view-transition-group(root){background:#0a0a0a}::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal;animation-duration:.3s}html.vtf::view-transition-old(root){animation:vtl .3s cubic-bezier(.4,0,.6,1) both}html.vtf::view-transition-new(root){animation:vtr .3s cubic-bezier(.4,0,.6,1) 50ms both}html.vtb::view-transition-old(root){animation:vtr2 .3s cubic-bezier(.4,0,.6,1) both}html.vtb::view-transition-new(root){animation:vtl2 .3s cubic-bezier(.4,0,.6,1) 50ms both}@keyframes vtl{to{transform:translateX(-110%);opacity:0}}@keyframes vtr{from{transform:translateX(110%);opacity:0}}@keyframes vtr2{to{transform:translateX(110%);opacity:0}}@keyframes vtl2{from{transform:translateX(-110%);opacity:0}}@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
+<meta name="color-scheme" content="dark"><style>html.fwdin body{opacity:0}html{background:#0a0a0a}::view-transition{background:#0a0a0a}::view-transition-group(root){background:#0a0a0a}::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal;animation-duration:.3s}html.vtf::view-transition-old(root){animation:vtl .3s cubic-bezier(.4,0,.6,1) both}html.vtf::view-transition-new(root){animation:vtr .3s cubic-bezier(.4,0,.6,1) 50ms both}html.vtb::view-transition-old(root){animation:vtr2 .3s cubic-bezier(.4,0,.6,1) both}html.vtb::view-transition-new(root){animation:vtl2 .3s cubic-bezier(.4,0,.6,1) 50ms both}@keyframes vtl{to{transform:translateX(-36px);opacity:0}}@keyframes vtr{from{transform:translateX(36px);opacity:0}}@keyframes vtr2{to{transform:translateX(36px);opacity:0}}@keyframes vtl2{from{transform:translateX(-36px);opacity:0}}@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
 <script>
 // Transición entre páginas: con View Transitions las dos páginas se ven a la vez y se superponen.
 window.__VT=false;
@@ -50,7 +50,7 @@ a.go svg{flex:none}
 a.go b{display:block;font-size:22px;font-weight:600}
 a.go span{display:block;color:var(--mut);font-size:15px;margin-top:4px}
 .c .b{fill:none;stroke-width:2.5}
-main.inl{animation:inl .26s cubic-bezier(0,0,.2,1)}@keyframes inl{from{transform:translateX(-70%);opacity:0}to{transform:none;opacity:1}}
+main.inl{animation:inl .26s cubic-bezier(0,0,.2,1)}@keyframes inl{from{transform:translateX(-36px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -69,7 +69,7 @@ main.inl{animation:inl .26s cubic-bezier(0,0,.2,1)}@keyframes inl{from{transform
 </div>
 </main>
 <script>
-document.querySelectorAll('a.go').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const m=document.querySelector('main');try{sessionStorage.setItem('arq-fwd','1');sessionStorage.removeItem('arq-back')}catch(_){}if(window.__VT||matchMedia('(prefers-reduced-motion: reduce)').matches){location.href=a.getAttribute('href');return}m.style.transition='transform .24s cubic-bezier(.4,0,1,1),opacity .24s';m.style.transform='translateX(-110%)';m.style.opacity='0';setTimeout(()=>{location.href=a.getAttribute('href')},110)}));
+document.querySelectorAll('a.go').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const m=document.querySelector('main');try{sessionStorage.setItem('arq-fwd','1');sessionStorage.removeItem('arq-back')}catch(_){}if(window.__VT||matchMedia('(prefers-reduced-motion: reduce)').matches){location.href=a.getAttribute('href');return}m.style.transition='transform .24s cubic-bezier(.4,0,1,1),opacity .24s';m.style.transform='translateX(-36px)';m.style.opacity='0';setTimeout(()=>{location.href=a.getAttribute('href')},110)}));
 addEventListener('pageshow',e=>{if(e.persisted){const m=document.querySelector('main');m.style.transition='none';m.style.transform='';m.style.opacity=''}});
 try{if(!window.__VTIN&&sessionStorage.getItem('arq-back')){sessionStorage.removeItem('arq-back');const mm=document.querySelector('main');mm.style.opacity='0';const fr0=f=>{try{Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,150))]).then(f)}catch(_){f()}};fr0(()=>{if(window.__VTIN)return;mm.style.opacity='';mm.classList.add('inl')})}}catch(e){}
 try{const m=JSON.parse(localStorage.getItem('in-correl-v3')||'null');if(m&&m.st){const v=Object.entries(m.st).filter(([k])=>!k.startsWith('o_')).map(([,x])=>x);const f=v.filter(x=>x===2).length,c=v.filter(x=>x===1).length;if(f||c)document.getElementById('ms').textContent=f+' aprobadas'+(c?' · '+c+' cursadas':'')}}catch(e){}
@@ -93,7 +93,7 @@ try{const p=JSON.parse(localStorage.getItem('in-plan-v1')||'null');if(p&&p.plans
   set(innerWidth*1.1,'o');
   setTimeout(()=>{try{sessionStorage.setItem('arq-back','1')}catch(_){}location.href=(window.__home||'index.html')},110)},{capture:true});
  // Al llegar desde el menú: entra desde la derecha.
- if(!window.__VTIN&&document.documentElement.classList.contains('fwdin')){try{sessionStorage.removeItem('arq-fwd')}catch(_){}el=T();if(rm()){document.documentElement.classList.remove('fwdin')}else{el.style.transition='none';el.style.transform='translateX(70%)';el.style.opacity='0';const fr0=f=>{try{Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,150))]).then(f)}catch(_){f()}};fr0(()=>{if(window.__VTIN)return;document.documentElement.classList.remove('fwdin');requestAnimationFrame(()=>requestAnimationFrame(()=>set(0,true)))})}}
+ if(!window.__VTIN&&document.documentElement.classList.contains('fwdin')){try{sessionStorage.removeItem('arq-fwd')}catch(_){}el=T();if(rm()){document.documentElement.classList.remove('fwdin')}else{el.style.transition='none';el.style.transform='translateX(36px)';el.style.opacity='0';const fr0=f=>{try{Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,150))]).then(f)}catch(_){f()}};fr0(()=>{if(window.__VTIN)return;document.documentElement.classList.remove('fwdin');requestAnimationFrame(()=>requestAnimationFrame(()=>set(0,true)))})}}
 })();
 </script>
 <script type="module" src="boot.js"></script>

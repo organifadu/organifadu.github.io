@@ -22,6 +22,13 @@ for f in sorted(src.glob('*.html')):
                  ("window.__VT='onpagereveal' in window&&!!(window.CSS&&CSS.supports('view-transition-name: a'));", "window.__VT=false;")):
         if a in t: t = t.replace(a, b)
         elif '__VT' in t: sys.exit(f'{f.name}: cambió el código de las transiciones, revisar armar.py')
+    # Deslizamientos cortos con fundido, como en el contador de gastos: la pantalla se corre
+    # unos 36 px mientras aparece o desaparece, así no se ven los bordes rectos de cada página.
+    for a2, b2 in (("translateX(-110%)", "translateX(-36px)"), ("translateX(110%)", "translateX(36px)"),
+                   ("translateX(70%)", "translateX(36px)"), ("translateX(-70%)", "translateX(-36px)"),
+                   ("${dir*110}%", "${dir*36}px"), ("${-dir*110}%", "${-dir*36}px"),
+                   ("${dir>0?-110:110}%", "${dir>0?-36:36}px"), ("${dir>0?110:-110}%", "${dir>0?36:-36}px")):
+        t = t.replace(a2, b2)
     t = t.replace('<head>', '<head>\n' + CABEZA, 1)
     t = t.replace('</body>', PIE + '</body>', 1)
     (dst / f.name).write_text(t, encoding='utf-8')
