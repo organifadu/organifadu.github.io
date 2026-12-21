@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script src="cuenta.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png?v=2"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Organifadu"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#0a0a0a">
+
+<meta name="color-scheme" content="dark"><style>html.fwdin body{opacity:0}html{background:#0a0a0a}::view-transition{background:#0a0a0a}::view-transition-group(root){background:#0a0a0a}::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal;animation-duration:.3s}html.vtf::view-transition-old(root){animation:vtl .3s cubic-bezier(.4,0,.6,1) both}html.vtf::view-transition-new(root){animation:vtr .3s cubic-bezier(.4,0,.6,1) 50ms both}html.vtb::view-transition-old(root){animation:vtr2 .3s cubic-bezier(.4,0,.6,1) both}html.vtb::view-transition-new(root){animation:vtl2 .3s cubic-bezier(.4,0,.6,1) 50ms both}@keyframes vtl{to{transform:translateX(-36px);opacity:0}}@keyframes vtr{from{transform:translateX(36px);opacity:0}}@keyframes vtr2{to{transform:translateX(36px);opacity:0}}@keyframes vtl2{from{transform:translateX(-36px);opacity:0}}@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
+<script>
+// Transición entre páginas: con View Transitions las dos páginas se ven a la vez y se superponen.
+window.__VT=false;
+try{const H=document.documentElement,f=sessionStorage.getItem('arq-fwd'),b=sessionStorage.getItem('arq-back');if(f)H.classList.add('fwdin');
+ if(window.__VT){H.classList.add(f?'vtf':b?'vtb':'vtn');addEventListener('pagereveal',e=>{if(!e.viewTransition)return;window.__VTIN=true;H.classList.remove('fwdin');try{sessionStorage.removeItem('arq-fwd');sessionStorage.removeItem('arq-back')}catch(_){}
+  const m=document.querySelector('main')||document.body;m.style.transition='none';m.style.transform='';m.style.opacity='';m.classList.remove('inl')})}}catch(e){}
+// Guarda el avance en tu cuenta (db, documentos privados en data/users/<id>/) además del navegador.
+// El navegador puede vaciarse; al abrir, si la cuenta tiene una versión más nueva, se usa esa.
+{const KS={'arq-correl-v3':'correl','arq-plan-v1':'plan','arq-correl-sync':'correl-sync','dg-correl-v3':'dg-correl','dg-plan-v1':'dg-plan','dg-correl-sync':'dg-correl-sync','di-correl-v3':'di-correl','di-plan-v1':'di-plan','di-correl-sync':'di-correl-sync','in-correl-v3':'in-correl','in-plan-v1':'in-plan','in-correl-sync':'in-correl-sync','tx-correl-v3':'tx-correl','tx-plan-v1':'tx-plan','tx-correl-sync':'tx-correl-sync','is-correl-v3':'is-correl','is-plan-v1':'is-plan','is-correl-sync':'is-correl-sync','dp-correl-v3':'dp-correl','dp-plan-v1':'dp-plan','dp-correl-sync':'dp-correl-sync'},CX=(location.hash.match(/^#(arq|dg|di|in|tx|is|dp)\b/)||[])[1],TK=k=>'arq-sync-t:'+k,orig=Storage.prototype.setItem;
+ if(CX)Object.keys(KS).forEach(k=>{if(!k.startsWith(CX+'-'))delete KS[k]}); // solo los de esta carrera, así baja rápido
+ const lg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},ls=(k,v)=>{try{orig.call(localStorage,k,v)}catch(e){}};
+ let REF=null;const tm={};let SYR,OKS=true;window.__syncP=new Promise(r=>SYR=r);
+ const push=k=>{clearTimeout(tm[k]);tm[k]=setTimeout(()=>{const v=lg(k);if(REF&&v!=null)REF(k).set({v,t:+lg(TK(k))||Date.now()}).catch(()=>{})},800)};
+ Storage.prototype.setItem=function(k,v){orig.call(this,k,v);if(this===localStorage&&KS[k]){try{orig.call(this,TK(k),String(Date.now()))}catch(e){}push(k)}};
+ addEventListener('pagehide',()=>Object.keys(tm).forEach(k=>{clearTimeout(tm[k]);const v=lg(k);if(REF&&v!=null)REF(k).set({v,t:+lg(TK(k))||Date.now()}).catch(()=>{})}));
+ (async()=>{try{const c=window.claude;if(!c||!c.use)return;OKS=false;const db=await c.use('db'),u=await c.use('user');if(!db||!u)return;const id=await u.id();if(!id)return;
+  const ref=k=>db.doc('data/users/'+id+'/'+KS[k]);let ch=false,fc=false;
+  for(const k of Object.keys(KS)){const sn=await ref(k).get();if(sn.metadata&&sn.metadata.fromCache)fc=true;const r=sn.exists?sn.data():null,lv=lg(k),lt=+lg(TK(k))||0;
+   if(r&&typeof r.v==='string'&&r.v!==lv&&(lv==null||(r.t||0)>lt)){ls(k,r.v);ls(TK(k),String(r.t||Date.now()));ch=true}
+   else if(lv!=null&&((!r&&!(sn.metadata&&sn.metadata.fromCache))||(r&&lt>(r.t||0)&&r.v!==lv)))await ref(k).set({v:lv,t:lt||Date.now()})}
+  REF=ref;Object.keys(tm).forEach(push);OKS=!ch&&!fc;
+  if(ch&&window.__resync)window.__resync();
+ }catch(e){}finally{SYR(OKS)}})();}
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Actualización de finales y cursadas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0a;--ink:#f2f2f0;--mut:#a5a5a1;--con:#3d3d3a;--bl:#3b7ce4;--or:#d97757}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'Hanken Grotesk',system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:hidden;overscroll-behavior:none}
+main{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;opacity:0;transition:opacity .35s ease}
+main.on{opacity:1}
+h1{font-size:26px;font-weight:600;text-align:center;margin:26px 0 2px;letter-spacing:-.01em}
+.sub{text-align:center;color:var(--mut);margin:0}
+#st{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .35s ease}
+#st.fade{opacity:0}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:12px;min-height:7px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--con);transition:background .3s}.dots i.ok{background:var(--mut)}.dots i.on{background:var(--bl)}
+.grid{width:100vw;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x}.grid::-webkit-scrollbar{display:none}
+.row{display:flex;gap:18px;width:max-content;margin:0 auto;padding:4px 24px}
+.m{display:flex;flex-direction:column;align-items:center;gap:8px;width:118px;cursor:pointer;font:inherit;color:inherit;background:none;border:0;padding:0;outline-offset:6px}
+.row .m{flex:none;touch-action:pan-x}
+.m svg{overflow:visible;display:block}
+.m .b{fill:var(--bg);stroke:var(--c);stroke-width:2.2;transition:fill .35s ease,stroke-width .3s ease}
+.m .bd{fill:none;stroke:var(--c);stroke-width:0;transition:stroke-width .35s cubic-bezier(.3,1.4,.5,1)}
+.m .pr{fill:none;stroke:var(--c);stroke-width:5;stroke-linecap:round;stroke-dasharray:289;stroke-dashoffset:289;transform:rotate(-90deg);transform-origin:0 0}
+.m .nl{fill:var(--ink);font-size:20px;font-weight:600;text-anchor:middle;dominant-baseline:central;transition:fill .3s}
+.m .nl.lg{font-size:16px}
+.m.s1 .b{stroke-width:0}.m.s1 .bd{stroke-width:12}
+.m.s2 .b{fill:var(--c)}.m.s2 .nl{fill:#fff}
+.m g.pop{animation:pop .45s cubic-bezier(.3,1.5,.5,1)}@keyframes pop{40%{transform:scale(1.12)}}
+.nm{font-size:13px;color:var(--mut);text-align:center;line-height:1.25;min-height:32px}
+.lb{font-size:12px;font-weight:600;color:var(--mut);height:20px;white-space:nowrap;transition:color .2s}
+.lb.rec{color:#fff;background:#c9302c;border-radius:999px;padding:1px 10px;animation:fi .25s ease}
+@keyframes fi{from{opacity:0;transform:translateY(-4px)}}
+.one .m{width:auto;touch-action:pan-y}.one .m svg{width:170px;height:170px}.one .nm{font-size:17px;color:var(--ink);min-height:0;max-width:320px}
+.hint{color:var(--mut);font-size:14px;text-align:center;margin:18px 0 0;max-width:320px;min-height:40px}
+.nota{display:grid;grid-template-columns:repeat(7,40px);gap:8px;justify-content:center;margin-top:10px;min-height:40px;opacity:0;transform:translateY(6px);transition:opacity .3s ease,transform .3s ease;pointer-events:none}
+.nota.on{opacity:1;transform:none;pointer-events:auto}
+.nota button{height:40px;padding:0;border-radius:50%;border:1.5px solid var(--con);background:transparent;color:var(--ink);font:inherit;font-weight:600;cursor:pointer;transition:background .2s,border-color .2s}
+.nota button.sel{border-color:var(--bl);background:var(--bl);color:#fff}
+.acts{display:flex;gap:10px;justify-content:center;margin-top:24px;transition:opacity .25s}
+.acts.off{opacity:0;pointer-events:none}
+.pill{font:inherit;font-size:15px;color:var(--ink);background:transparent;border:1.5px solid var(--con);border-radius:999px;height:46px;padding:0 20px;cursor:pointer}
+.pill.on{background:var(--bl);border-color:var(--bl);color:#fff;font-weight:600}
+.pill.big{width:min(360px,100%);height:52px;font-size:16px}
+.foot{display:flex;justify-content:center;margin-top:18px;min-height:52px}.foot .pill{animation:fi .3s ease}
+@media (max-width:359px){.nota{gap:4px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main id="mainp">
+<h1 id="ttl"></h1>
+<p class="sub" id="sb"></p>
+<div class="dots" id="dots" aria-hidden="true"></div>
+<div id="st"></div>
+<div class="foot" id="ft"></div>
+</main>
+<script>
+// Actualizaciones pendientes del plan activo. P.ag (lo arma el plan) = lo que ibas a cursar o rendir en cada período, con su cierre;
+// P.upd = lo que ya actualizaste. Solo cuenta lo que de verdad podías cursar (correlativas) o rendir (cursada aprobada).
+window.__pend=(P,C,all)=>{const st=(C&&C.st)||{},S=i=>st[i.startsWith('o:')?'o_'+i.slice(2):i]||0,d=new Date();d.setHours(0,0,0,0);
+ const can=(g,x)=>g.k==='f'?S(x.id)===1:!S(x.id)&&(x.f||[]).every(i=>S(i)===2)&&(x.t||[]).every(i=>S(i)>=1)&&(x.fo||[]).every(o=>o.some(i=>S(i)===2));
+ return ((P&&P.ag)||[]).filter(g=>all||(g.end<+d&&!(P.upd||{})[g.key])).map(g=>all?g:{...g,it:g.it.filter(x=>can(g,x))}).filter(g=>g.it.length).sort((a,b)=>a.end-b.end)};
+</script>
+<script>
+// Actualización de finales y de cursadas. Se abre sola (ver el bloque de "actualización pendiente" en cada página) cuando terminó
+// un llamado o una cursada del plan activo, y no deja usar la app hasta completarla.
+// actualizacion.html#arq, #dg… = carrera. Con "-prueba" muestra lo próximo del plan como si ya hubiera pasado y no guarda nada.
+const HS=(location.hash.slice(1)||'').split('-');let CAR='arq';try{CAR=/^(arq|dg|di|in|tx|is|dp)$/.test(HS[0])?HS[0]:localStorage.getItem('arq-carrera')||'arq'}catch(e){}
+const TEST=HS[1]==='prueba',PK=CAR+'-plan-v1',CK=CAR+'-correl-sync',MK=CAR+'-correl-v3',DK=CAR+'-act-draft';
+const $=id=>document.getElementById(id),rd=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const HOLD=420;
+let MODE='f',L=[],GS=[],R={},I=0,ED=null,PEND=null,BUSY=false; // GS = períodos de esta pantalla; R[id]={r,n}; PEND = 'ok'|'des' mientras pide nota
+
+function leave(){const m=$('mainp');try{sessionStorage.setItem('arq-fwd','1');sessionStorage.removeItem('arq-back')}catch(e){}m.classList.remove('on');setTimeout(()=>location.replace(CAR+'.html'),window.__VT||RM()?0:260)}
+// Lo que cierra el mismo día va junto (2º cuatrimestre y anuales); lo demás, de a una pantalla en orden de fecha.
+function nextGroups(){const P=rd(PK),C=rd(CK);let q=window.__pend(P,C,TEST);
+ if(TEST)q=[q.find(g=>g.k!=='f'),q.find(g=>g.k==='f')].filter(Boolean);
+ if(!q.length)return [];if(TEST)return q;const a=q[0];return q.filter(g=>g.end===a.end&&(g.k==='f')===(a.k==='f')).sort((x,y)=>x.key.endsWith('a')-y.key.endsWith('a'))}
+let TQ=null;
+const keyOf=gs=>gs.map(g=>g.key+':'+g.it.map(x=>x.id)).join('|');
+function begin(){let gs;if(TEST){if(!TQ)TQ=nextGroups();gs=TQ.splice(0,1)}else gs=nextGroups();
+ if(!gs.length)return false;GS=gs;MODE=gs[0].k==='f'?'f':'c';L=gs.flatMap(g=>g.it.map(x=>({...x,g:g.key})));R={};I=0;ED=null;PEND=null;
+ if(!TEST){const d=rd(DK);if(d&&d.key===keyOf(gs)){R=d.R||{};I=Math.min(d.I|0,L.length);if(I>=L.length&&!L.every(m=>ok(m.id)))I=0}}
+ $('ttl').textContent=MODE==='f'?'Actualización de finales':'Actualización de cursada';
+ $('sb').textContent=(TEST?'Prueba, no guarda nada · ':'')+gs.map((g,i)=>i?g.t[0].toLowerCase()+g.t.slice(1):g.t).join(' y ');show();return true}
+const draft=()=>{if(TEST)return;try{localStorage.setItem(DK,JSON.stringify({key:keyOf(GS),R,I}))}catch(e){}};
+
+const ok=id=>!!(R[id]&&R[id].r);
+const by=id=>L.find(x=>x.id===id);
+const curId=()=>ED||(L[I]||{}).id;
+// ¿Se puede promocionar? Hacen falta los finales previos aprobados.
+const canP=m=>{if(m.pd)return true;const st=(rd(CK)||{}).st||{};return (m.r||[]).every(i=>st[i]===2)};
+const hint=m=>MODE==='f'?'Mantené apretado si lo aprobaste.':m.pd?'Mantené apretado si la aprobaste.':canP(m)?'Mantené apretado una vez para aprobar, dos veces para promocionar.':'Mantené apretado si la aprobaste. No se puede promocionar: te faltan finales previos.';
+const BT={f:[['aus','Me ausenté'],['des','Desaprobé']],c:[['baja','Me di de baja'],['des','La desaprobé']]};
+function lbl(id){const x=R[id];if(!x||!x.r)return['',''];const n=x.n?' · '+x.n:'',f=MODE==='f';
+ return {ok:[(f?'aprobado':'aprobada')+n,''],pro:['promocionada'+n,''],des:[f?'desaprobado'+n:'desaprobada · libre','rec'],aus:['ausente','rec'],baja:['de baja','rec']}[x.r]}
+function cls(m){const r=(R[m.id]||{}).r;if(MODE==='f')return r==='ok'?'s2':'s1';return r==='ok'?(m.pd?'s2':'s1'):r==='pro'?'s2':''}
+const node=(m,big)=>{const w=big?170:96;return `<svg width="${w}" height="${w}" viewBox="-60 -60 120 120" aria-hidden="true"><g><circle class="b" r="46"/><circle class="bd" r="40"/><circle class="pr" r="46"/><text class="nl${m.l.length>5?' lg':''}">${esc(m.l)}</text></g></svg>`};
+const col=m=>`--c:var(${m.a?'--or':'--bl'})`;
+
+function hold(el,fn){let t=null;const pr=el.querySelector('.pr');
+ const fire=()=>{t=null;pr.style.transition='opacity .25s';pr.style.opacity='0';setTimeout(()=>{pr.style.transition='none';pr.style.strokeDashoffset='289';pr.style.opacity=''},260);const g=el.querySelector('g');g.classList.remove('pop');void g.getBoundingClientRect();g.classList.add('pop');if(navigator.vibrate)navigator.vibrate(12);fn()};
+ const stop=()=>{if(t){clearTimeout(t);t=null;pr.style.transition='stroke-dashoffset .2s ease';pr.style.strokeDashoffset='289'}};
+ el.addEventListener('pointerdown',e=>{if(BUSY||t||e.button)return;pr.style.transition=`stroke-dashoffset ${HOLD}ms linear`;pr.style.strokeDashoffset='0';t=setTimeout(fire,HOLD)});
+ ['pointerup','pointerleave','pointercancel'].forEach(k=>el.addEventListener(k,stop));el.addEventListener('contextmenu',e=>e.preventDefault());
+ el.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.repeat){e.preventDefault();if(!BUSY)fire()}})}
+const swap=fn=>{if(BUSY)return;BUSY=true;const s=$('st');s.classList.add('fade');setTimeout(()=>{fn();BUSY=false;requestAnimationFrame(()=>s.classList.remove('fade'))},RM()?0:350)};
+function slide(fn,dir){if(RM()){fn();return}BUSY=true;const st=$('st'),rc=st.getBoundingClientRect(),g=st.cloneNode(true);g.removeAttribute('id');g.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));
+ Object.assign(g.style,{position:'fixed',left:rc.left+'px',top:rc.top+'px',width:rc.width+'px',height:rc.height+'px',margin:0,pointerEvents:'none',zIndex:5});document.body.appendChild(g);const E='cubic-bezier(.4,0,.2,1)';
+ g.animate([{transform:'none',opacity:1},{transform:`translateX(${-dir*36}px)`,opacity:0}],{duration:240,easing:E,fill:'forwards'}).onfinish=()=>g.remove();
+ fn();st.animate([{transform:`translateX(${dir*36}px)`,opacity:0},{transform:'none',opacity:1}],{duration:260,delay:110,easing:E,fill:'backwards'}).onfinish=()=>{BUSY=false}}
+
+function dots(){$('dots').innerHTML=ED||I>=L.length?'':L.map((m,i)=>`<i class="${i===I?'on':ok(m.id)?'ok':''}"></i>`).join('')}
+function upd(m){const [t,c]=lbl(m.id),b=$('lb');b.textContent=t;b.className='lb '+c;$('mn').className='m '+cls(m)}
+function show(){draft();if(!ED&&I>=L.length)return list();PEND=null;dots();const m=by(curId());
+ $('st').innerHTML=`<div class="one"><div class="m" id="mn" role="button" tabindex="0" aria-label="${esc(m.n)}" style="${col(m)}">${node(m,true)}<div class="nm">${esc(m.n)}</div><div class="lb" id="lb" aria-live="polite"></div></div></div><p class="hint" id="hn">${hint(m)}</p><div class="nota" id="nt"></div><div class="acts" id="ac">${BT[MODE].map(([k,t])=>`<button class="pill" data-r="${k}">${t}</button>`).join('')}</div>`;
+ upd(m);$('ft').innerHTML=ED?'<button class="pill on big" id="cf">Confirmar</button>':'';
+ hold($('mn'),()=>{const x=R[m.id]||(R[m.id]={});
+  if(MODE==='f')x.r='ok';else if(m.pd||!canP(m))x.r=x.r==='ok'?null:'ok';else x.r=x.r==='ok'?'pro':x.r==='pro'?null:'ok';
+  if(!x.r||!(x.n>=4)||(x.r==='pro'&&x.n<7))delete x.n;
+  upd(m);if(x.r)ask('ok');else unask()})}
+function ask(k){PEND=k;const nt=$('nt'),ns=k==='ok'?[4,5,6,7,8,9,10]:[1,2,3],cur=(R[curId()]||{}).n;$('ac').classList.add('off');$('hn').textContent='¿Con qué nota?';
+ nt.style.gridTemplateColumns=`repeat(${ns.length},minmax(0,40px))`;nt.innerHTML=ns.map(n=>`<button data-n="${n}" class="${cur===n?'sel':''}">${n}</button>`).join('');nt.classList.add('on')}
+function unask(){PEND=null;$('nt').classList.remove('on');$('ac').classList.remove('off');$('hn').textContent=hint(by(curId()))}
+function done(){draft();if(ED)return;BUSY=true;setTimeout(()=>{BUSY=false;if(I<L.length-1&&!L.every(m=>ok(m.id)))I++;else{const f=L.findIndex(m=>!ok(m.id));I=f<0?L.length:f}slide(show,1)},250)}
+function list(){ED=null;PEND=null;dots();$('st').innerHTML=`<div class="grid"><div class="row">${L.map(m=>{const [t,c]=lbl(m.id);return `<button class="m ${cls(m)}" data-ed="${esc(m.id)}" style="${col(m)}">${node(m)}<span class="nm">${esc(m.n)}</span><span class="lb ${c}">${t}</span></button>`}).join('')}</div></div><p class="hint">Tocá una para editarla.</p>`;$('ft').innerHTML='<button class="pill on big" id="gd">Guardar</button>'}
+function go(d){if(BUSY||ED||PEND||I>=L.length)return;if(d>0&&(I<L.length-1||L.every(m=>ok(m.id)))){I++;slide(show,1)}else if(d<0&&I>0){I--;slide(show,-1)}}
+
+// ---------- guardar ----------
+// Cuatrimestre siguiente al de una cursada desaprobada (queda libre: no se puede anotar ahí).
+const sig=g=>{const y=+g.key.slice(0,4);return g.k==='v'?y+'c1':g.key.endsWith('c1')?y+'c2':(y+1)+'c1'};
+function apply(){const P=rd(PK);if(!P)return;const C=rd(CK),M=rd(MK);let rd2=0;P.upd=P.upd||{};
+ const put=o=>{o.st=o.st||{};o.nt=o.nt||{};L.forEach(m=>{const x=R[m.id],op=m.id.startsWith('o:')?m.id.slice(2):null,k=op?'o_'+op:m.id,n=o.nt[k]||{};
+  if(MODE==='f'){if(x.r==='ok'){o.st[k]=2;o.nt[k]={...n,mo:'f',f:x.n}}else if(x.r==='des')o.nt[k]={...n,ap:[...(n.ap||[]),x.n]};return}
+  if(x.r!=='ok'&&x.r!=='pro')return;
+  if(m.pd){o.st[k]=2;o.nt[k]={n:x.n}}else if(x.r==='pro'){o.st[k]=2;o.nt[k]={mo:'p',c:x.n}}else{o.st[k]=1;o.nt[k]={mo:'f',c:x.n}}
+  if(op){o.op=Array.isArray(o.op)?o.op:[];if(!o.op.includes(op))o.op.push(op)}});return o};
+ GS.forEach(g=>{const u=P.upd[g.key]={};L.filter(m=>m.g===g.key).forEach(m=>{const x=R[m.id];u[m.id]=x.n?{r:x.r,n:x.n}:{r:x.r};
+  if(x.r!=='ok'&&x.r!=='pro'){rd2=2;if(P.ok)delete P.ok[m.id];if(MODE==='c'&&x.r==='des')(P.lib=P.lib||{})[m.id]=sig(g)}else if(x.r==='ok'&&m.pj&&!rd2)rd2=1})});
+ const ks=GS.map(g=>g.key);P.ag=(P.ag||[]).filter(g=>!ks.includes(g.key));if(rd2)P.redo=Math.max(P.redo||0,rd2);
+ const c2=put(C&&C.st?C:M&&M.st?JSON.parse(JSON.stringify(M)):{}),m2=M&&M.st?put(M):c2;
+ localStorage.setItem(CK,JSON.stringify(c2));localStorage.setItem(MK,JSON.stringify(m2));localStorage.setItem(PK,JSON.stringify(P));localStorage.removeItem(DK)}
+async function guardar(){if(BUSY)return;BUSY=true;$('gd').disabled=true;
+ if(!TEST){const k=keyOf(GS);await Promise.race([window.__syncP||0,new Promise(r=>setTimeout(r,3000))]); // primero termina de bajar lo de la cuenta
+  if(keyOf(nextGroups())!==k){BUSY=false;restart();return}
+  apply()}
+ BUSY=false;$('mainp').classList.remove('on');setTimeout(()=>{if(begin())$('mainp').classList.add('on');else leave()},RM()?0:350)}
+function restart(){$('mainp').classList.remove('on');setTimeout(()=>{if(begin())$('mainp').classList.add('on');else leave()},RM()?0:350)}
+// Llegó algo más nuevo de la cuenta: solo se rearma si cambió lo pendiente.
+window.__resync=()=>{if(!TEST&&!BUSY&&keyOf(nextGroups())!==keyOf(GS))restart()};
+
+document.addEventListener('click',e=>{if(BUSY)return;const t=e.target;
+ const n=t.closest('[data-n]');if(n&&PEND){const m=by(curId()),x=R[m.id]||(R[m.id]={}),v=+n.dataset.n;x.n=v;if(PEND==='des')x.r='des';else x.r=MODE==='c'&&!m.pd&&v>=7&&canP(m)?'pro':'ok';
+  upd(m);document.querySelectorAll('[data-n]').forEach(b=>b.classList.toggle('sel',b===n));PEND=null;done();return}
+ const r=t.closest('[data-r]');if(r&&!PEND){const m=by(curId()),x=R[m.id]||(R[m.id]={});delete x.n;if(r.dataset.r==='des'&&MODE==='f'){x.r=null;upd(m);ask('des');return}x.r=r.dataset.r;upd(m);done();return}
+ if(t.closest('#cf')){if(ok(ED)&&!PEND)swap(()=>{list();draft()});return}
+ const ed=t.closest('[data-ed]');if(ed){ED=ed.dataset.ed;swap(show);return}
+ if(t.closest('#gd')){guardar();return}
+ if(PEND&&$('mn')&&!t.closest('#mn')){const m=by(curId()),x=R[m.id];if(x&&!x.n){x.r=null;upd(m)}unask()}});
+let SX=null,SY=0;document.addEventListener('touchstart',e=>{const p=e.touches[0];SX=e.touches.length>1||e.target.closest('.grid')?null:p.clientX;SY=p.clientY},{passive:true});
+document.addEventListener('touchend',e=>{if(SX===null)return;const p=e.changedTouches[0],dx=p.clientX-SX,dy=p.clientY-SY;SX=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)go(dx<0?1:-1)});
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
+
+// Si algo falla, no deja trabada la app: vuelve al menú y esta pantalla no aparece hasta la próxima apertura.
+try{document.documentElement.classList.remove('fwdin');if(begin())requestAnimationFrame(()=>requestAnimationFrame(()=>$('mainp').classList.add('on')));
+ else if(TEST){$('ttl').textContent='Todavía no hay nada para probar';$('sb').textContent='Abrí primero tu plan de cursada con alguna etapa guardada.';$('ft').innerHTML='<a class="pill on big" style="display:grid;place-items:center;text-decoration:none" href="'+CAR+'.html">Ir al menú</a>';$('mainp').classList.add('on')}
+ else leave()}catch(e){try{sessionStorage.setItem('arq-act-skip','1')}catch(_){}leave()}
+</script>
+<script type="module" src="boot.js"></script>
+</body>
+</html>
