@@ -15,6 +15,13 @@ for f in sorted(src.glob('*.html')):
         sys.exit(f'{f.name} ya está armada: pasá las páginas originales del artefacto')
     if t.count('<head>') != 1 or t.count('</body>') != 1:
         sys.exit(f'{f.name}: no encuentro <head> o </body>')
+    # Fuera de Claude, en el iPhone, la transición del navegador (View Transitions) dejaba quieta la página
+    # que sale y la nueva le pasaba por encima. Se usa siempre la animación propia de la app: la vieja sale
+    # a la izquierda y la nueva entra desde la derecha (al volver, al revés).
+    for a, b in (("@view-transition{navigation:auto}", ""),
+                 ("window.__VT='onpagereveal' in window&&!!(window.CSS&&CSS.supports('view-transition-name: a'));", "window.__VT=false;")):
+        if a in t: t = t.replace(a, b)
+        elif '__VT' in t: sys.exit(f'{f.name}: cambió el código de las transiciones, revisar armar.py')
     t = t.replace('<head>', '<head>\n' + CABEZA, 1)
     t = t.replace('</body>', PIE + '</body>', 1)
     (dst / f.name).write_text(t, encoding='utf-8')
