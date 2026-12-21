@@ -96,12 +96,12 @@ body.fs #gw{height:100dvh;width:100vw;padding-top:calc(max(8px,env(safe-area-ins
 #g .nd.s2 .b{fill:var(--bl);stroke:var(--bl);stroke-dasharray:none}#g .nd.s2 .nl{fill:#fff}
 #g .nd.an .b{stroke:var(--or)}#g .nd.an.s1 .bd{stroke:var(--or)}#g .nd.an.s2 .b{fill:var(--or);stroke:var(--or)}
 #g .nd.an.lk .b{stroke:var(--orl)}
-#g .rdot{stroke:#fff;stroke-width:2.5;display:inline;opacity:0}#g.hs .nd.rqf .rdot,#g.hs .nd.rqt .rdot,#g.hs .nd.rqp .rdot,#g.hs .nd.rqj .rdot{opacity:1;animation:rdi .45s ease}@keyframes rdi{from{opacity:0}}#g .ydot{display:none;pointer-events:none}#g.hs .yb.rqf .ydot{display:inline;fill:var(--dpf);stroke:var(--dpb);stroke-width:2}#g.hs .yb.rqt .ydot{display:inline;fill:var(--dpb);stroke:var(--dpf);stroke-width:3}
+#g .rdot{stroke:#fff;stroke-width:2.5;display:inline;opacity:0}#g.hs .nd.rqf .rdot,#g.hs .nd.rqt .rdot,#g.hs .nd.rqp .rdot,#g.hs .nd.rqj .rdot{opacity:1}#g .ydot{display:none;pointer-events:none}#g.hs .yb.rqf .ydot{display:inline;fill:var(--dpf);stroke:var(--dpb);stroke-width:2}#g.hs .yb.rqt .ydot{display:inline;fill:var(--dpb);stroke:var(--dpf);stroke-width:3}
 #g.hs .nd.rqf .rdot{display:inline;fill:var(--dpf);stroke:var(--dpb);stroke-width:2}#g.hs .nd.rqt .rdot,#g.hs .nd.rqp .rdot{display:inline;fill:var(--dpb);stroke:var(--dpf);stroke-width:3}#g.hs .nd.rqj .rdot{display:inline;fill:var(--dpb);stroke:var(--dpf);stroke-width:2.5;stroke-dasharray:4 3.2}
 #g .ring{fill:none;stroke:none}
 #g .nd:focus-visible .ring{stroke:var(--rd);stroke-width:2.5}
 #g .nd>*{transform-box:view-box;transform-origin:0 0;transition:transform .35s cubic-bezier(.3,1.4,.5,1),opacity .45s ease,fill .3s ease,stroke .3s ease,stroke-width .3s ease}#g .pill{transition:fill .3s ease,stroke .3s ease,stroke-width .3s ease}#g .pt{transition:fill .3s ease}
-#g.hs .nd.sel>*{transform:scale(1.9);animation:selg .35s cubic-bezier(.3,1.4,.5,1)}@keyframes selg{from{transform:scale(1)}}
+#g.hs .nd.sel>*{transform:scale(1.9)}@keyframes selg{from{transform:scale(1)}}
 html,body,#g,#g *{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #g.hs .nd:not(.sel){pointer-events:none;cursor:default}
 #g.hs .yb,#g.hs .pill{pointer-events:none;cursor:default}
@@ -734,7 +734,7 @@ document.getElementById('mnx').addEventListener('click',()=>document.body.classL
   document.getElementById('tarw').setAttribute('d',`M${sx} ${sy}Q${mx} ${my} ${ex} ${ey}M${ex-h*Math.cos(a-.5)} ${ey-h*Math.sin(a-.5)}L${ex} ${ey}L${ex-h*Math.cos(a+.5)} ${ey-h*Math.sin(a+.5)}`)};
  // El avance de pasos no depende del cuadro de animación (requestAnimationFrame se puede frenar en el teléfono): se revisa cada 100 ms.
  // Si la materia sigue marcada como apretada, espera como mucho 1,5 s y avanza igual.
- let OKT=0,CHK=0;const chk=()=>{if(I<0){clearInterval(CHK);CHK=0;return}let ok=false;try{ok=STEPS[I][1]()}catch(e){}if(!ok){OKT=0;return}const now=performance.now();if(!OKT)OKT=now;const hd=svg.querySelector(`.nd.hold[data-id="${X}"]`);if((!hd&&now-OKT>350)||now-OKT>1500){OKT=0;step(I+1)}};
+ let OKT=0,CHK=0,S0=null;const WANT=[1,2,0];const chk=()=>{if(I<0||I>=STEPS.length){clearInterval(CHK);CHK=0;return}const s=S(X);if(S0===null)S0=s;if(s===S0){OKT=0;return}const now=performance.now();if(!OKT)OKT=now;const hd=svg.querySelector(`.nd.hold[data-id="${X}"]`);if((!hd&&now-OKT>350)||now-OKT>1500){OKT=0;const w=WANT[I];if(S(X)!==w){if(w)st[X]=w;else delete st[X];try{delete nt[X]}catch(e){}paint()}S0=null;step(I+1)}};
  const loop=()=>{if(I<0)return;try{arrow()}catch(e){}if(!CHK)CHK=setInterval(chk,100);RAF=requestAnimationFrame(loop)};
  const say=t=>{ov.classList.remove('on');setTimeout(()=>{document.getElementById('ttx').innerHTML=t;arrow();const pa=document.getElementById('tarw');try{pa.style.setProperty('--L',Math.ceil(pa.getTotalLength()+4))}catch(e){}requestAnimationFrame(()=>ov.classList.add('on'))},I>0?260:0)};
  // Si la página se recarga con el tutorial a medias (sincronización de la cuenta, o el teléfono que la recarga por memoria), retoma desde lo ya hecho: no repite el primer paso.
@@ -743,12 +743,12 @@ document.getElementById('mnx').addEventListener('click',()=>document.body.classL
  const TL=(()=>{const K='arq-tut-log',pg=location.pathname.split('/').pop();let tmr=0;const up=async()=>{try{const c=window.claude;if(!c||!c.use)return;const db=await c.use('db'),u=await c.use('user'),id=u&&await u.id();if(db&&id)await db.doc('data/users/'+id+'/tut-log').set({v:localStorage.getItem(K)||'[]'})}catch(e){}};
   return ev=>{try{const a=JSON.parse(localStorage.getItem(K)||'[]');a.push([new Date().toISOString().slice(11,23),pg,ev]);localStorage.setItem(K,JSON.stringify(a.slice(-80)))}catch(e){}clearTimeout(tmr);tmr=setTimeout(up,1500)}})();
  TL('carga');addEventListener('pagehide',()=>TL('pagehide'));document.addEventListener('visibilitychange',()=>TL('visible '+document.visibilityState));
- const ssK=k=>'in-tut-mapa:'+k,SSM={p1:6e4,done:6e4},ssG=k=>{try{const t=+localStorage.getItem(ssK(k));return t>0&&Date.now()-t<SSM[k]}catch(e){return false}},ssS=k=>{try{localStorage.setItem(ssK(k),String(Date.now()))}catch(e){}},ssD=()=>{try{localStorage.removeItem(ssK('p1'));localStorage.removeItem(ssK('done'));localStorage.removeItem(ssK('i'))}catch(e){}};
+ const ssK=k=>'in-tut-mapa:'+k,SSM={p1:864e5,done:6e4},ssG=k=>{try{const t=+localStorage.getItem(ssK(k));return t>0&&Date.now()-t<SSM[k]}catch(e){return false}},ssS=k=>{try{localStorage.setItem(ssK(k),String(Date.now()))}catch(e){}},ssD=()=>{try{localStorage.removeItem(ssK('p1'));localStorage.removeItem(ssK('done'));localStorage.removeItem(ssK('i'))}catch(e){}};
  // Mientras dura el paso de mantener apretado, el mapa queda fijo: sin zoom ni deslizamiento.
  let TLK=false;const lock=on=>{TLK=on;gw.style.overflow=on?'hidden':''};
  {const blkE=e=>{if(!TLK)return;if(e.type==='touchstart'&&e.touches.length<2)return;if(e.cancelable)e.preventDefault();e.stopImmediatePropagation()};['touchstart','touchmove','wheel','gesturestart','gesturechange'].forEach(t=>addEventListener(t,blkE,{capture:true,passive:false}))}
- const step=i=>{I=i;TL('paso '+i+' S='+S(X));if(i>=STEPS.length){ssS('p1');lock(false);return finish()}try{localStorage.setItem(ssK('i'),i+':'+Date.now())}catch(e){}say(STEPS[i][0])};
- const ssI=()=>{try{const [a,t]=(localStorage.getItem(ssK('i'))||'').split(':');return Date.now()-(+t||0)<6e4?(+a||0):0}catch(e){return 0}};
+ const step=i=>{if(ssG('p1')&&i<STEPS.length)i=STEPS.length;S0=null;I=i;TL('paso '+i+' S='+S(X));if(i>=STEPS.length){ssS('p1');lock(false);return finish()}try{localStorage.setItem(ssK('i'),i+':'+Date.now())}catch(e){}say(STEPS[i][0])};
+ const ssI=()=>{try{const [a,t]=(localStorage.getItem(ssK('i'))||'').split(':');return Date.now()-(+t||0)<864e5?(+a||0):0}catch(e){return 0}};
  const padOn=()=>{const sl=gw.scrollLeft,st0=gw.scrollTop,W=innerWidth,H=innerHeight,a=svg.getBoundingClientRect();gw.style.paddingLeft=W/2+'px';gw.style.paddingRight=W/2+'px';gw.style.paddingBottom=H/2+'px';const b=svg.getBoundingClientRect();gw.scrollLeft=sl+(b.left-a.left);gw.scrollTop=st0+(b.top-a.top)};
  const padOff=()=>{const a=svg.getBoundingClientRect();gw.style.paddingLeft='';gw.style.paddingRight='';gw.style.paddingBottom='';const b=svg.getBoundingClientRect();gw.scrollLeft+=b.left-a.left;gw.scrollTop+=b.top-a.top};
  const C=(c,k)=>{const col=c==='o'?'var(--or)':'var(--bl)',dim=`color-mix(in srgb,${col} 82%,transparent)`;
@@ -844,9 +844,9 @@ document.getElementById('mnx').addEventListener('click',()=>document.body.classL
  const pillStep=async()=>{const fi=document.getElementById('fsinfo');if(!fi)return;fi.style.transition='opacity .35s ease';fi.style.opacity='0';fi.classList.add('has');fi.getBoundingClientRect();fi.style.opacity='1';await wt(380);const nb=()=>{const b=fi.querySelector('.nb')||fi;const q=b.getBoundingClientRect();return {x:q.left+q.width/2,y:q.top}};
   await note('<b>Materia seleccionada</b><small>Acá ves su nombre. Con ☰ abrís su ficha para cargar las notas y ver qué pide y qué habilita.</small>',nb,'above',()=>fi.getBoundingClientRect());await nxNext();an.classList.remove('on');AT=null;await wt(300)};
  let SV=null;const restore=()=>{if(SV){st=SV.st;nt=SV.nt;OP=SV.OP;pA3=SV.pA3;opBuild();shown=null;sel=null;paint()}SV=null;delete window.__TUT;try{syUpd()}catch(e){}};
- const start=async()=>{TL('start '+(window.__TUT?'(ya corría)':''));if(window.__TUT)return;document.body.classList.remove('menu');try{localStorage.setItem('in-tut-mapa','1')}catch(e){}window.__TUT=1;SV=JSON.parse(JSON.stringify({st,nt,OP,pA3}));blk.classList.add('on');gw.style.transition='opacity .3s ease';gw.style.opacity='0';await wt(320);document.body.classList.add('trun');if(svg.classList.contains('hs'))unsel();st={};nt={};OP=[];opBuild();pA3=0;shown=null;paint();setZ(zMin());gw.scrollLeft=0;gw.scrollTop=0;
+ const start=async()=>{TL('start '+(window.__TUT?'(ya corría)':''));if(window.__TUT)return;document.body.classList.remove('menu');try{localStorage.setItem('in-tut-mapa','1')}catch(e){}window.__TUT=1;SV=JSON.parse(JSON.stringify({st,nt,OP,pA3}));blk.classList.add('on');document.body.classList.add('trun');if(svg.classList.contains('hs'))unsel();st={};nt={};OP=[];opBuild();pA3=0;shown=null;paint();setZ(zMin());gw.scrollLeft=0;gw.scrollTop=0;
   await wt(420);
-  const P0=[gw.style.paddingLeft,gw.style.paddingRight,gw.style.paddingBottom];padOn();gw.style.transition='opacity .45s ease';gw.style.opacity='';await wt(1150);gw.style.transition='';
+  const P0=[gw.style.paddingLeft,gw.style.paddingRight,gw.style.paddingBottom];padOn();await wt(300);
   const rs=ssG('p1'),ri=rs?0:ssI();TL('retoma p1='+rs+' i='+ri);if(!rs){if(ri)st[X]=ri;await zoomTo(ZT,true,900);sel=X;paint();setHS(true);await new Promise(r=>setTimeout(r,450))}blk.classList.remove('on');lock(!rs);step(rs?STEPS.length:ri);cancelAnimationFrame(RAF);loop()};
  document.getElementById('tutb').addEventListener('click',e=>{e.stopPropagation();ssD();start()});
  // TEMPORAL (20 dic, pedido del usuario para probarlo): el tutorial aparece siempre al abrir el mapa. Volver a "una sola vez" quitando el true.
