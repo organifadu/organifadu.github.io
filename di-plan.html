@@ -871,14 +871,14 @@ const firstC=r=>{const m={};r.steps.forEach(s=>s.cur.forEach(id=>{if(m[id]==null
 let SW=null,AD=null,SUBV=false;
 const fixP=pid=>{const st=MAIN.steps.find(x=>x.e.id===pid);if(!st)return;P.pl[pid]={...(P.pl[pid]||{}),c:[...st.cur]};const i=MAIN.steps.indexOf(st);for(let k=i+1;k<MAIN.steps.length&&MAIN.steps[k].e.k==='f';k++){const f=MAIN.steps[k];P.fn[f.e.id]=[...f.ren]}};
 const clearAfter=pid=>{const i=MAIN.steps.findIndex(x=>x.e.id===pid);MAIN.steps.slice(i+1).forEach(x=>{if(x.e.k==='f')delete P.fn[x.e.id];else if(P.pl[x.e.id])delete P.pl[x.e.id].c})};
-// Deslizamiento superpuesto: cuando la saliente va por la mitad, la entrante ya entró un cuarto.
+// Deslizamiento con las dos pantallas pegadas (como en el contador de gastos): la saliente se va y la entrante llega a la vez, sin hueco ni fundido.
 const OVL=(old,getNew,dir)=>{const r=old.getBoundingClientRect(),gh=old.cloneNode(true);gh.removeAttribute('id');gh.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));
  Object.assign(gh.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',margin:'0',pointerEvents:'none',zIndex:'5',transition:'none',transform:''});
  document.body.appendChild(gh);const neu=getNew();if(!neu){gh.remove();return}
- Object.assign(neu.style,{transition:'none',transform:`translateX(${dir*36}px)`,opacity:'0'});void neu.offsetWidth;
- requestAnimationFrame(()=>{gh.style.transition='transform .3s cubic-bezier(.4,0,.6,1),opacity .3s ease';gh.style.transform=`translateX(${-dir*36}px)`;gh.style.opacity='0';
-  neu.style.transition='transform .3s cubic-bezier(.4,0,.6,1) 50ms,opacity .3s ease 50ms';neu.style.transform='';neu.style.opacity=''});
- setTimeout(()=>{gh.remove();neu.style.transition=''},440)};
+ Object.assign(neu.style,{transition:'none',transform:`translateX(${dir*100}%)`,opacity:''});void neu.offsetWidth;document.documentElement.style.overflowX='hidden';
+ requestAnimationFrame(()=>{const E='transform .32s cubic-bezier(.4,0,.2,1)';gh.style.transition=E;gh.style.transform=`translateX(${-dir*100}%)`;gh.style.opacity='';
+  neu.style.transition=E;neu.style.transform='';neu.style.opacity=''});
+ setTimeout(()=>{gh.remove();neu.style.transition='';document.documentElement.style.overflowX=''},400)};
 window.__OVL=OVL;
 const slide=(o,n)=>{const g=$('stage');const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;if(!g||rm){all();scrollTo(0,0);return}OVL(g,()=>{ANIM='';all();scrollTo(0,0);return $('stage')},o==='out-l'?1:-1)};
 function addSheet(k,id){AD={k,id};let rows;
@@ -911,8 +911,7 @@ const setPl=(pid,v)=>{P.pl[pid]=v;save();all()};
 const EZ='transform .26s cubic-bezier(.4,0,.2,1),opacity .26s',FL='transform .38s cubic-bezier(.3,.7,.2,1),opacity .3s';
 const MA=()=>document.querySelector('main'),RMO=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const go=(fn,dir)=>{const m=MA();hideTip();if(RMO()){fn();all();scrollTo(0,0);return}
- m.style.transition=EZ;m.style.transform=`translateX(${dir>0?-36:36}px)`;m.style.opacity='0';
- setTimeout(()=>{fn();all();scrollTo(0,0);m.style.transition='none';m.style.transform=`translateX(${dir>0?36:-36}px)`;requestAnimationFrame(()=>requestAnimationFrame(()=>{m.style.transition=EZ;m.style.transform='';m.style.opacity=''}))},260)};
+ OVL(m,()=>{fn();all();scrollTo(0,0);return MA()},dir>0?1:-1)};
 const leave=href=>{const m=MA();try{sessionStorage.setItem('arq-back','1')}catch(_){}if(RMO()||window.__VT){location.href=href;return}m.style.transition=EZ;m.style.transform='translateX(36px)';m.style.opacity='0';setTimeout(()=>{location.href=href},260)};
 const ghost=(el,r)=>{const c=el.cloneNode(true);Object.assign(c.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',margin:'0',zIndex:'50',pointerEvents:'none',boxSizing:'border-box'});document.body.appendChild(c);return c};
 const noAnim=()=>document.querySelectorAll('#plan *').forEach(e=>{if(getComputedStyle(e).animationName!=='none')e.style.animation='none'});
