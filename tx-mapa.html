@@ -318,7 +318,7 @@ body.nopl #syb,body.nopl #sydot{display:none!important}</style></head>
 <span class="lbl" style="display:block;margin-bottom:6px">Planificar</span>
 <a class="btn" href="tx-plan.html" style="display:inline-flex;align-items:center;text-decoration:none">Plan de cursada</a>
 <p class="mnn"></p>
-<div class="clrw"><button class="btn" type="button" id="clr">Vaciar avance</button></div><div class="clrw" hidden><button class="btn" type="button" id="tutb">Ver tutorial</button></div>
+<div class="clrw"><button class="btn" type="button" id="clr">Vaciar avance</button></div><div class="clrw"><button class="btn" type="button" id="tutb">Ver tutorial</button></div>
 </div>
 </header>
 
@@ -802,6 +802,10 @@ document.getElementById('mnx').addEventListener('click',()=>document.body.classL
    const sx=tl-8,sy=tt+10,ex=p.x-9,ey=p.y+1;P=[sx,sy,sx-14,sy-34,ex-24,ey+8,ex,ey]}
   else if(sd==='sr'){tx.style.width=Math.max(150,Math.min(210,W-p.x-66))+'px';const th=tx.offsetHeight;tl=Math.min(W-16-tx.offsetWidth,p.x+62);tt=Math.min(H-150-th,p.y-24);
    const sx=tl-8,sy=tt+11,ex=p.x+9,ey=p.y-1;P=[sx,sy,sx-16,sy,ex+18,ey,ex,ey]}
+  else if(sd==='ur'){tx.style.width=Math.max(150,Math.min(220,W-p.x-106))+'px';const tw=tx.offsetWidth,th=tx.offsetHeight;tl=Math.min(W-16-tw,p.x+90);tt=p.y-th-34;
+   const sx=tl-6,sy=tt+th-6,ex=p.x+12,ey=p.y-6;P=[sx,sy,sx-30,sy+4,ex+20,ey-26,ex,ey]}
+  else if(sd==='ub'){tx.style.width='170px';tl=Math.max(12,p.x-125);tt=p.y+50;
+   const sx=p.x-22,sy=tt-8,ex=p.x-2,ey=p.y+8;P=[sx,sy,sx,sy-16,ex,ey+14,ex,ey]}
   else if(sd==='above'){tx.style.width='';const tw=tx.offsetWidth,th=tx.offsetHeight;tl=Math.max(24,Math.min(W-24-tw,W/2-tw/2));tt=Math.min(AT.box().top,p.y-6)-th-38;
    const sx=Math.max(tl+16,Math.min(tl+tw-16,p.x)),sy=tt+th+8,ex=p.x,ey=p.y-8;P=[sx,sy,sx,sy+(ey-sy)*.45,ex,ey-(ey-sy)*.45,ex,ey]}
   else{tx.style.width='';const tw=tx.offsetWidth,th=tx.offsetHeight;tl=Math.max(24,Math.min(W-24-tw,W/2-tw/2));tt=Math.min(H-190-th,Math.max(p.y+80,H*.62));
@@ -823,14 +827,14 @@ document.getElementById('mnx').addEventListener('click',()=>document.body.classL
   let first=true;for(const [ok,t] of cond){if(first){await note(t,pc,'right',col);first=false}else{const tx=document.getElementById('tat');tx.classList.add('sw');await wt(260);tx.innerHTML=t;drawNote();tx.classList.remove('sw')}await new Promise(res=>{const c=()=>ok()?res():setTimeout(c,150);c()});await wt(500)}
   an.classList.remove('on');AT=null;run=false;blk.classList.add('on');glassAnim(false);await wt(450);document.body.classList.remove('tcol')};
  // paso 5: qué significa cada marca al seleccionar una materia
- const reqStep=async()=>{const T='H2',area=()=>U(['H2','H1','IAC','A1','SRG'].map(ndR));
-  {const H=innerHeight,ty=H*.3,fh=Math.max(.3,Math.min(.46,2*(H-360-ty)/H));await zoomFit(area,.86,fh,ty,700)}sel=T;paint();setHS(true);await wt(600);
+ const reqStep=async()=>{const T='TPT2',area=()=>U(['TPT2','TPT1','TPIN2','TPIN1'].map(ndR));
+  {const H=innerHeight,ty=H*.42,fh=Math.max(.3,Math.min(.46,2*(H-360-ty)/H));await zoomFit(area,.86,fh,ty,700)}sel=T;paint();setHS(true);await wt(600);
   const dot=id=>()=>{const c=svg.querySelector(`.nd[data-id="${id}"] .rdot`);if(!c)return null;const r=c.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}};
   const arw=()=>{const g=document.getElementById('arr');const p=g&&g.querySelector('path,polyline,line');if(!p)return null;try{const L=p.getTotalLength(),q=p.getPointAtLength(L*.55),m=p.getScreenCTM();return {x:q.x*m.a+q.y*m.c+m.e,y:q.x*m.b+q.y*m.d+m.f}}catch(e){return null}};
   let run=true;const lp=()=>{if(!run)return;drawNote();requestAnimationFrame(lp)};lp();
-  const N=[['<b>Cursada requerida</b><small>El circulito hueco marca una materia cuya cursada tenés que aprobar para poder cursar la seleccionada.</small>',dot('H1'),'nb'],
-   ['<b>Final requerido</b><small>El círculo lleno marca una materia cuyo final tenés que aprobar para poder cursar la seleccionada.</small>',dot('SRG'),'nl',()=>ndR('SRG')],
-   ['<b>Final para rendir</b><small>La flecha sale de la materia cuyo final tenés que aprobar para promocionar o rendir el final de la seleccionada.</small>',arw,'below']];
+  const N=[['<b>Cursada requerida</b><small>El circulito hueco marca una materia cuya cursada tenés que aprobar para poder cursar la seleccionada.</small>',dot('TPIN2'),'bl',()=>ndR('TPIN2')],
+   ['<b>Final requerido</b><small>El círculo lleno marca una materia cuyo final tenés que aprobar para poder cursar la seleccionada.</small>',dot('TPIN1'),'ur'],
+   ['<b>Final para rendir</b><small>La flecha sale de la materia cuyo final tenés que aprobar para promocionar o rendir el final de la seleccionada.</small>',()=>{const r=ndR('TPT2');return r&&{x:r.left-40,y:r.top+r.height/2}},'ub']];
   blk.classList.add('on');
   for(const [t,g,sd,bx] of N){await note(t,g,sd,bx);nx2.classList.add('on');await new Promise(res=>nx2.addEventListener('click',e=>{e.stopPropagation();res()},{once:true}));nx2.classList.remove('on')}
   an.classList.remove('on');AT=null;run=false};
@@ -845,7 +849,7 @@ document.getElementById('mnx').addEventListener('click',()=>document.body.classL
   const rs=ssG('p1'),ri=rs?0:ssI();TL('retoma p1='+rs+' i='+ri);if(!rs){if(ri)st[X]=ri;await zoomTo(ZT,true,900);sel=X;paint();setHS(true);await new Promise(r=>setTimeout(r,450))}blk.classList.remove('on');lock(!rs);step(rs?STEPS.length:ri);cancelAnimationFrame(RAF);loop()};
  document.getElementById('tutb').addEventListener('click',e=>{e.stopPropagation();ssD();start()});
  // TEMPORAL (20 dic, pedido del usuario para probarlo): el tutorial aparece siempre al abrir el mapa. Volver a "una sola vez" quitando el true.
- {let seen=null;try{seen=localStorage.getItem('tx-tut-mapa')}catch(e){}if(false)Promise.race([window.__syncP||Promise.resolve(),wt(8000)]).then(()=>setTimeout(start,700))}}
+ {let seen=null;try{seen=localStorage.getItem('tx-tut-mapa')}catch(e){}if(true||!seen)Promise.race([window.__syncP||Promise.resolve(),wt(8000)]).then(()=>setTimeout(start,700))}}
 {const lg=document.getElementById('lg');let busy=false;const lgT=()=>{if(busy)return;
   const a=lg.getBoundingClientRect();lg.classList.toggle('min');const opening=!lg.classList.contains('min');const b=lg.getBoundingClientRect();
   if(RM()){return}busy=true;lg.style.overflow='hidden';lg.style.width=a.width+'px';lg.style.height=a.height+'px';lg.classList.add('anim');if(opening)lg.classList.add('pre');lg.getBoundingClientRect();
