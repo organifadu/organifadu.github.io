@@ -483,7 +483,7 @@ function render(){
   const m=by[sel],V=new Set(M.filter(x=>vz(x)&&open(x)).map(x=>x.id));
   REL=new Set([sel,...m.f,...m.t]);[m.cb,m.rb,...m.db].filter(Boolean).forEach(k=>mem(k).forEach(x=>REL.add(x.id)));
   RQ=new Map();if(m.cbt)mem(m.cbt).forEach(x=>RQ.set(x.id,'t'));if(m.cb)mem(m.cb).forEach(x=>RQ.set(x.id,'f'));m.t.forEach(i=>RQ.set(i,'t'));m.f.forEach(i=>RQ.set(i,'f'));if(m.pd)m.t.forEach(i=>RQ.set(i,RQ.get(i)==='f'?'f':'p'));RQ.forEach((v,i)=>{if(by[i]&&by[i].pd)RQ.set(i,'f')});
-  /* año completo pedido: se marca el botón del año en vez de cada materia */YR=new Set();if(m.rb)YR.add(m.rb);[...new Set(M.map(x=>x.y))].filter(y=>y!=='O'&&y!==m.y).forEach(y=>{const ms=mem(y);if(ms.length>=2&&ms.every(x=>m.r.includes(x.id)))YR.add(y)});YB=new Map();[...new Set(M.map(x=>x.y))].filter(y=>y!=='O'&&y!==m.y&&y!==m.rb).forEach(y=>{const ms=mem(y);if(ms.length<2)return;if(m.cb===y||(m.db||[]).includes(y)||ms.every(x=>RQ.get(x.id)==='f')){YB.set(y,'f');ms.forEach(x=>RQ.delete(x.id))}else if(m.cbt===y||ms.every(x=>RQ.has(x.id))){YB.set(y,'t');ms.forEach(x=>{if(RQ.get(x.id)!=='f')RQ.delete(x.id)})}});
+  /* año completo pedido para rendir: una sola flecha desde el botón del año */YR=new Set();if(m.rb)YR.add(m.rb);[...new Set(M.map(x=>x.y))].filter(y=>y!=='O'&&y!==m.y).forEach(y=>{const ms=mem(y);if(ms.length>=2&&ms.every(x=>m.r.includes(x.id)))YR.add(y)});YB=new Map();
   if(m.id==='MP')RQ.set('A3','j');
   svg.querySelectorAll('.nd').forEach(g=>{const x=by[g.dataset.id],s=S(x.id),show=V.has(x.id);
     g.setAttribute('class','nd'+(x.id==='MO'?' mo':s===2?' s2':s===1?' s1':show?'':' lk')+(AN.has(x.id)?' an':'')+(RQ.has(x.id)?' rq'+RQ.get(x.id):'')+(x.id===sel?' sel':'')+(x.id===FL?' flash':''))});
