@@ -33,6 +33,21 @@ try{const H=document.documentElement,f=sessionStorage.getItem('arq-fwd'),b=sessi
   REF=ref;Object.keys(tm).forEach(push);
   if(ch){let g=0;try{g=+sessionStorage.getItem('arq-sync-rl')||0}catch(e){}if(Date.now()-g>15000){try{sessionStorage.setItem('arq-sync-rl',String(Date.now()))}catch(e){}if(window.__TUT){window.__SYNCPEND=1}else{RL=true;location.reload()}}}
  }catch(e){}finally{if(!RL)SYR()}})();}
+</script><script>
+// Actualizaciones pendientes del plan activo. P.ag (lo arma el plan) = lo que ibas a cursar o rendir en cada período, con su cierre;
+// P.upd = lo que ya actualizaste. Solo cuenta lo que de verdad podías cursar (correlativas) o rendir (cursada aprobada).
+// Las cursadas se preguntan desde el día siguiente al cierre; los finales, una semana después de la última fecha de examen.
+// Una cursada espera a los finales anteriores a su cierre, porque de ellos depende si se puede promocionar.
+window.__pend=(P,C,all)=>{const st=(C&&C.st)||{},S=i=>st[i.startsWith('o:')?'o_'+i.slice(2):i]||0,d=new Date(),DAY=864e5;d.setHours(0,0,0,0);
+ const can=(g,x)=>x.id.startsWith('OPT')||(g.k==='f'?S(x.id)===1:!S(x.id)&&(x.f||[]).every(i=>S(i)===2)&&(x.t||[]).every(i=>S(i)>=1)&&(x.fo||[]).every(o=>o.some(i=>S(i)===2)));
+ const ag=((P&&P.ag)||[]).filter(g=>all||!(P.upd||{})[g.key]).map(g=>all?g:{...g,it:g.it.filter(x=>can(g,x))}).filter(g=>g.it.length).sort((a,b)=>a.end-b.end);if(all)return ag;
+ const due=g=>g.end+(g.k==='f'?7:1)*DAY<=+d;return ag.filter(g=>due(g)&&(g.k==='f'||!ag.some(f=>f.k==='f'&&f.end<=g.end&&!due(f))))};
+// Período con una optativa sin elegir, desde dos semanas antes de su inscripción.
+window.__opg=P=>{const n=Date.now();return ((P&&P.ag)||[]).find(g=>!(P.upd||{})[g.key]&&g.is-14*864e5<=n&&g.it.some(x=>x.id.startsWith('OPT')))};
+// Si hay una actualización pendiente, aparece antes que nada (y cada vez que se abre, hasta completarla).
+(()=>{const PK='tx-plan-v1',CK='tx-correl-sync',rd=k=>JSON.parse(localStorage.getItem(k)||'null');
+ const go=()=>{try{if(sessionStorage.getItem('arq-act-skip')||!window.__pend(rd(PK),rd(CK)).length)return;document.documentElement.style.visibility='hidden';location.replace('actualizacion.html#'+PK.split('-')[0])}catch(e){}};
+ go();document.addEventListener('visibilitychange',()=>{if(!document.hidden)go()})})();
 </script>
 
 <meta charset="utf-8">
@@ -499,7 +514,7 @@ const HW={"ICSE":4,"IPC":4,"ICP1":8,"ICP2":8,"MAT":6,"SEM":4,"TD":4,"FGDT":4,"IP
 // Horas semanales de la web de FADU x 15 semanas (cuatrimestral) o 30 (anual). PPA sin dato: 120 h supuestas.
 const hrs=m=>m.id==='MO'?0:m.op?OPB(m.op).h:m.id==='PPA'?120:(HW[m.id]||0)*(AN.has(m.id)?30:15);
 const grade=m=>{const n=nt[m.id];if(!n||S(m.id)!==2)return null;return m.pd?(n.n||null):(n.mo==='p'?(n.c||null):(n.f||null))};
-function stats(){const ms=M.filter(vz);let tot=opNeed()*60,done=0,od=0,pr=0;const gs=[];ms.forEach(m=>{const h=hrs(m);if(m.op){if(S(m.id)===2)od+=h}else{tot+=h;if(S(m.id)===2)done+=h}const g=grade(m);if(g)gs.push(g);const n=nt[m.id];if(!m.pd&&S(m.id)===2&&n&&n.mo==='p'&&n.c>=7)pr++});
+function stats(){const ms=M.filter(vz);let tot=opNeed()*60,done=0,od=0,pr=0;const gs=[];ms.forEach(m=>{const h=hrs(m);if(m.op){if(S(m.id)===2)od+=h}else{tot+=h;if(S(m.id)===2)done+=h}const g=grade(m);if(g)gs.push(g);if(!m.pd&&S(m.id)&&(nt[m.id]||{}).ap)gs.push(...nt[m.id].ap);const n=nt[m.id];if(!m.pd&&S(m.id)===2&&n&&n.mo==='p'&&n.c>=7)pr++});
   done+=Math.min(od,opNeed()*60);STATS={promocionadas:pr,promedio:gs.length?+(gs.reduce((a,b)=>a+b,0)/gs.length).toFixed(2):null,materiasConNota:gs.length,horasAprobadas:done,horasTotales:tot,porcentaje:tot?+(100*done/tot).toFixed(1):0};window.ARQ_STATS=STATS;updStb()}
 {let m='1';try{m=localStorage.getItem('tx-stmin')||'1'}catch(e){}if(m==='1')document.body.classList.add('stmin')}
 document.addEventListener('click',e=>{if(!e.target.closest('#stg .stt'))return;const on=document.body.classList.toggle('stmin');try{localStorage.setItem('tx-stmin',on?'1':'0')}catch(_){}});
@@ -614,6 +629,7 @@ function applyF(force){const m=by[FID],id=FID,old=S(id);let ns=old,rec={};
   if(m.pd){const v=+DR.n||0;if(v){rec={n:v};ns=v>=4?2:0}else{ns=0}}
   else{const c=+DR.c||0;
     if(!c)ns=0;else{rec={c};if(c<4)ns=0;else if(c>=7){ns=2;rec.mo='p'}else{ns=1;rec.mo='f';const f=+DR.f||0;if(f){rec.f=f;if(f>=4&&canRF(m))ns=2}}}}
+  if(ns&&(nt[id]||{}).ap)rec.ap=nt[id].ap;
   if(ns<old&&!force){const lost=preview(()=>{if(Object.keys(rec).length)nt[id]=rec;else delete nt[id];st[id]=ns},id);if(lost.length){askC(lost,()=>applyF(true),()=>{DR={...(nt[id]||{})};formF()});return}}
   if(Object.keys(rec).length)nt[id]=rec;else delete nt[id];
   DR={...rec};st[id]=ns;casc();sel=id;paint();

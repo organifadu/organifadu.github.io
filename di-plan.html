@@ -14,18 +14,33 @@ try{const H=document.documentElement,f=sessionStorage.getItem('arq-fwd'),b=sessi
 // El navegador puede vaciarse; al abrir, si la cuenta tiene una versión más nueva, se usa esa.
 {const KS={'arq-correl-v3':'correl','arq-plan-v1':'plan','arq-correl-sync':'correl-sync','di-correl-v3':'di-correl','di-plan-v1':'di-plan','di-correl-sync':'di-correl-sync'},TK=k=>'arq-sync-t:'+k,orig=Storage.prototype.setItem;
  const lg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},ls=(k,v)=>{try{orig.call(localStorage,k,v)}catch(e){}};
- let REF=null;const tm={};
+ let REF=null;const tm={};let SYR,OKS=true;window.__syncP=new Promise(r=>SYR=r);
  const push=k=>{clearTimeout(tm[k]);tm[k]=setTimeout(()=>{const v=lg(k);if(REF&&v!=null)REF(k).set({v,t:+lg(TK(k))||Date.now()}).catch(()=>{})},800)};
  Storage.prototype.setItem=function(k,v){orig.call(this,k,v);if(this===localStorage&&KS[k]){try{orig.call(this,TK(k),String(Date.now()))}catch(e){}push(k)}};
  addEventListener('pagehide',()=>Object.keys(tm).forEach(k=>{clearTimeout(tm[k]);const v=lg(k);if(REF&&v!=null)REF(k).set({v,t:+lg(TK(k))||Date.now()}).catch(()=>{})}));
- (async()=>{try{const c=window.claude;if(!c||!c.use)return;const db=await c.use('db'),u=await c.use('user');if(!db||!u)return;const id=await u.id();if(!id)return;
-  const ref=k=>db.doc('data/users/'+id+'/'+KS[k]);let ch=false;
-  for(const k of Object.keys(KS)){const sn=await ref(k).get(),r=sn.exists?sn.data():null,lv=lg(k),lt=+lg(TK(k))||0;
+ (async()=>{try{const c=window.claude;if(!c||!c.use)return;OKS=false;const db=await c.use('db'),u=await c.use('user');if(!db||!u)return;const id=await u.id();if(!id)return;
+  const ref=k=>db.doc('data/users/'+id+'/'+KS[k]);let ch=false,fc=false;
+  for(const k of Object.keys(KS)){const sn=await ref(k).get();if(sn.metadata&&sn.metadata.fromCache)fc=true;const r=sn.exists?sn.data():null,lv=lg(k),lt=+lg(TK(k))||0;
    if(r&&typeof r.v==='string'&&r.v!==lv&&(lv==null||(r.t||0)>lt)){ls(k,r.v);ls(TK(k),String(r.t||Date.now()));ch=true}
    else if(lv!=null&&((!r&&!(sn.metadata&&sn.metadata.fromCache))||(r&&lt>(r.t||0)&&r.v!==lv)))await ref(k).set({v:lv,t:lt||Date.now()})}
-  REF=ref;Object.keys(tm).forEach(push);
+  REF=ref;Object.keys(tm).forEach(push);OKS=!ch&&!fc;
   if(ch){let g=0;try{g=+sessionStorage.getItem('arq-sync-rl')||0}catch(e){}if(Date.now()-g>15000){try{sessionStorage.setItem('arq-sync-rl',String(Date.now()))}catch(e){}location.reload()}}
- }catch(e){}})();}
+ }catch(e){}finally{SYR(OKS)}})();}
+</script><script>
+// Actualizaciones pendientes del plan activo. P.ag (lo arma el plan) = lo que ibas a cursar o rendir en cada período, con su cierre;
+// P.upd = lo que ya actualizaste. Solo cuenta lo que de verdad podías cursar (correlativas) o rendir (cursada aprobada).
+// Las cursadas se preguntan desde el día siguiente al cierre; los finales, una semana después de la última fecha de examen.
+// Una cursada espera a los finales anteriores a su cierre, porque de ellos depende si se puede promocionar.
+window.__pend=(P,C,all)=>{const st=(C&&C.st)||{},S=i=>st[i.startsWith('o:')?'o_'+i.slice(2):i]||0,d=new Date(),DAY=864e5;d.setHours(0,0,0,0);
+ const can=(g,x)=>x.id.startsWith('OPT')||(g.k==='f'?S(x.id)===1:!S(x.id)&&(x.f||[]).every(i=>S(i)===2)&&(x.t||[]).every(i=>S(i)>=1)&&(x.fo||[]).every(o=>o.some(i=>S(i)===2)));
+ const ag=((P&&P.ag)||[]).filter(g=>all||!(P.upd||{})[g.key]).map(g=>all?g:{...g,it:g.it.filter(x=>can(g,x))}).filter(g=>g.it.length).sort((a,b)=>a.end-b.end);if(all)return ag;
+ const due=g=>g.end+(g.k==='f'?7:1)*DAY<=+d;return ag.filter(g=>due(g)&&(g.k==='f'||!ag.some(f=>f.k==='f'&&f.end<=g.end&&!due(f))))};
+// Período con una optativa sin elegir, desde dos semanas antes de su inscripción.
+window.__opg=P=>{const n=Date.now();return ((P&&P.ag)||[]).find(g=>!(P.upd||{})[g.key]&&g.is-14*864e5<=n&&g.it.some(x=>x.id.startsWith('OPT')))};
+// Si hay una actualización pendiente, aparece antes que nada (y cada vez que se abre, hasta completarla).
+(()=>{const PK='di-plan-v1',CK='di-correl-sync',rd=k=>JSON.parse(localStorage.getItem(k)||'null');
+ const go=()=>{try{if(sessionStorage.getItem('arq-act-skip')||!window.__pend(rd(PK),rd(CK)).length)return;document.documentElement.style.visibility='hidden';location.replace('actualizacion.html#'+PK.split('-')[0])}catch(e){}};
+ go();document.addEventListener('visibilitychange',()=>{if(!document.hidden)go()})})();
 </script>
 
 <meta charset="utf-8">
@@ -283,7 +298,6 @@ body.wiz #next,body.wiz #plans,body.wiz #av,body.wiz #grad,body.wiz h1,body.wiz 
 .br{display:grid;grid-template-columns:46px minmax(0,1fr) 26px;gap:8px;align-items:center;margin:6px 0;font-size:14px}.br span{color:var(--mut)}.br em{font-style:normal;text-align:right}
 .bt{display:flex;gap:2px;height:16px}.bt i{display:block;height:100%;border-radius:4px}.bt i.v{background:var(--or)}.bt i.c1{background:var(--bl)}.bt i.c2{background:color-mix(in srgb,var(--bl) 55%,var(--bg))}.bt i.f{background:var(--ink);opacity:.7}
 .lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:8px}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}.lg i.v{background:var(--or)}.lg i.c1{background:var(--bl)}.lg i.c2{background:color-mix(in srgb,var(--bl) 55%,var(--bg))}
-.askc{border-radius:20px;border:1.5px solid var(--or);padding:10px 14px;margin:12px 0}.askc .t{font-weight:600;font-size:14px;margin-bottom:4px}
 .ar{display:flex;flex-direction:column;gap:6px;padding:8px 0;border-top:1px solid var(--con)}.ar .seg button{font-size:13px;padding:0 10px;min-height:40px}
 circle.np{fill:#e5484d;stroke:var(--bg);stroke-width:2}
 .npn i.hw{background:#e5a94a}
@@ -318,7 +332,7 @@ circle.np{fill:#e5484d;stroke:var(--bg);stroke-width:2}
 
 .yrv .per{margin-top:12px}
 @keyframes slin{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
-body.yrm #back,body.yrm #next,body.yrm #ask,body.yrm h1,body.yrm #today,body.yrm #av{display:none}
+body.yrm #back,body.yrm #next,body.yrm h1,body.yrm #today,body.yrm #av{display:none}
 .cyb{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:0;text-align:left;min-height:44px}
 .yrv .lc{margin-top:16px}
 .plc.plh{border:1.5px solid var(--con);background:var(--card)}
@@ -417,7 +431,7 @@ button.dy{border:0;font-family:inherit;padding:0;cursor:pointer}
 .dy.ev.sel{opacity:.25}
 .dy.ev.sm{width:14px;height:14px;margin:0 8px 0 0;display:inline-block}
 .mest{display:flex;align-items:center;border:0;background:transparent;color:var(--mut);font:inherit;font-size:13px;padding:8px 2px 0;cursor:pointer;text-align:left}
-#next:empty,#ask:empty{display:none}
+#next:empty{display:none}
 #evbg{position:fixed;inset:0;z-index:300;visibility:hidden}#evbg.open{visibility:visible}
 #evbg .gl2{position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 45%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;transition:opacity .36s ease}
 #evbg.open .gl2{opacity:1}#evbg.out .gl2{opacity:0}
@@ -438,7 +452,6 @@ button.dy{border:0;font-family:inherit;padding:0;cursor:pointer}
 <a id="back" class="back" hidden>‹ Inicio</a>
 <p class="sub dt" id="today"></p>
 <h1>Plan de cursada</h1>
-<div id="ask"></div>
 <div id="next"></div>
 
 <div id="plans"></div>
@@ -581,7 +594,7 @@ const promoVia=(Q,id)=>{const m=by[id];if(!m||m.pd||proOK(Q.stB,id)||npS(Q,id))r
 // Optativas elegidas en el plan: 'o:<id>'. Las anuales (120 h) ocupan 2 lugares del tramo, empiezan en el 1º cuatri y siguen en el 2º.
 const isAnO=x=>x==='OPTA'||typeof x==='string'&&x.startsWith('o:')&&!!(OPT_EX.find(o=>o.id===x.slice(2))||{}).a;
 const isAn=x=>AN.has(x)||isAnO(x);
-const oAv=(id,e,st,taken)=>{if(id==='OPTA')return e.k==='c1';if(!id.startsWith('o:')||taken.has(id.slice(2))||(e.k==='c2'&&isAnO(id))||!opOK(st,id.slice(2))||(OPR.mo2&&!(OPT_EX.find(o=>o.id===id.slice(2))||{}).f&&taken.size>=OPR.mo1n&&!canC(st,{id:'MO2',f:[],t:[],r:[],cb:OPR.mo2}))||((OPT_EX.find(o=>o.id===id.slice(2))||{}).po&&!taken.has(OPT_EX.find(o=>o.id===id.slice(2)).po)))return false;if(e.k==='v')return true;const sl=(OHOR[id.slice(2)]||{})[e.k==='c1'?'1':'2'];return !sl||sl.length>0};
+const oAv=(id,e,st,taken)=>{if(libre(id,e.id))return false;if(id==='OPTA')return e.k==='c1';if(!id.startsWith('o:')||taken.has(id.slice(2))||(e.k==='c2'&&isAnO(id))||!opOK(st,id.slice(2))||(OPR.mo2&&!(OPT_EX.find(o=>o.id===id.slice(2))||{}).f&&taken.size>=OPR.mo1n&&!canC(st,{id:'MO2',f:[],t:[],r:[],cb:OPR.mo2}))||((OPT_EX.find(o=>o.id===id.slice(2))||{}).po&&!taken.has(OPT_EX.find(o=>o.id===id.slice(2)).po)))return false;if(e.k==='v')return true;const sl=(OHOR[id.slice(2)]||{})[e.k==='c1'?'1':'2'];return !sl||sl.length>0};
 // Horarios (fadu.uba.ar, relevado 19/12/2026): cada materia tiene un día fijo y la cátedra define el turno. Clave día+turno: lu/ma/mi/ju/vi/sa + m/t/n.
 // No se muestran; solo sirven para avisar superposición (no hay combinación de cátedras sin choque) o doble turno (dos turnos el mismo día).
 const HOR={"DI1":[["lum","jum"],["lun","jun"]],"DI2":[["lum","jum"],["lun","jun"]],"DI3":[["lum","jum"],["lun","jun"]],"DI4":[["lum"],["lun"]],"PF":[["lum"],["lun"]],"AP":[["jum"],["jun"]],"M1":[["mim"],["min"]],"M2":[["mim"],["min"]],"M3":[["mim"],["min"]],"T1":[["man"],["sam"]],"T2":[["man","jun"],["jum","sam"]],"T3":[["man","jun"],["jum","sam"]],"T4":[["jun"],["vin"]],"F1":[["mat"],["vin"],["mam"],["vit","vin"]],"MAT1":[["vim"],["mat"],["vin"]],"ERG":[["vim"],["vin"]],"HDI1":[["lut"],["min"],["vin"],["vim"],["vit","vin"]],"HDI2":[["lut"],["min"],["vin"],["vim"],["vit","vin"]],"F2":[["mam"],["mat"],["mit"]],"GP":[["mam"],["man"]],"GI":[["vim"],["vit","vin"]],"SAD":[["min"]],"LPP":[["mam"],["man"]],"MID":[["mim"],["min"]],"PP":[["mim"]],"EL1":[["man"],["mam"],["jum"],["jun"],["min"],["vim"]],"EL2":[["man"],["mam"],["jum"],["jun"],["min"],["vim"]]};
@@ -608,6 +621,10 @@ function sim(over){
  const done=()=>CORE.every(m=>!vz(m)||S(st,m.id)===2)&&opt>=need();
  const all=events(today.getFullYear()-1).filter(e=>e.insc[1]>=today);
  const nowE=events(today.getFullYear()-1).filter(e=>e.insc[1]<today&&e.r[1]>=today);
+ // Lo que ya está en curso (pasó la inscripción y todavía no se actualizó) se cuenta como que sale bien.
+ agCur().forEach(g=>{const at=(all.find(e=>+e.insc[0]>g.end)||all[0]||{}).id,d=new Date(g.end);g.it.forEach(({id})=>{if(g.k==='f'){if(S(st,id)===1)st[id]=2}
+  else if(id.startsWith('OPT')){const an=g.key.endsWith('a');if(an)prog.add('OPTA');pend.push({at,o:Math.max(...OPT_EX.filter(o=>!o.a).map(o=>opW(o.id)))*(an?2:1),d,...(an?{pid:'OPTA'}:{})})}
+  else if(id.startsWith('o:')){const an=isAnO(id);taken.add(id.slice(2));if(an)prog.add(id);pend.push({at,o:opW(id.slice(2)),d,...(an?{pid:id}:{})})}else if(!S(st,id)){prog.add(id);pend.push({at,id,d})}})});
  for(const e of all){
   pend=pend.filter(x=>{if(x.at!==e.id)return true;if(x.o){opt+=x.o;if(x.pid)prog.delete(x.pid)}else{const v=x.v!=null?x.v:(by[x.id].pd||(PROMO()&&proOK(st,x.id))?2:1);st[x.id]=v;prog.delete(x.id);if(v===1)cd[x.id]=x.d}last=x.d;return false});
   if(done()&&!pend.length)break;
@@ -644,7 +661,7 @@ function sim(over){
     else{prog.add(id);pend.push({at:e.y+'c1',id,d:e.r[1]})}});
   }else{
    S1.cont=[...prog].filter(isAn);S1.taken=new Set(taken);
-   const L=CORE.filter(m=>vz(m)&&!S(st,m.id)&&!prog.has(m.id)&&canC(st,m,prog)&&!(e.k==='c1'?C2O:C1O).has(m.id)&&!(e.k==='c2'&&AN.has(m.id))).map(m=>m.id);
+   const L=CORE.filter(m=>vz(m)&&!S(st,m.id)&&!prog.has(m.id)&&canC(st,m,prog)&&!(e.k==='c1'?C2O:C1O).has(m.id)&&!(e.k==='c2'&&AN.has(m.id))&&!libre(m.id,e.id)).map(m=>m.id);
    const pendO=pend.filter(x=>x.o).reduce((a,x)=>a+x.o,0),oN=canC(st,by.MO)?Math.max(0,(OPR.mo2&&!canC(st,{id:'MO2',f:[],t:[],r:[],cb:OPR.mo2})?OPR.mo1n:need())-opt-pendO):0;
    for(let i=0;i<oN;i++)L.push('OPT');
    // DPC y Práctica de Investigación tienen requisitos propios: se pueden cursar antes de habilitar el resto de las optativas.
@@ -715,7 +732,7 @@ function chartPlans(inf,only){if(only==null&&P.plans.length<2)return '';TIPS.len
  return `<div class="lc${CHO?' open':''}"><div class="lch"><button class="ct" data-cht aria-expanded="${CHO}" aria-label="${cm?'Materias a la vez':'Materias por año'}"><svg class="chev" width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l8 6 8-6"/></svg></button>${tg}</div><div class="chc"><div>${cm?`<div class="blg"><span><i class="bv"></i>Verano</span><span><i class="bc1"></i>1º cuatri</span><span><i class="bc2"></i>2º cuatri</span></div>`:''}<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${cm?'Materias que cursás a la vez en cada etapa':'Materias por año'}">${bands}${grid}${xl}${lines}</svg>${only==null?`<div class="lg2">${P.plans.map((p,k)=>`<span><i style="background:${PCOL[k%PCOL.length]}"></i>${esc(p.n)} · ${gradTxt(inf[k].r)}</span>`).join('')}</div>`:''}</div></div></div>`}
 function plans(){$('plans').innerHTML=''}
 // Optativas elegidas en el plan activo → aparecen como elegidas en el mapa (solo las especificadas, no las genéricas).
-function syncOpts(){try{const A=Math.min(P.act|0,P.plans.length-1),r=simPlan(A),ids=[...new Set(r.steps.flatMap(s=>s.e.k==='f'?[]:s.cur).filter(x=>x.startsWith('o:')).map(x=>x.slice(2)))];
+function syncOpts(){try{const A=Math.min(P.act|0,P.plans.length-1),r=simPlan(A),ids=[...new Set([...agOps(),...r.steps.flatMap(s=>s.e.k==='f'?[]:s.cur)].filter(x=>x.startsWith('o:')).map(x=>x.slice(2)))];
  const raw=localStorage.getItem(MK);if(!raw)return;const m=JSON.parse(raw);if(!m||!m.st)return;const op=Array.isArray(m.op)?[...m.op]:[];const mine=P.opMap||[];
  const done=id=>m.st['o_'+id]===2||(m.nt&&m.nt['o_'+id]&&m.nt['o_'+id].n);let ch=false;
  mine.forEach(id=>{if(!ids.includes(id)&&!done(id)){const i=op.indexOf(id);if(i>=0){op.splice(i,1);ch=true}}});
@@ -802,11 +819,6 @@ function wins(f,ro){if(!f||!f.length)return '';
   return ch||v?`<div class="win"><div class="wt">Finales de ${e.t.replace('Finales de ','')} <span>${frE(e,...e.r)}</span></div>${ch?`<div class="chips">${ch}</div>`:''}${v}</div>`:''}).join('');return inner?`<div class="wins">${inner}</div>`:''}
 const fitTxt=f=>!f.ok?(f.pr.length?'se superponen: '+f.pr.map(p=>nm(p[0])+' y '+nm(p[1])).join(', ')+' van el mismo día y turno en todas sus cátedras':'se superponen: no hay combinación de cátedras sin choque de días y turnos'):'doble turno: vas a tener que cursar dos turnos el '+f.dd.map(d=>DAYN[d]).join(' y el ');
 const short=id=>id==='OPT'?'cuatri · elegí cuál':id==='OPTA'?'anual · elegí cuál':id.startsWith('o:')?(isAnO(id)?'optativa anual':'optativa'):AN.has(id)?'anual':'';
-function pastItems(){const A=Math.min(P.act|0,P.plans.length-1);stash();const p=P.plans[A],pl=p.pl||{},fn=p.fn||{},b=baseSt(),out=[];
- events(today.getFullYear()-4).filter(e=>e.r[1]<today&&(p.closed||[]).length).forEach(e=>{const ids=e.k==='f'?(fn[e.id]||[]):((pl[e.id]||{}).c||[]);
-  ids.forEach(id=>{if(!by[id])return;const key=e.id+'|'+id;if(P.res[key])return;if(S(b,id)>=(e.k==='f'?2:(by[id].pd?2:1)))return;out.push({e,id,key})})});return out}
-function ask(){const it=pastItems();if(!it.length){$('ask').innerHTML='';return}const e=it[0].e,g=it.filter(x=>x.e.id===e.id);
- $('ask').innerHTML=`<div class="askc"><div class="t">${esc(e.t)} ${e.y} ya terminó. ¿Cómo te fue?</div>${g.map(x=>`<div class="ar"><span>${esc(NM[x.id])}${e.k==='f'?' (final)':''}</span><div class="seg">${[['ok','Aprobé'],['no','Desaprobé'],['na','No me presenté']].map(([v,t])=>`<button data-res="${x.key}|${v}">${t}</button>`).join('')}</div></div>`).join('')}</div>`}
 const simPlan=i=>{if(i===P.pi)return MAIN;stash();const p=P.plans[i],o=[P.pl,P.fn,P.closed];P.pl=p.pl||{};P.fn=p.fn||{};P.closed=p.closed||[];const r=sim();[P.pl,P.fn,P.closed]=o;return r};
 function next(){
  const A=Math.min(P.act|0,P.plans.length-1),r=simPlan(A),s=r.steps.find(x=>x.cur.length||x.ren.length);
@@ -831,7 +843,39 @@ function av(){if(!$("av"))return;
  (fm?`<p class="sub" style="margin-top:12px">Optativas aprobadas: ${Math.min(P.opt,need())} de ${need()}.</p>`:`<div class="ophint"><div class="stp">Optativas aprobadas <button data-o="-1" aria-label="Menos" ${P.opt<=0?'disabled':''}>−</button><b>${Math.min(P.opt,need())}</b><button data-o="1" aria-label="Más" ${P.opt>=need()?'disabled':''}>+</button></div><span class="sub" style="margin:0">de ${need()} (una anual cuenta 2)</span></div>`);
  $('avt').innerHTML=(fm&&MAPHREF?`<a class="pill lk2" href="di-mapa.html">Ir al mapa</a>`:fm?'':'<button class="pill" id="clr">Vaciar</button>')+(Object.keys(P.pl).length||Object.keys(P.fn).length?'<button class="pill" id="rst">Volver a las sugerencias</button>':'');
 }
-function all(){ST.length=0;run();plan();document.body.classList.toggle('ntoff',!(VIEW!=='wiz'&&OPEN<0&&!EDIT&&YEAR===null));{const ba=$('bact');if(ba.innerHTML!==BACT)ba.innerHTML=BACT;const d=$('dock');if(d.innerHTML!==DOCK)d.innerHTML=DOCK;document.body.classList.toggle('hasdock',!!DOCK)}plans();next();av();ask();if(MAPHREF)syncOpts()}
+function all(){ST.length=0;run();plan();document.body.classList.toggle('ntoff',!(VIEW!=='wiz'&&OPEN<0&&!EDIT&&YEAR===null));{const ba=$('bact');if(ba.innerHTML!==BACT)ba.innerHTML=BACT;const d=$('dock');if(d.innerHTML!==DOCK)d.innerHTML=DOCK;document.body.classList.toggle('hasdock',!!DOCK)}plans();next();av();if(MAPHREF)syncOpts();agSnap()}
+// ---------- agenda para la pantalla de actualización ----------
+// P.ag guarda, del plan activo, qué se cursa o rinde en cada período. Lo que ya pasó la inscripción queda fijo; lo futuro se rehace con cada cambio.
+const agCur=()=>(P.ag||[]).filter(g=>g.ie<+today&&!(P.upd||{})[g.key]);
+const agOps=()=>agCur().flatMap(g=>g.it.map(x=>x.id)).filter(x=>x.startsWith('o:'));
+// Desaprobada = libre: no se puede cursar el cuatrimestre siguiente.
+const libre=(id,eid)=>(P.lib||{})[id]===eid;
+function agSnap(){if(fixed)return;const A=Math.min(P.act|0,P.plans.length-1);stash();const p=P.plans[A],cl=p.closed||[],out=agCur();
+ if(cl.length){const r=simPlan(A),{G,O}=groupsOf(r),ids=k=>mem(k).map(m=>m.id);
+  const gen=x=>x==='OPT'||x==='OPTA',put=(e,key,t,end,L,s)=>{if(!L.length)return;out.push({key,k:e.k,t,is:+e.insc[0],ie:+e.insc[1],end:+end,
+   ...(L.some(gen)?{ch:OPT_EX.filter(o=>isAnO('o:'+o.id)===L.includes('OPTA')&&oAv('o:'+o.id,e,s.stB,s.taken||new Set())).map(o=>({id:o.id,n:o.n,l:o.sh,h:o.h}))}:{}),
+   it:L.map((id,j)=>{const m=by[id],x={id:gen(id)?'OPT#'+j:id,n:nm(id),l:lab(id)};if(isAn(id))x.a=1;
+    if(e.k==='f')return x;if(!m){x.pd=1;return x}
+    if(m.pd)x.pd=1;else{x.r=[...m.r,...(m.rb?ids(m.rb):[])];if(PROMO()&&!npS(s,id))x.pj=1}
+    x.f=[...m.f,...(m.cb?ids(m.cb):[])];x.t=[...m.t,...(m.cbt?ids(m.cbt):[])];if(m.fo)x.fo=m.fo;return x})})};
+  O.forEach((s,i)=>{const e=s.e,on=cl.includes(e.id);
+   if(on){const L=s.cur;
+    if(e.k==='v')put(e,e.id,'Curso de verano '+e.y,e.r[1],L,s);
+    else{put(e,e.id,PN[e.k]+' '+e.y,e.k==='c1'?D(e.y,7,3):e.r[1],L.filter(x=>!isAn(x)),s);put(e,e.id+'a','Anuales '+e.y,D(e.y,11,16),L.filter(isAn),s)}}
+   G[e.id].forEach(f=>{if(on||(p.fn||{})[f.e.id])put(f.e,f.e.id,f.e.t,f.e.r[1],f.ren,f)})})}
+ out.sort((a,b)=>a.end-b.end||(a.key<b.key?-1:1));const dn=cl.length>0&&planInfo(A).done;if(JSON.stringify(out)===JSON.stringify(P.ag||[])&&!!P.agd===dn)return;P.ag=out;P.agd=dn;if(AGOK)save();else AGD=true}
+// Al abrir, solo se escribe después de comparar con la cuenta (si no, un dispositivo atrasado pisaría lo más nuevo).
+let AGOK=false,AGD=false;(window.__syncP||Promise.resolve(true)).then(ok=>{if(ok){AGOK=true;if(AGD)save()}});
+// Después de una actualización que no salió como estaba planeada, lo que sigue se recalcula según el modo de cada etapa.
+function redo(){if(!P.redo)return;const A=Math.min(P.act|0,P.plans.length-1);stash();const p=P.plans[A],ev=events(today.getFullYear()-1),fut=k=>ev.some(e=>e.id===k&&e.insc[1]>=today);
+ if(P.redo===2){if(!p.orig){p.orig=1;P.plans.push(JSON.parse(JSON.stringify({n:p.n+' (original)',pl:p.pl,fn:p.fn,closed:p.closed,orig:1})))}Object.keys(p.pl||{}).forEach(k=>{if(fut(k)&&p.pl[k])delete p.pl[k].c})}
+ Object.keys(p.fn||{}).forEach(k=>{if(fut(k))delete p.fn[k]});delete P.redo;AGD=true;
+ // Si el plan estaba terminado, sigue terminado: las etapas que se agregan al recalcular quedan guardadas y se pueden editar.
+ if(P.agd){run();const cl=p.closed=p.closed||[];groupsOf(simPlan(A)).O.forEach(s=>{if(!cl.includes(s.e.id))cl.push(s.e.id)});if(A===P.pi)P.closed=cl}}
+redo();
+// Al abrir el plan ya se vio el cambio: se saca el aviso del menú. Si se vino desde el aviso, se abre directo el plan activo.
+if(P.av){delete P.av;AGD=true}
+try{if(sessionStorage.getItem('arq-plan-open')){sessionStorage.removeItem('arq-plan-open');loadPlan(Math.min(P.act|0,P.plans.length-1));if((P.closed||[]).length){VIEW='list';OPEN=P.pi}}}catch(e){}
 
 // Calendario de fechas: círculos azules en los días con algo que hacer; al tocar uno, se corre a la izquierda, crece y al lado aparece qué hay ese día.
 function calSheet(){const DN=['Lu','Ma','Mi','Ju','Vi','Sá','Do'],ev=EVS.filter(x=>x.d>=new Date(today.getFullYear(),today.getMonth(),1)&&x.d<new Date(today.getFullYear()+1,today.getMonth()+1,1));if(!ev.length)return '<p class="calno">No hay fechas próximas.</p>';
@@ -1033,12 +1077,6 @@ document.addEventListener('click',ev=>{const t=ev.target;
  if(t.closest('[data-ecancel]')){CONF=false;all();return}
  const ec=t.closest('[data-econf]');if(ec){const pid=ec.dataset.econf;fixP(pid);clearAfter(pid);SNAP=null;CONF=false;save();edClose(()=>{EDIT=null});return}
  const clb=t.closest('[data-cal]');if(clb){CALO=!CALO;document.querySelectorAll('.cal').forEach(c=>c.classList.toggle('open',CALO));document.querySelectorAll('[data-cal]').forEach(b=>b.setAttribute('aria-expanded',CALO));return}
- const rs=t.closest('[data-res]');if(rs){const [eid,id,v]=rs.dataset.res.split('|'),key=eid+'|'+id;P.res[key]=v;
-   if(v==='ok'){const f=eid.slice(4)[0]==='f';P.ok[id]=Math.max(P.ok[id]||0,f||by[id].pd?2:1)}
-   else{const A=Math.min(P.act|0,P.plans.length-1);stash();const p=P.plans[A];if(!p.orig){p.orig=1;P.plans.push(JSON.parse(JSON.stringify({n:p.n+' (original)',pl:p.pl,fn:p.fn,closed:p.closed,orig:1})))}
-    const later=k=>events(today.getFullYear()-1).some(e=>e.id===k&&e.r[0]>=today);Object.keys(p.pl||{}).forEach(k=>{if(later(k)&&p.pl[k])delete p.pl[k].c});Object.keys(p.fn||{}).forEach(k=>{if(later(k))delete p.fn[k]});
-    if(A===P.pi){P.pl=p.pl;P.fn=p.fn}}
-   save();all();return}
  const mdb=t.closest('[data-md]');if(mdb){setPl(mdb.dataset.p,{md:+mdb.dataset.md});return}
 
  const sw=t.closest('[data-sw]');if(sw){swapSheet(+sw.dataset.sw);return}
