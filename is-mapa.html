@@ -96,7 +96,7 @@ body.fs #gw{height:100dvh;width:100vw;padding-top:calc(max(8px,env(safe-area-ins
 #g .nd.s2 .b{fill:var(--bl);stroke:var(--bl);stroke-dasharray:none}#g .nd.s2 .nl{fill:#fff}
 #g .nd.an .b{stroke:var(--or)}#g .nd.an.s1 .bd{stroke:var(--or)}#g .nd.an.s2 .b{fill:var(--or);stroke:var(--or)}
 #g .nd.an.lk .b{stroke:var(--orl)}
-#g .rdot{stroke:#fff;stroke-width:2.5;display:none}
+#g .rdot{stroke:#fff;stroke-width:2.5;display:none}#g .ydot{display:none;pointer-events:none}#g.hs .yb.rqf .ydot{display:inline;fill:var(--dpf);stroke:var(--dpb);stroke-width:2}#g.hs .yb.rqt .ydot{display:inline;fill:var(--dpb);stroke:var(--dpf);stroke-width:3}
 #g.hs .nd.rqf .rdot{display:inline;fill:var(--dpf);stroke:var(--dpb);stroke-width:2}#g.hs .nd.rqt .rdot,#g.hs .nd.rqp .rdot{display:inline;fill:var(--dpb);stroke:var(--dpf);stroke-width:3}#g.hs .nd.rqj .rdot{display:inline;fill:var(--dpb);stroke:var(--dpf);stroke-width:2.5;stroke-dasharray:4 3.2}
 #g .ring{fill:none;stroke:none}
 #g .nd:focus-visible .ring{stroke:var(--rd);stroke-width:2.5}
@@ -306,8 +306,8 @@ body.trun #sydot{opacity:0}#tgl{position:fixed;inset:0;z-index:95;background:col
 #tan{opacity:0;transition:opacity .35s ease}#tan.on{opacity:1}#tan svg{opacity:1}#tan #tat{opacity:1;transform:none!important}#tan #tat.sw{opacity:0}
 body.trun.fs #fsinfo.has{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 134px)}
 body.trun #syb,body.trun #hbar,body.trun #fsbar,body.trun #lg{opacity:0;pointer-events:none;transition:opacity .35s ease}body.trun #stg{transition:opacity .35s ease}
-/* durante el tutorial el mapa llega hasta abajo: si no, el borde del mapa y su degradé quedaban como una línea sobre el vidrio */
-body.trun #gw{bottom:0!important}body.trun #gfade{opacity:0;transition:opacity .35s ease}#tat{transition:opacity .25s ease!important}
+/* durante el tutorial el mapa (y su vidrio) siguen más allá del borde de abajo: si no, el borde del mapa y su degradé quedaban como una línea sobre el vidrio, y el desenfoque dejaba nítido lo que tocaba el borde */
+body.trun #gw{bottom:-80px!important}#glass{inset:-25%}body.trun #gfade{opacity:0;transition:opacity .35s ease}#tat{transition:opacity .25s ease!important}
 body.nopl #syb,body.nopl #sydot{display:none!important}</style></head>
 <body>
 <header class="band">
@@ -433,11 +433,11 @@ function opBuild(){for(let i=M.length-1;i>=0;i--)if(M[i].op){const id=M[i].id;de
 opBuild();
 { if(!document.getElementById('gtop')){const ns='http://www.w3.org/2000/svg',bs=document.createElementNS(ns,'g');bs.id='gbase';[...svg.childNodes].filter(n=>n.nodeName!=='defs').forEach(n=>bs.appendChild(n));svg.appendChild(bs);const ar=document.createElementNS(ns,'g');ar.id='arr';svg.appendChild(ar);const tp=document.createElementNS(ns,'g');tp.id='gtop';svg.appendChild(tp)}
  svg.querySelectorAll('.pill').forEach(r=>{r.setAttribute('tabindex','0');r.setAttribute('role','button')});}
-let REL=new Set(),RQ=new Map();
+let REL=new Set(),RQ=new Map(),YB=new Map(),YR=new Set();
 function glassMove(on){const tp=document.getElementById('gtop'),nd=document.getElementById('nds');if(!tp||!nd)return;
   const ids=on?new Set([sel,...RQ.keys(),...chainR(sel).N]):new Set();
   [...nd.querySelectorAll('.nd'),...tp.querySelectorAll('.nd')].forEach(g=>{if(g.classList.contains('hold'))return;const want=ids.has(g.dataset.id)?tp:nd;if(g.parentNode!==want)want.appendChild(g)});
-  const yu=document.getElementById('yui'),rb=on&&by[sel]&&by[sel].rb;if(yu)[...yu.querySelectorAll('.yb'),...tp.querySelectorAll('.yb')].forEach(g=>{const want=rb&&g.dataset.y===rb?tp:yu;if(g.parentNode!==want)want.appendChild(g)});
+  const yu=document.getElementById('yui'),rb=on&&by[sel]&&by[sel].rb;if(yu)[...yu.querySelectorAll('.yb'),...tp.querySelectorAll('.yb')].forEach(g=>{const want=on&&((rb&&g.dataset.y===rb)||YB.has(g.dataset.y)||YR.has(g.dataset.y))?tp:yu;if(g.parentNode!==want)want.appendChild(g)});
   const sg=tp.querySelector(`.nd[data-id="${sel}"]`);if(sg&&tp.lastElementChild!==sg)tp.appendChild(sg)}
 const GZ=document.getElementById('gz'),GL=document.getElementById('glass');let GT=null;
 function mkClone(){const o=GZ.querySelector('svg[data-k]'),c=svg.cloneNode(true);c.setAttribute('data-k','1');c.setAttribute('aria-hidden','true');c.removeAttribute('role');c.removeAttribute('aria-label');c.classList.remove('gk');
@@ -446,7 +446,7 @@ function mkClone(){const o=GZ.querySelector('svg[data-k]'),c=svg.cloneNode(true)
 function glassAnim(on){clearTimeout(GT);
   if(on){GL.classList.remove('fade');mkClone();svg.classList.add('gk');GL.getBoundingClientRect();GL.classList.add('on')}
   else{GL.classList.add('fade');GL.classList.remove('on');GT=setTimeout(()=>{GL.classList.remove('fade');svg.classList.remove('gk');const c=GZ.querySelector('svg[data-k]');if(c)c.remove();glassMove(false)},RM()?0:420)}}
-const chainR=id=>{const E=[],N=new Set(),seen=new Set(),q=[id];while(q.length){const t=q.shift();if(seen.has(t))continue;seen.add(t);((by[t]&&by[t].r)||[]).forEach(x=>{if(!by[x]||!vz(by[x]))return;E.push([x,t]);N.add(x);q.push(x)})}return {E,N}};
+/* cadena de finales para rendir: solo 2 pasos hacia atrás; sin las que ya piden final para cursar ni las de un año completo pedido */const chainR=id=>{const E=[],N=new Set(),m0=by[id],skip=new Set();if(m0){m0.f.forEach(x=>skip.add(x));if(m0.rb)mem(m0.rb).forEach(x=>skip.add(x.id));if(id===sel)YR.forEach(y=>mem(y).forEach(x=>skip.add(x.id)));if(id===sel)YB.forEach((v,y)=>{if(v==='f')mem(y).forEach(x=>skip.add(x.id))})}let lv=[id];const seen=new Set([id]);for(let d=0;d<2;d++){const nx=[];lv.forEach(t=>((by[t]&&by[t].r)||[]).forEach(x=>{if(!by[x]||!vz(by[x])||skip.has(x)||x===id)return;E.push([x,t]);N.add(x);if(!seen.has(x)){seen.add(x);nx.push(x)}}));lv=nx}return {E,N}};
 let ART=null;function drawArr(){const g=document.getElementById('arr');if(!g)return;clearTimeout(ART);if(!svg.classList.contains('hs')){if(g.innerHTML){g.classList.add('out');ART=setTimeout(()=>{g.innerHTML='';g.classList.remove('out')},RM()?0:420)}return}
   const was=!!g.innerHTML&&!g.classList.contains('out');
   if(!LAY.P[sel]||!by[sel]){g.innerHTML='';return}const R=30,H=68,r=10;let h='';
@@ -460,8 +460,8 @@ let ART=null;function drawArr(){const g=document.getElementById('arr');if(!g)ret
     else{const dx=T.x-H;pts=[[S0.x-R,S0.y],[dx,S0.y],[dx,T.y],[ex-6,T.y]]}
     if(S0.y===T.y&&S0.x+136===T.x)pts=[[S0.x+R,S0.y],[ex-6,T.y]];
     h+=`<path class="ar" d="${rd(pts)}"/><path class="arh" d="M${ex},${T.y} L${ex-9},${T.y-5} L${ex-9},${T.y+5} Z"/>`});
-  {const rb=by[sel].rb,T=LAY.P[sel];if(rb&&T){const Px=72+136*(+rb-1),ex=T.x-R*1.9-2,dB=T.x-H,yl=1028;
-    h+=`<path class="ar" d="${rd([[Px,1046],[Px,yl],[dB,yl],[dB,T.y],[ex-6,T.y]])}"/><path class="arh" d="M${ex},${T.y} L${ex-9},${T.y-5} L${ex-9},${T.y+5} Z"/>`}}
+  YR.forEach(rb=>{const T=LAY.P[sel];if(rb&&T){const Px=72+136*(+rb-1),ex=T.x-R*1.9-2,dB=T.x-H,yl=1028;
+    h+=`<path class="ar" d="${rd([[Px,1046],[Px,yl],[dB,yl],[dB,T.y],[ex-6,T.y]])}"/><path class="arh" d="M${ex},${T.y} L${ex-9},${T.y-5} L${ex-9},${T.y+5} Z"/>`}});
   g.innerHTML=h;if(!was&&!RM()){g.classList.add('out');g.getBoundingClientRect();g.classList.remove('out')}else g.classList.remove('out')}
 function setHS(on){svg.classList.toggle('hs',on);if(on)glassMove(true);glassAnim(on);drawArr()}
 function render(){
@@ -469,12 +469,14 @@ function render(){
   const m=by[sel],V=new Set(M.filter(x=>vz(x)&&open(x)).map(x=>x.id));
   REL=new Set([sel,...m.f,...m.t,...(m.fo||[]).flat()]);[m.cb,m.rb,...m.db].filter(Boolean).forEach(k=>mem(k).forEach(x=>REL.add(x.id)));
   RQ=new Map();if(m.cbt)mem(m.cbt).forEach(x=>RQ.set(x.id,'t'));if(m.cb)mem(m.cb).forEach(x=>RQ.set(x.id,'f'));m.t.forEach(i=>RQ.set(i,'t'));m.f.forEach(i=>RQ.set(i,'f'));(m.fo||[]).flat().forEach(i=>RQ.set(i,'f'));if(m.pd)m.t.forEach(i=>RQ.set(i,RQ.get(i)==='f'?'f':'p'));RQ.forEach((v,i)=>{if(by[i]&&by[i].pd)RQ.set(i,'f')});
+  /* año completo pedido: se marca el botón del año en vez de cada materia */YR=new Set();if(m.rb)YR.add(m.rb);[...new Set(M.map(x=>x.y))].filter(y=>y!=='O'&&y!==m.y).forEach(y=>{const ms=mem(y);if(ms.length>=2&&ms.every(x=>m.r.includes(x.id)))YR.add(y)});YB=new Map();[...new Set(M.map(x=>x.y))].filter(y=>y!=='O'&&y!==m.y&&y!==m.rb).forEach(y=>{const ms=mem(y);if(ms.length<2)return;if(m.cb===y||(m.db||[]).includes(y)||ms.every(x=>RQ.get(x.id)==='f')){YB.set(y,'f');ms.forEach(x=>RQ.delete(x.id))}else if(m.cbt===y||ms.every(x=>RQ.has(x.id))){YB.set(y,'t');ms.forEach(x=>{if(RQ.get(x.id)!=='f')RQ.delete(x.id)})}});
   if(m.id==='MP')RQ.set('A3','j');
   svg.querySelectorAll('.nd').forEach(g=>{const x=by[g.dataset.id],s=S(x.id),show=V.has(x.id);
     g.setAttribute('class','nd'+(x.id==='MO'?' mo':s===2?' s2':s===1?' s1':show?'':' lk')+(AN.has(x.id)?' an':'')+(RQ.has(x.id)?' rq'+RQ.get(x.id):'')+(x.id===sel?' sel':'')+(x.id===FL?' flash':''))});
   drawArr();if(svg.classList.contains('hs')){glassMove(true);if(svg.classList.contains('gk'))mkClone()}else{const sg=svg.querySelector(`.nd[data-id="${sel}"]`);if(sg&&sg.parentNode.lastElementChild!==sg&&!sg.classList.contains('hold'))sg.parentNode.appendChild(sg)}
   svg.classList.add('focus');
   svg.querySelectorAll('.yb').forEach(g=>{const ms=mem(g.dataset.y),r=g.querySelector('.pill');if(!r)return;
+    {let d=g.querySelector('.ydot');if(!d){d=document.createElementNS('http://www.w3.org/2000/svg','circle');d.setAttribute('class','ydot');d.setAttribute('cx',+r.getAttribute('x')+9);d.setAttribute('cy',+r.getAttribute('y')+5);d.setAttribute('r','9');g.appendChild(d)}const k=YB.get(g.dataset.y);g.classList.toggle('rqf',k==='f');g.classList.toggle('rqt',k==='t')}
     const f=ms.length&&ms.every(x=>S(x.id)===2),c=!f&&ms.length&&ms.every(x=>S(x.id)>=cv(x));r.classList.toggle('on2',!!f);r.classList.toggle('on1',!!c);r.setAttribute('aria-pressed',f?'true':c?'mixed':'false')});
   let f='';LAY.rows.forEach(r=>{const lk=r.y==='O'?0:M.filter(x=>x.y===r.y&&vz(x)&&S(x.id)<cv(x)).length;if(lk)f+=`<text class="fl" x="${r.cx}" y="90" text-anchor="middle">faltan ${lk}</text>`});
   document.getElementById('fls').innerHTML=f;
