@@ -31,7 +31,7 @@ try{const H=document.documentElement,f=sessionStorage.getItem('arq-fwd'),b=sessi
    if(r&&typeof r.v==='string'&&r.v!==lv&&(lv==null||(r.t||0)>lt)){ls(k,r.v);ls(TK(k),String(r.t||Date.now()));ch=true}
    else if(lv!=null&&((!r&&!(sn.metadata&&sn.metadata.fromCache))||(r&&lt>(r.t||0)&&r.v!==lv)))await ref(k).set({v:lv,t:lt||Date.now()})}
   REF=ref;Object.keys(tm).forEach(push);
-  if(ch){let g=0;try{g=+sessionStorage.getItem('arq-sync-rl')||0}catch(e){}if(Date.now()-g>15000){try{sessionStorage.setItem('arq-sync-rl',String(Date.now()))}catch(e){}RL=true;location.reload()}}
+  if(ch){let g=0;try{g=+sessionStorage.getItem('arq-sync-rl')||0}catch(e){}if(Date.now()-g>15000){try{sessionStorage.setItem('arq-sync-rl',String(Date.now()))}catch(e){}if(window.__TUT){window.__SYNCPEND=1}else{RL=true;location.reload()}}}
  }catch(e){}finally{if(!RL)SYR()}})();}
 </script>
 
@@ -839,14 +839,14 @@ document.getElementById('mnx').addEventListener('click',()=>document.body.classL
  // paso 6: la píldora de la materia seleccionada
  const pillStep=async()=>{const fi=document.getElementById('fsinfo');if(!fi)return;fi.style.transition='opacity .35s ease';fi.style.opacity='0';fi.classList.add('has');fi.getBoundingClientRect();fi.style.opacity='1';await wt(380);const nb=()=>{const b=fi.querySelector('.nb')||fi;const q=b.getBoundingClientRect();return {x:q.left+q.width/2,y:q.top}};
   await note('<b>Materia seleccionada</b><small>Acá ves su nombre. Con ☰ abrís su ficha para cargar las notas y ver qué pide y qué habilita.</small>',nb,'above',()=>fi.getBoundingClientRect());await nxNext();an.classList.remove('on');AT=null;await wt(300)};
- let SV=null;const restore=()=>{if(SV){st=SV.st;nt=SV.nt;OP=SV.OP;pA3=SV.pA3;opBuild();shown=null;sel=null;paint()}SV=null;delete window.__TUT;try{syUpd()}catch(e){}};
+ let SV=null;const restore=()=>{if(SV&&window.__SYNCPEND){try{const k=JSON.parse(localStorage.getItem(KEY)||'{}')||{};SV.st=k.st||{};SV.nt=k.nt||{};SV.OP=k.op||[]}catch(e){}}if(SV){st=SV.st;nt=SV.nt;OP=SV.OP;pA3=SV.pA3;opBuild();shown=null;sel=null;paint()}if(window.__SYNCPEND){window.__SYNCPEND=0;pA3=S('A3');paint()}SV=null;delete window.__TUT;try{syUpd()}catch(e){}};
  const start=async()=>{TL('start '+(window.__TUT?'(ya corría)':''));if(window.__TUT)return;document.body.classList.remove('menu');try{localStorage.setItem('tx-tut-mapa','1')}catch(e){}window.__TUT=1;SV=JSON.parse(JSON.stringify({st,nt,OP,pA3}));blk.classList.add('on');document.body.classList.add('trun');if(svg.classList.contains('hs'))unsel();st={};nt={};OP=[];opBuild();pA3=0;shown=null;paint();setZ(zMin());gw.scrollLeft=0;gw.scrollTop=0;
-  await wt(420);
-  const P0=[gw.style.paddingLeft,gw.style.paddingRight,gw.style.paddingBottom];padOn();await wt(300);
+  await wt(150);
+  const P0=[gw.style.paddingLeft,gw.style.paddingRight,gw.style.paddingBottom];padOn();await wt(150);
   const rs=ssG('p1'),ri=rs?0:ssI();TL('retoma p1='+rs+' i='+ri);if(!rs){if(ri)st[X]=ri;await zoomTo(ZT,true,900);sel=X;paint();setHS(true);await new Promise(r=>setTimeout(r,450))}blk.classList.remove('on');lock(!rs);step(rs?STEPS.length:ri);cancelAnimationFrame(RAF);loop()};
  document.getElementById('tutb').addEventListener('click',e=>{e.stopPropagation();ssD();start()});
  // TEMPORAL (20 dic, pedido del usuario para probarlo): el tutorial aparece siempre al abrir el mapa. Volver a "una sola vez" quitando el true.
- {let seen=null;try{seen=localStorage.getItem('tx-tut-mapa')}catch(e){}if(true||!seen)Promise.race([window.__syncP||Promise.resolve(),wt(1500)]).then(()=>setTimeout(start,300))}}
+ {let seen=null;try{seen=localStorage.getItem('tx-tut-mapa')}catch(e){}if(true||!seen)setTimeout(start,300)}}
 {const lg=document.getElementById('lg');let busy=false;const lgT=()=>{if(busy)return;
   const a=lg.getBoundingClientRect();lg.classList.toggle('min');const opening=!lg.classList.contains('min');const b=lg.getBoundingClientRect();
   if(RM()){return}busy=true;lg.style.overflow='hidden';lg.style.width=a.width+'px';lg.style.height=a.height+'px';lg.classList.add('anim');if(opening)lg.classList.add('pre');lg.getBoundingClientRect();
