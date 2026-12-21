@@ -89,19 +89,19 @@ body.fs #gw{height:100dvh;width:100vw;padding-top:calc(max(8px,env(safe-area-ins
 #g .pill.on2+.pt{fill:#fff}
 #g .nd{cursor:pointer;outline:none}
 #g .nd .b{fill:var(--bg);stroke:var(--ink);stroke-width:2}
-#g .nd .bd{fill:none;stroke:none}
+#g .nd .bd{fill:none;stroke:transparent;stroke-width:0}
 #g .nd .nl{fill:var(--ink)}
 #g .nd.lk .b{fill:var(--bg);stroke:var(--lks);stroke-dasharray:5 4}#g .nd.lk .nl{fill:var(--lkt)}
-#g .nd.s1 .b{stroke:none}#g .nd.s1 .bd{stroke:var(--bl);stroke-width:10}
+#g .nd.s1 .b{stroke:transparent}#g .nd.s1 .bd{stroke:var(--bl);stroke-width:10}
 #g .nd.s2 .b{fill:var(--bl);stroke:var(--bl);stroke-dasharray:none}#g .nd.s2 .nl{fill:#fff}
 #g .nd.an .b{stroke:var(--or)}#g .nd.an.s1 .bd{stroke:var(--or)}#g .nd.an.s2 .b{fill:var(--or);stroke:var(--or)}
 #g .nd.an.lk .b{stroke:var(--orl)}
-#g .rdot{stroke:#fff;stroke-width:2.5;display:none}#g .ydot{display:none;pointer-events:none}#g.hs .yb.rqf .ydot{display:inline;fill:var(--dpf);stroke:var(--dpb);stroke-width:2}#g.hs .yb.rqt .ydot{display:inline;fill:var(--dpb);stroke:var(--dpf);stroke-width:3}
+#g .rdot{stroke:#fff;stroke-width:2.5;display:inline;opacity:0}#g.hs .nd.rqf .rdot,#g.hs .nd.rqt .rdot,#g.hs .nd.rqp .rdot,#g.hs .nd.rqj .rdot{opacity:1;animation:rdi .45s ease}@keyframes rdi{from{opacity:0}}#g .ydot{display:none;pointer-events:none}#g.hs .yb.rqf .ydot{display:inline;fill:var(--dpf);stroke:var(--dpb);stroke-width:2}#g.hs .yb.rqt .ydot{display:inline;fill:var(--dpb);stroke:var(--dpf);stroke-width:3}
 #g.hs .nd.rqf .rdot{display:inline;fill:var(--dpf);stroke:var(--dpb);stroke-width:2}#g.hs .nd.rqt .rdot,#g.hs .nd.rqp .rdot{display:inline;fill:var(--dpb);stroke:var(--dpf);stroke-width:3}#g.hs .nd.rqj .rdot{display:inline;fill:var(--dpb);stroke:var(--dpf);stroke-width:2.5;stroke-dasharray:4 3.2}
 #g .ring{fill:none;stroke:none}
 #g .nd:focus-visible .ring{stroke:var(--rd);stroke-width:2.5}
-#g .nd>*{transform-box:view-box;transform-origin:0 0;transition:transform .35s cubic-bezier(.3,1.4,.5,1),opacity .45s ease}
-#g.hs .nd.sel>*{transform:scale(1.9)}
+#g .nd>*{transform-box:view-box;transform-origin:0 0;transition:transform .35s cubic-bezier(.3,1.4,.5,1),opacity .45s ease,fill .3s ease,stroke .3s ease,stroke-width .3s ease}#g .pill{transition:fill .3s ease,stroke .3s ease,stroke-width .3s ease}#g .pt{transition:fill .3s ease}
+#g.hs .nd.sel>*{transform:scale(1.9);animation:selg .35s cubic-bezier(.3,1.4,.5,1)}@keyframes selg{from{transform:scale(1)}}
 html,body,#g,#g *{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #g.hs .nd:not(.sel){pointer-events:none;cursor:default}
 #g.hs .yb,#g.hs .pill{pointer-events:none;cursor:default}
@@ -286,7 +286,7 @@ body.fs #gw{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 242px);height:au
 body.trun #sydot{opacity:0}#tgl{position:fixed;inset:0;z-index:95;background:color-mix(in srgb,var(--vl,#000) 62%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);opacity:0;pointer-events:none;transition:opacity .45s ease}
 #tgl.on{opacity:1;pointer-events:auto}#tgl.lite{-webkit-backdrop-filter:none;backdrop-filter:none;background:color-mix(in srgb,var(--vl,#000) 95%,transparent)}
 #stg{transition:opacity .3s}body.trun #stg{opacity:0;pointer-events:none}
-#g .fl{transition:opacity .3s}body.tcol #g .fl{opacity:0}
+#g .fl{transition:opacity .3s}body.tcol #g .fl{opacity:0}#fls{transition:opacity .3s ease}body.tcol #fls{opacity:0}
 #tpn{position:fixed;inset:0;z-index:96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;padding:0 22px;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .4s ease,transform .4s ease}
 #tpn.on{opacity:1;transform:none;pointer-events:auto}
 #tpn .row{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,150px));gap:30px 18px;justify-content:center}
@@ -307,7 +307,7 @@ body.trun #sydot{opacity:0}#tgl{position:fixed;inset:0;z-index:95;background:col
 body.trun.fs #fsinfo.has{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 134px)}
 body.trun #syb,body.trun #hbar,body.trun #fsbar,body.trun #lg{opacity:0;pointer-events:none;transition:opacity .35s ease}body.trun #stg{transition:opacity .35s ease}
 /* durante el tutorial el mapa (y su vidrio) siguen más allá del borde de abajo: si no, el borde del mapa y su degradé quedaban como una línea sobre el vidrio, y el desenfoque dejaba nítido lo que tocaba el borde */
-body.trun #gw{bottom:-80px!important}#glass{inset:-25%}body.trun #gfade{opacity:0;transition:opacity .35s ease}body.trun #gz>svg[data-k] .yb{opacity:0}#tat{transition:opacity .25s ease!important}
+body.trun #gw{bottom:-80px!important}#glass{inset:-25%}body.trun #gfade{opacity:0;transition:opacity .35s ease}body.trun #gz>svg[data-k] .yb{animation:ybf .45s ease forwards}body.trun #g:not(.gk) #yui .yb{animation:ybi .45s ease}@keyframes ybi{from{opacity:0}}@keyframes ybf{to{opacity:0}}#tat{transition:opacity .25s ease!important}
 body.nopl #syb,body.nopl #sydot{display:none!important}</style></head>
 <body>
 <header class="band">
@@ -765,9 +765,7 @@ document.getElementById('mnx').addEventListener('click',()=>document.body.classL
   await yearStep();await reqStep();await pillStep();
   blk.classList.add('on');gl.style.clipPath='';gl.classList.add('on');await wt(480);if(svg.classList.contains('hs'))unsel();document.getElementById('fsinfo').style.opacity='';setZ(zMin());padOff();gw.scrollLeft=0;gw.scrollTop=0;await wt(150);
   gl.classList.remove('on');await wt(450);
-  const bars=['syb','hbar','fsbar','lg','stg'].map(i=>document.getElementById(i)).filter(Boolean);bars.forEach(e=>{e.style.opacity='0'});document.body.classList.remove('trun');bars.forEach(e=>e.getBoundingClientRect());
-  bars.forEach(e=>{e.style.transition='opacity .35s ease';e.style.opacity='1'});await wt(400);bars.forEach(e=>{e.style.transition='';e.style.opacity=''});
-  blk.classList.remove('on');ssD();TL('terminado');restore()};
+  gw.style.transition='opacity .3s ease';gw.style.opacity='0';await wt(320);const bars=['syb','hbar','fsbar','lg','stg'].map(i=>document.getElementById(i)).filter(Boolean);bars.forEach(e=>{e.style.opacity='0'});document.body.classList.remove('trun');restore();setZ(zMin());gw.scrollLeft=0;gw.scrollTop=0;bars.forEach(e=>e.getBoundingClientRect());await wt(420);   bars.forEach(e=>{e.style.transition='opacity .45s ease';e.style.opacity='1'});gw.style.transition='opacity .45s ease';gw.style.opacity='';await wt(480);bars.forEach(e=>{e.style.transition='';e.style.opacity=''});gw.style.transition='';   blk.classList.remove('on');ssD();TL('terminado')};
  const wt=ms=>new Promise(r=>setTimeout(r,ms));
  const an=document.createElement('div');an.id='tan';an.innerHTML='<svg><path id="tap"/><path id="tah"/></svg><div id="tat"></div>';document.body.appendChild(an);
  const nx2=document.createElement('button');nx2.id='tnx2';nx2.type='button';nx2.textContent='Siguiente';document.body.appendChild(nx2);
@@ -828,16 +826,16 @@ document.getElementById('mnx').addEventListener('click',()=>document.body.classL
    ['<b>Final requerido</b><small>El círculo lleno marca una materia cuyo final tenés que aprobar para poder cursar la seleccionada.</small>',dot('S1'),'above',()=>ndR('S1')],
    ['<b>Final para rendir</b><small>La flecha sale de la materia cuyo final tenés que aprobar para promocionar o rendir el final de la seleccionada.</small>',arw,'above',()=>ndR('HAMA1')]];
   blk.classList.add('on');
-  for(const [t,g,sd,bx] of N){const to=t.includes('Final requerido')?['S2','S1']:t.includes('Final para rendir')?['HAMA2','HAMA1']:null;if(to){an.classList.remove('on');AT=null;await wt(260);sel=to[0];paint();setHS(true);await wt(350);await zoomFit(()=>U(to.map(ndR)),.86,.3,innerHeight*.5,650);await wt(250)}await note(t,g,sd,bx);nx2.classList.add('on');await new Promise(res=>nx2.addEventListener('click',e=>{e.stopPropagation();res()},{once:true}));nx2.classList.remove('on')}
+  for(const [t,g,sd,bx] of N){const to=t.includes('Final requerido')?['S2','S1']:t.includes('Final para rendir')?['HAMA2','HAMA1']:null;if(to){an.classList.remove('on');AT=null;setHS(false);await wt(500);sel=null;paint();await wt(150);await zoomFit(()=>U(to.map(ndR)),.86,.3,innerHeight*.5,650);sel=to[0];paint();setHS(true);await wt(550)}await note(t,g,sd,bx);nx2.classList.add('on');await new Promise(res=>nx2.addEventListener('click',e=>{e.stopPropagation();res()},{once:true}));nx2.classList.remove('on')}
   an.classList.remove('on');AT=null;run=false};
  const nxNext=()=>{nx2.classList.add('on');return new Promise(res=>nx2.addEventListener('click',e=>{e.stopPropagation();nx2.classList.remove('on');res()},{once:true}))};
  // paso 6: la píldora de la materia seleccionada
  const pillStep=async()=>{const fi=document.getElementById('fsinfo');if(!fi)return;fi.style.transition='opacity .35s ease';fi.style.opacity='0';fi.classList.add('has');fi.getBoundingClientRect();fi.style.opacity='1';await wt(380);const nb=()=>{const b=fi.querySelector('.nb')||fi;const q=b.getBoundingClientRect();return {x:q.left+q.width/2,y:q.top}};
   await note('<b>Materia seleccionada</b><small>Acá ves su nombre. Con ☰ abrís su ficha para cargar las notas y ver qué pide y qué habilita.</small>',nb,'above',()=>fi.getBoundingClientRect());await nxNext();an.classList.remove('on');AT=null;await wt(300)};
  let SV=null;const restore=()=>{if(SV){st=SV.st;nt=SV.nt;OP=SV.OP;pA3=SV.pA3;opBuild();shown=null;sel=null;paint()}SV=null;delete window.__TUT;try{syUpd()}catch(e){}};
- const start=async()=>{TL('start '+(window.__TUT?'(ya corría)':''));if(window.__TUT)return;document.body.classList.remove('menu');try{localStorage.setItem('is-tut-mapa','1')}catch(e){}window.__TUT=1;SV=JSON.parse(JSON.stringify({st,nt,OP,pA3}));document.body.classList.add('trun');if(svg.classList.contains('hs'))unsel();st={};nt={};OP=[];opBuild();pA3=0;shown=null;paint();setZ(zMin());gw.scrollLeft=0;gw.scrollTop=0;
-  blk.classList.add('on');await new Promise(r=>setTimeout(r,700));
-  const P0=[gw.style.paddingLeft,gw.style.paddingRight,gw.style.paddingBottom];padOn();
+ const start=async()=>{TL('start '+(window.__TUT?'(ya corría)':''));if(window.__TUT)return;document.body.classList.remove('menu');try{localStorage.setItem('is-tut-mapa','1')}catch(e){}window.__TUT=1;SV=JSON.parse(JSON.stringify({st,nt,OP,pA3}));blk.classList.add('on');gw.style.transition='opacity .3s ease';gw.style.opacity='0';await wt(320);document.body.classList.add('trun');if(svg.classList.contains('hs'))unsel();st={};nt={};OP=[];opBuild();pA3=0;shown=null;paint();setZ(zMin());gw.scrollLeft=0;gw.scrollTop=0;
+  await wt(420);
+  const P0=[gw.style.paddingLeft,gw.style.paddingRight,gw.style.paddingBottom];padOn();gw.style.transition='opacity .45s ease';gw.style.opacity='';await wt(1150);gw.style.transition='';
   const rs=ssG('p1'),ri=rs?0:ssI();TL('retoma p1='+rs+' i='+ri);if(!rs){if(ri)st[X]=ri;await zoomTo(ZT,true,900);sel=X;paint();setHS(true);await new Promise(r=>setTimeout(r,450))}blk.classList.remove('on');lock(!rs);step(rs?STEPS.length:ri);cancelAnimationFrame(RAF);loop()};
  document.getElementById('tutb').addEventListener('click',e=>{e.stopPropagation();ssD();start()});
  // TEMPORAL (20 dic, pedido del usuario para probarlo): el tutorial aparece siempre al abrir el mapa. Volver a "una sola vez" quitando el true.
