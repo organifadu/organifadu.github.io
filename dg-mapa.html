@@ -883,17 +883,17 @@ document.getElementById('unb').addEventListener('click',e=>{e.stopPropagation();
 (()=>{let x0=null,y0=0,t0=0,dx=0,el=null,cu=false;const EZ='transform .26s cubic-bezier(0,0,.2,1),opacity .26s',EZO='transform .24s cubic-bezier(.4,0,1,1),opacity .24s';
  const T=()=>document.querySelector('main')||document.body;
  const rm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
- const set=(x,tr)=>{el.style.transition=tr?(tr==='o'?EZO:EZ):'none';el.style.transform=x?`translateX(${x}px)`:'';el.style.opacity=x?String(Math.max(.35,1-x/innerWidth)):''};
+ const set=(x,tr)=>{el.style.transition=tr?(tr==='o'?EZO:EZ):'none';el.style.transform=x?`translateX(${Math.min(36,x*.15)}px)`:'';el.style.opacity=x?String(Math.max(0,1-x/(innerWidth*.6))):''};
  addEventListener('touchstart',e=>{const t=e.touches[0];if(e.touches.length===1&&t.clientX<22){x0=t.clientX;y0=t.clientY;t0=Date.now();dx=0;el=T();cu=!!(window.__customOK&&window.__customOK());e.stopPropagation()}else x0=null},{capture:true,passive:true});
  addEventListener('touchmove',e=>{if(x0===null)return;e.stopPropagation();const t=e.touches[0];if(!dx&&Math.abs(t.clientY-y0)>Math.abs(t.clientX-x0)+8){x0=null;set(0,true);return}dx=Math.max(0,t.clientX-x0);if(!rm()&&!cu)set(dx,false)},{capture:true,passive:true});
  addEventListener('touchend',e=>{if(x0===null)return;e.stopPropagation();x0=null;const fast=dx>40&&Date.now()-t0<250;
   if(!(dx>innerWidth*.28||fast)){if(!cu)set(0,true);return}
-  if(rm()){if(!(window.__back&&window.__back()))location.href=(window.__home||'index.html');set(0,false);return}
+  if(rm()){if(!(window.__back&&window.__back()))location.replace((window.__home||'index.html'));set(0,false);return}
   if(cu&&window.__backCustom&&window.__backCustom())return;
   if(window.__back&&window.__OVL){let h=false;window.__OVL(el,()=>{h=!!window.__back();return h?el:null},-1);if(h)return}
-  if(window.__VT){try{sessionStorage.setItem('arq-back','1')}catch(_){}location.href=(window.__home||'index.html');return}
+  if(window.__VT){try{sessionStorage.setItem('arq-back','1')}catch(_){}location.replace((window.__home||'index.html'));return}
   set(innerWidth*1.1,'o');
-  setTimeout(()=>{try{sessionStorage.setItem('arq-back','1')}catch(_){}location.href=(window.__home||'index.html')},110)},{capture:true});
+  setTimeout(()=>{try{sessionStorage.setItem('arq-back','1')}catch(_){}location.replace((window.__home||'index.html'))},110)},{capture:true});
  // Al llegar desde el menú: entra desde la derecha.
  if(!window.__VTIN&&document.documentElement.classList.contains('fwdin')){try{sessionStorage.removeItem('arq-fwd')}catch(_){}el=T();if(rm()){document.documentElement.classList.remove('fwdin')}else{el.style.transition='none';el.style.transform='translateX(36px)';el.style.opacity='0';const fr0=f=>{try{Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,150))]).then(f)}catch(_){f()}};fr0(()=>{if(window.__VTIN)return;document.documentElement.classList.remove('fwdin');requestAnimationFrame(()=>requestAnimationFrame(()=>set(0,true)))})}}
 })();
