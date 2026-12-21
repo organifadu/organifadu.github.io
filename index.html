@@ -76,6 +76,7 @@ addEventListener('pageshow',e=>{if(e.persisted){const m=document.querySelector('
 try{document.documentElement.classList.remove('fwdin');sessionStorage.removeItem('arq-fwd')}catch(e){}
 try{if(!window.__VTIN&&sessionStorage.getItem('arq-back')){sessionStorage.removeItem('arq-back');const mm=document.querySelector('main');mm.style.opacity='0';const fr0=f=>{try{Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,150))]).then(f)}catch(_){f()}};fr0(()=>{if(window.__VTIN)return;mm.style.opacity='';mm.classList.add('inl')})}}catch(e){}
 </script>
+<script>/* primer menú: no se desliza de costado (antes no hay nada) */(()=>{let x0=0,y0=0;addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY},{passive:true});addEventListener('touchmove',e=>{if(e.touches.length>1)return;const t=e.touches[0];if(Math.abs(t.clientX-x0)>Math.abs(t.clientY-y0))e.preventDefault()},{passive:false})})();</script><style>html,body{overscroll-behavior:none;touch-action:pan-y}</style>
 <script type="module" src="boot.js"></script>
 </body>
 </html>
