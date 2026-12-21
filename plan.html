@@ -29,9 +29,14 @@ try{const H=document.documentElement,f=sessionStorage.getItem('arq-fwd'),b=sessi
 </script><script>
 // Actualizaciones pendientes del plan activo. P.ag (lo arma el plan) = lo que ibas a cursar o rendir en cada período, con su cierre;
 // P.upd = lo que ya actualizaste. Solo cuenta lo que de verdad podías cursar (correlativas) o rendir (cursada aprobada).
-window.__pend=(P,C,all)=>{const st=(C&&C.st)||{},S=i=>st[i.startsWith('o:')?'o_'+i.slice(2):i]||0,d=new Date();d.setHours(0,0,0,0);
- const can=(g,x)=>g.k==='f'?S(x.id)===1:!S(x.id)&&(x.f||[]).every(i=>S(i)===2)&&(x.t||[]).every(i=>S(i)>=1)&&(x.fo||[]).every(o=>o.some(i=>S(i)===2));
- return ((P&&P.ag)||[]).filter(g=>all||(g.end<+d&&!(P.upd||{})[g.key])).map(g=>all?g:{...g,it:g.it.filter(x=>can(g,x))}).filter(g=>g.it.length).sort((a,b)=>a.end-b.end)};
+// Las cursadas se preguntan desde el día siguiente al cierre; los finales, una semana después de la última fecha de examen.
+// Una cursada espera a los finales anteriores a su cierre, porque de ellos depende si se puede promocionar.
+window.__pend=(P,C,all)=>{const st=(C&&C.st)||{},S=i=>st[i.startsWith('o:')?'o_'+i.slice(2):i]||0,d=new Date(),DAY=864e5;d.setHours(0,0,0,0);
+ const can=(g,x)=>x.id.startsWith('OPT')||(g.k==='f'?S(x.id)===1:!S(x.id)&&(x.f||[]).every(i=>S(i)===2)&&(x.t||[]).every(i=>S(i)>=1)&&(x.fo||[]).every(o=>o.some(i=>S(i)===2)));
+ const ag=((P&&P.ag)||[]).filter(g=>all||!(P.upd||{})[g.key]).map(g=>all?g:{...g,it:g.it.filter(x=>can(g,x))}).filter(g=>g.it.length).sort((a,b)=>a.end-b.end);if(all)return ag;
+ const due=g=>g.end+(g.k==='f'?7:1)*DAY<=+d;return ag.filter(g=>due(g)&&(g.k==='f'||!ag.some(f=>f.k==='f'&&f.end<=g.end&&!due(f))))};
+// Período con una optativa sin elegir, desde dos semanas antes de su inscripción.
+window.__opg=P=>{const n=Date.now();return ((P&&P.ag)||[]).find(g=>!(P.upd||{})[g.key]&&g.is-14*864e5<=n&&g.it.some(x=>x.id.startsWith('OPT')))};
 // Si hay una actualización pendiente, aparece antes que nada (y cada vez que se abre, hasta completarla).
 (()=>{const PK='arq-plan-v1',CK='arq-correl-sync',rd=k=>JSON.parse(localStorage.getItem(k)||'null');
  const go=()=>{try{if(sessionStorage.getItem('arq-act-skip')||!window.__pend(rd(PK),rd(CK)).length)return;document.documentElement.style.visibility='hidden';location.replace('actualizacion.html#'+PK.split('-')[0])}catch(e){}};
@@ -606,6 +611,7 @@ function sim(over){
  const nowE=events(today.getFullYear()-1).filter(e=>e.insc[1]<today&&e.r[1]>=today);
  // Lo que ya está en curso (pasó la inscripción y todavía no se actualizó) se cuenta como que sale bien.
  agCur().forEach(g=>{const at=(all.find(e=>+e.insc[0]>g.end)||all[0]||{}).id,d=new Date(g.end);g.it.forEach(({id})=>{if(g.k==='f'){if(S(st,id)===1)st[id]=2}
+  else if(id.startsWith('OPT')){const an=g.key.endsWith('a');if(an)prog.add('OPTA');pend.push({at,o:Math.max(...OPT_EX.filter(o=>!o.a).map(o=>opW(o.id)))*(an?2:1),d,...(an?{pid:'OPTA'}:{})})}
   else if(id.startsWith('o:')){const an=isAnO(id);taken.add(id.slice(2));if(an)prog.add(id);pend.push({at,o:opW(id.slice(2)),d,...(an?{pid:id}:{})})}else if(!S(st,id)){prog.add(id);pend.push({at,id,d})}})});
  for(const e of all){
   pend=pend.filter(x=>{if(x.at!==e.id)return true;if(x.o){opt+=x.o;if(x.pid)prog.delete(x.pid)}else{const v=x.v!=null?x.v:(by[x.id].pd||(PROMO()&&proOK(st,x.id))?2:1);st[x.id]=v;prog.delete(x.id);if(v===1)cd[x.id]=x.d}last=x.d;return false});
@@ -834,23 +840,30 @@ const agOps=()=>agCur().flatMap(g=>g.it.map(x=>x.id)).filter(x=>x.startsWith('o:
 const libre=(id,eid)=>(P.lib||{})[id]===eid;
 function agSnap(){if(fixed)return;const A=Math.min(P.act|0,P.plans.length-1);stash();const p=P.plans[A],cl=p.closed||[],out=agCur();
  if(cl.length){const r=simPlan(A),{G,O}=groupsOf(r),ids=k=>mem(k).map(m=>m.id);
-  const put=(e,key,t,end,L,s)=>{if(!L.length)return;out.push({key,k:e.k,t,ie:+e.insc[1],end:+end,it:L.map(id=>{const m=by[id],x={id,n:nm(id),l:lab(id)};if(isAn(id))x.a=1;
+  const gen=x=>x==='OPT'||x==='OPTA',put=(e,key,t,end,L,s)=>{if(!L.length)return;out.push({key,k:e.k,t,is:+e.insc[0],ie:+e.insc[1],end:+end,
+   ...(L.some(gen)?{ch:OPT_EX.filter(o=>isAnO('o:'+o.id)===L.includes('OPTA')&&oAv('o:'+o.id,e,s.stB,s.taken||new Set())).map(o=>({id:o.id,n:o.n,l:o.sh,h:o.h}))}:{}),
+   it:L.map((id,j)=>{const m=by[id],x={id:gen(id)?'OPT#'+j:id,n:nm(id),l:lab(id)};if(isAn(id))x.a=1;
     if(e.k==='f')return x;if(!m){x.pd=1;return x}
     if(m.pd)x.pd=1;else{x.r=[...m.r,...(m.rb?ids(m.rb):[])];if(PROMO()&&!npS(s,id))x.pj=1}
     x.f=[...m.f,...(m.cb?ids(m.cb):[])];x.t=[...m.t,...(m.cbt?ids(m.cbt):[])];if(m.fo)x.fo=m.fo;return x})})};
   O.forEach((s,i)=>{const e=s.e,on=cl.includes(e.id);
-   if(on){const L=s.cur.filter(x=>x!=='OPT'&&x!=='OPTA');
+   if(on){const L=s.cur;
     if(e.k==='v')put(e,e.id,'Curso de verano '+e.y,e.r[1],L,s);
     else{put(e,e.id,PN[e.k]+' '+e.y,e.k==='c1'?D(e.y,7,3):e.r[1],L.filter(x=>!isAn(x)),s);put(e,e.id+'a','Anuales '+e.y,D(e.y,11,16),L.filter(isAn),s)}}
    G[e.id].forEach(f=>{if(on||(p.fn||{})[f.e.id])put(f.e,f.e.id,f.e.t,f.e.r[1],f.ren,f)})})}
- out.sort((a,b)=>a.end-b.end||(a.key<b.key?-1:1));if(JSON.stringify(out)===JSON.stringify(P.ag||[]))return;P.ag=out;if(AGOK)save();else AGD=true}
+ out.sort((a,b)=>a.end-b.end||(a.key<b.key?-1:1));const dn=cl.length>0&&planInfo(A).done;if(JSON.stringify(out)===JSON.stringify(P.ag||[])&&!!P.agd===dn)return;P.ag=out;P.agd=dn;if(AGOK)save();else AGD=true}
 // Al abrir, solo se escribe después de comparar con la cuenta (si no, un dispositivo atrasado pisaría lo más nuevo).
 let AGOK=false,AGD=false;(window.__syncP||Promise.resolve(true)).then(ok=>{if(ok){AGOK=true;if(AGD)save()}});
 // Después de una actualización que no salió como estaba planeada, lo que sigue se recalcula según el modo de cada etapa.
 function redo(){if(!P.redo)return;const A=Math.min(P.act|0,P.plans.length-1);stash();const p=P.plans[A],ev=events(today.getFullYear()-1),fut=k=>ev.some(e=>e.id===k&&e.insc[1]>=today);
  if(P.redo===2){if(!p.orig){p.orig=1;P.plans.push(JSON.parse(JSON.stringify({n:p.n+' (original)',pl:p.pl,fn:p.fn,closed:p.closed,orig:1})))}Object.keys(p.pl||{}).forEach(k=>{if(fut(k)&&p.pl[k])delete p.pl[k].c})}
- Object.keys(p.fn||{}).forEach(k=>{if(fut(k))delete p.fn[k]});delete P.redo;AGD=true}
+ Object.keys(p.fn||{}).forEach(k=>{if(fut(k))delete p.fn[k]});delete P.redo;AGD=true;
+ // Si el plan estaba terminado, sigue terminado: las etapas que se agregan al recalcular quedan guardadas y se pueden editar.
+ if(P.agd){run();const cl=p.closed=p.closed||[];groupsOf(simPlan(A)).O.forEach(s=>{if(!cl.includes(s.e.id))cl.push(s.e.id)});if(A===P.pi)P.closed=cl}}
 redo();
+// Al abrir el plan ya se vio el cambio: se saca el aviso del menú. Si se vino desde el aviso, se abre directo el plan activo.
+if(P.av){delete P.av;AGD=true}
+try{if(sessionStorage.getItem('arq-plan-open')){sessionStorage.removeItem('arq-plan-open');loadPlan(Math.min(P.act|0,P.plans.length-1));if((P.closed||[]).length){VIEW='list';OPEN=P.pi}}}catch(e){}
 
 // Calendario de fechas: círculos azules en los días con algo que hacer; al tocar uno, se corre a la izquierda, crece y al lado aparece qué hay ese día.
 function calSheet(){const DN=['Lu','Ma','Mi','Ju','Vi','Sá','Do'],ev=EVS.filter(x=>x.d>=new Date(today.getFullYear(),today.getMonth(),1)&&x.d<new Date(today.getFullYear()+1,today.getMonth()+1,1));if(!ev.length)return '<p class="calno">No hay fechas próximas.</p>';

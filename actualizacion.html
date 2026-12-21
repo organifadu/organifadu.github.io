@@ -72,6 +72,11 @@ h1{font-size:26px;font-weight:600;text-align:center;margin:26px 0 2px;letter-spa
 .pill{font:inherit;font-size:15px;color:var(--ink);background:transparent;border:1.5px solid var(--con);border-radius:999px;height:46px;padding:0 20px;cursor:pointer}
 .pill.on{background:var(--bl);border-color:var(--bl);color:#fff;font-weight:600}
 .pill.big{width:min(360px,100%);height:52px;font-size:16px}
+.ops{width:100%;max-width:440px;flex:1;display:flex;flex-direction:column;margin-top:18px;min-height:0}
+.opq{font:inherit;width:100%;height:46px;border-radius:999px;border:1.5px solid var(--con);background:transparent;color:var(--ink);padding:0 18px;outline:none;user-select:text;-webkit-user-select:text}.opq:focus{border-color:var(--bl)}
+.opl{margin-top:10px}.opi{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;font-size:15px;line-height:1.3;color:inherit;background:none;border:0;border-bottom:1px solid #22221f;padding:12px 6px;cursor:pointer}
+.opi i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--bl)}.opi.a i{background:var(--or)}.opi[hidden]{display:none}.opi small{display:block;color:var(--mut);font-size:13px}
+.back{position:absolute;left:14px;top:max(12px,env(safe-area-inset-top));font:inherit;font-size:15px;color:var(--mut);background:none;border:0;padding:8px;cursor:pointer}
 .foot{display:flex;justify-content:center;margin-top:18px;min-height:52px}.foot .pill{animation:fi .3s ease}
 @media (max-width:359px){.nota{gap:4px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -88,9 +93,14 @@ h1{font-size:26px;font-weight:600;text-align:center;margin:26px 0 2px;letter-spa
 <script>
 // Actualizaciones pendientes del plan activo. P.ag (lo arma el plan) = lo que ibas a cursar o rendir en cada período, con su cierre;
 // P.upd = lo que ya actualizaste. Solo cuenta lo que de verdad podías cursar (correlativas) o rendir (cursada aprobada).
-window.__pend=(P,C,all)=>{const st=(C&&C.st)||{},S=i=>st[i.startsWith('o:')?'o_'+i.slice(2):i]||0,d=new Date();d.setHours(0,0,0,0);
- const can=(g,x)=>g.k==='f'?S(x.id)===1:!S(x.id)&&(x.f||[]).every(i=>S(i)===2)&&(x.t||[]).every(i=>S(i)>=1)&&(x.fo||[]).every(o=>o.some(i=>S(i)===2));
- return ((P&&P.ag)||[]).filter(g=>all||(g.end<+d&&!(P.upd||{})[g.key])).map(g=>all?g:{...g,it:g.it.filter(x=>can(g,x))}).filter(g=>g.it.length).sort((a,b)=>a.end-b.end)};
+// Las cursadas se preguntan desde el día siguiente al cierre; los finales, una semana después de la última fecha de examen.
+// Una cursada espera a los finales anteriores a su cierre, porque de ellos depende si se puede promocionar.
+window.__pend=(P,C,all)=>{const st=(C&&C.st)||{},S=i=>st[i.startsWith('o:')?'o_'+i.slice(2):i]||0,d=new Date(),DAY=864e5;d.setHours(0,0,0,0);
+ const can=(g,x)=>x.id.startsWith('OPT')||(g.k==='f'?S(x.id)===1:!S(x.id)&&(x.f||[]).every(i=>S(i)===2)&&(x.t||[]).every(i=>S(i)>=1)&&(x.fo||[]).every(o=>o.some(i=>S(i)===2)));
+ const ag=((P&&P.ag)||[]).filter(g=>all||!(P.upd||{})[g.key]).map(g=>all?g:{...g,it:g.it.filter(x=>can(g,x))}).filter(g=>g.it.length).sort((a,b)=>a.end-b.end);if(all)return ag;
+ const due=g=>g.end+(g.k==='f'?7:1)*DAY<=+d;return ag.filter(g=>due(g)&&(g.k==='f'||!ag.some(f=>f.k==='f'&&f.end<=g.end&&!due(f))))};
+// Período con una optativa sin elegir, desde dos semanas antes de su inscripción.
+window.__opg=P=>{const n=Date.now();return ((P&&P.ag)||[]).find(g=>!(P.upd||{})[g.key]&&g.is-14*864e5<=n&&g.it.some(x=>x.id.startsWith('OPT')))};
 </script>
 <script>
 // Actualización de finales y de cursadas. Se abre sola (ver el bloque de "actualización pendiente" en cada página) cuando terminó
@@ -104,15 +114,16 @@ const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const HOLD=420;
 let MODE='f',L=[],GS=[],R={},I=0,ED=null,PEND=null,BUSY=false; // GS = períodos de esta pantalla; R[id]={r,n}; PEND = 'ok'|'des' mientras pide nota
 
-function leave(){const m=$('mainp');try{sessionStorage.setItem('arq-fwd','1');sessionStorage.removeItem('arq-back')}catch(e){}m.classList.remove('on');setTimeout(()=>location.replace(CAR+'.html'),window.__VT||RM()?0:260)}
+function leave(bk){const m=$('mainp');try{sessionStorage.setItem(bk?'arq-back':'arq-fwd','1');sessionStorage.removeItem(bk?'arq-fwd':'arq-back')}catch(e){}m.classList.remove('on');setTimeout(()=>location.replace(CAR+'.html'),window.__VT||RM()?0:260)}
 // Lo que cierra el mismo día va junto (2º cuatrimestre y anuales); lo demás, de a una pantalla en orden de fecha.
 function nextGroups(){const P=rd(PK),C=rd(CK);let q=window.__pend(P,C,TEST);
- if(TEST)q=[q.find(g=>g.k!=='f'),q.find(g=>g.k==='f')].filter(Boolean);
+ if(TEST)q=q.map(g=>({...g,it:g.it.filter(x=>!isG(x))})).filter(g=>g.it.length);if(TEST)q=[q.find(g=>g.k!=='f'),q.find(g=>g.k==='f')].filter(Boolean);
  if(!q.length)return [];if(TEST)return q;const a=q[0];return q.filter(g=>g.end===a.end&&(g.k==='f')===(a.k==='f')).sort((x,y)=>x.key.endsWith('a')-y.key.endsWith('a'))}
 let TQ=null;
+const isG=x=>x.id.startsWith('OPT'); // optativa sin elegir
 const keyOf=gs=>gs.map(g=>g.key+':'+g.it.map(x=>x.id)).join('|');
 function begin(){let gs;if(TEST){if(!TQ)TQ=nextGroups();gs=TQ.splice(0,1)}else gs=nextGroups();
- if(!gs.length)return false;GS=gs;MODE=gs[0].k==='f'?'f':'c';L=gs.flatMap(g=>g.it.map(x=>({...x,g:g.key})));R={};I=0;ED=null;PEND=null;
+ if(!gs.length)return false;GS=gs;{const g=gs.find(g=>g.it.some(isG));if(g){pick(g,false);return true}}PK1=null;MODE=gs[0].k==='f'?'f':'c';L=gs.flatMap(g=>g.it.map(x=>({...x,g:g.key})));R={};I=0;ED=null;PEND=null;
  if(!TEST){const d=rd(DK);if(d&&d.key===keyOf(gs)){R=d.R||{};I=Math.min(d.I|0,L.length);if(I>=L.length&&!L.every(m=>ok(m.id)))I=0}}
  $('ttl').textContent=MODE==='f'?'Actualización de finales':'Actualización de cursada';
  $('sb').textContent=(TEST?'Prueba, no guarda nada · ':'')+gs.map((g,i)=>i?g.t[0].toLowerCase()+g.t.slice(1):g.t).join(' y ');show();return true}
@@ -157,20 +168,39 @@ function ask(k){PEND=k;const nt=$('nt'),ns=k==='ok'?[4,5,6,7,8,9,10]:[1,2,3],cur
 function unask(){PEND=null;$('nt').classList.remove('on');$('ac').classList.remove('off');$('hn').textContent=hint(by(curId()))}
 function done(){draft();if(ED)return;BUSY=true;setTimeout(()=>{BUSY=false;if(I<L.length-1&&!L.every(m=>ok(m.id)))I++;else{const f=L.findIndex(m=>!ok(m.id));I=f<0?L.length:f}slide(show,1)},250)}
 function list(){ED=null;PEND=null;dots();$('st').innerHTML=`<div class="grid"><div class="row">${L.map(m=>{const [t,c]=lbl(m.id);return `<button class="m ${cls(m)}" data-ed="${esc(m.id)}" style="${col(m)}">${node(m)}<span class="nm">${esc(m.n)}</span><span class="lb ${c}">${t}</span></button>`}).join('')}</div></div><p class="hint">Tocá una para editarla.</p>`;$('ft').innerHTML='<button class="pill on big" id="gd">Guardar</button>'}
-function go(d){if(BUSY||ED||PEND||I>=L.length)return;if(d>0&&(I<L.length-1||L.every(m=>ok(m.id)))){I++;slide(show,1)}else if(d<0&&I>0){I--;slide(show,-1)}}
+function go(d){if(BUSY||PK1||ED||PEND||I>=L.length)return;if(d>0&&(I<L.length-1||L.every(m=>ok(m.id)))){I++;slide(show,1)}else if(d<0&&I>0){I--;slide(show,-1)}}
+
+// ---------- elegir la optativa ----------
+// Ninguna optativa se cursa sin elegir: se pide desde el aviso del menú, y si llega sin elegir al cierre, antes de actualizar la cursada.
+let PK1=null;
+function pick(g,back){const P=rd(PK),it=g.it.find(isG),an=g.key.endsWith('a'),st=(rd(CK)||{}).st||{},used=new Set((P.ag||[]).flatMap(x=>x.it.map(y=>y.id)));PK1={g:g.key,id:it.id,back};MODE='o';L=[];ED=null;PEND=null;GS=[g];
+ $('ttl').textContent=g.ie<Date.now()-864e5?'¿En qué optativa te anotaste?':'Elegí tu optativa';$('sb').textContent=g.t;$('dots').innerHTML='';
+ const ch=(g.ch||[]).filter(o=>!used.has('o:'+o.id)&&!st['o_'+o.id]);
+ $('st').innerHTML=(back?'<button class="back" data-bk>‹ Volver</button>':'')+`<div class="ops"><input class="opq" id="opq" type="search" placeholder="Buscar" aria-label="Buscar optativa" autocomplete="off"><div class="opl">${ch.map(o=>`<button class="opi${an?' a':''}" data-op="${esc(o.id)}"><i></i><span>${esc(o.n)}<small>${an?'Anual':'Cuatrimestral'} · ${+o.h||60} h</small></span></button>`).join('')}</div></div>`;
+ $('ft').innerHTML='<button class="pill" data-op="">Ninguna</button>';scrollTo(0,0);
+ const nr=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');$('opq').addEventListener('input',e=>{const q=nr(e.target.value.trim());document.querySelectorAll('.opi').forEach(b=>b.hidden=!nr(b.textContent).includes(q))})}
+async function picked(oid){if(BUSY)return;BUSY=true;const {g:key,id,back}=PK1;await Promise.race([window.__syncP||0,new Promise(r=>setTimeout(r,3000))]);
+ const P=rd(PK),g=P&&(P.ag||[]).find(x=>x.key===key),i=g?g.it.findIndex(x=>x.id===id):-1;
+ if(i>=0){const eid=key.replace(/a$/,''),raw=x=>isG(x.x)?(x.k.endsWith('a')?'OPTA':'OPT'):x.x.id,all=P.ag.filter(x=>x.key===eid||x.key===eid+'a').flatMap(x=>x.it.map(y=>raw({x:y,k:x.key}))),me=raw({x:g.it[i],k:key}),o=(g.ch||[]).find(x=>x.id===oid);
+  // también en las materias elegidas del plan activo (P.pl es la copia del plan abierto)
+  const A=Math.min(P.act|0,(P.plans||[]).length-1),T=[P.plans&&P.plans[A],!P.plans||(P.pi|0)===A?P:null].filter(Boolean);
+  T.forEach(t=>{t.pl=t.pl||{};const c=t.pl[eid]={...(t.pl[eid]||{})};c.c=[...(c.c||all)];const j=c.c.indexOf(me);if(j>=0)c.c.splice(j,1,...(o?['o:'+oid]:[]));else if(o)c.c.push('o:'+oid)});
+  g.it.splice(i,1,...(o?[{id:'o:'+oid,n:o.n,l:o.l,pd:1,...(key.endsWith('a')?{a:1}:{})}]:[]));localStorage.setItem(PK,JSON.stringify(P))}
+ BUSY=false;PK1=null;$('mainp').classList.remove('on');setTimeout(()=>{const n=back&&window.__opg(rd(PK));if(n){pick(n,true);$('mainp').classList.add('on')}else if(!back&&begin())$('mainp').classList.add('on');else leave()},RM()?0:350)}
 
 // ---------- guardar ----------
 // Cuatrimestre siguiente al de una cursada desaprobada (queda libre: no se puede anotar ahí).
 const sig=g=>{const y=+g.key.slice(0,4);return g.k==='v'?y+'c1':g.key.endsWith('c1')?y+'c2':(y+1)+'c1'};
-function apply(){const P=rd(PK);if(!P)return;const C=rd(CK),M=rd(MK);let rd2=0;P.upd=P.upd||{};
+function apply(){const P=rd(PK);if(!P)return;const mal=[],fin=[];const C=rd(CK),M=rd(MK);let rd2=0;P.upd=P.upd||{};
  const put=o=>{o.st=o.st||{};o.nt=o.nt||{};L.forEach(m=>{const x=R[m.id],op=m.id.startsWith('o:')?m.id.slice(2):null,k=op?'o_'+op:m.id,n=o.nt[k]||{};
   if(MODE==='f'){if(x.r==='ok'){o.st[k]=2;o.nt[k]={...n,mo:'f',f:x.n}}else if(x.r==='des')o.nt[k]={...n,ap:[...(n.ap||[]),x.n]};return}
   if(x.r!=='ok'&&x.r!=='pro')return;
   if(m.pd){o.st[k]=2;o.nt[k]={n:x.n}}else if(x.r==='pro'){o.st[k]=2;o.nt[k]={mo:'p',c:x.n}}else{o.st[k]=1;o.nt[k]={mo:'f',c:x.n}}
   if(op){o.op=Array.isArray(o.op)?o.op:[];if(!o.op.includes(op))o.op.push(op)}});return o};
  GS.forEach(g=>{const u=P.upd[g.key]={};L.filter(m=>m.g===g.key).forEach(m=>{const x=R[m.id];u[m.id]=x.n?{r:x.r,n:x.n}:{r:x.r};
-  if(x.r!=='ok'&&x.r!=='pro'){rd2=2;if(P.ok)delete P.ok[m.id];if(MODE==='c'&&x.r==='des')(P.lib=P.lib||{})[m.id]=sig(g)}else if(x.r==='ok'&&m.pj&&!rd2)rd2=1})});
- const ks=GS.map(g=>g.key);P.ag=(P.ag||[]).filter(g=>!ks.includes(g.key));if(rd2)P.redo=Math.max(P.redo||0,rd2);
+  if(x.r!=='ok'&&x.r!=='pro'){rd2=2;mal.push(m.n);if(P.ok)delete P.ok[m.id];if(MODE==='c'&&x.r==='des')(P.lib=P.lib||{})[m.id]=sig(g)}else if(x.r==='ok'&&m.pj){fin.push(m.n);if(!rd2)rd2=1}})});
+ const ks=GS.map(g=>g.key);P.ag=(P.ag||[]).filter(g=>!ks.includes(g.key));if(rd2){P.redo=Math.max(P.redo||0,rd2);
+  const o=P.av||{},k=Math.max(o.k||0,rd2);P.av={k,n:[...(o.k===k?o.n:[]),...(rd2===k?(k===2?mal:fin):[])]}} // aviso en el menú
  const c2=put(C&&C.st?C:M&&M.st?JSON.parse(JSON.stringify(M)):{}),m2=M&&M.st?put(M):c2;
  localStorage.setItem(CK,JSON.stringify(c2));localStorage.setItem(MK,JSON.stringify(m2));localStorage.setItem(PK,JSON.stringify(P));localStorage.removeItem(DK)}
 async function guardar(){if(BUSY)return;BUSY=true;$('gd').disabled=true;
@@ -180,12 +210,13 @@ async function guardar(){if(BUSY)return;BUSY=true;$('gd').disabled=true;
  BUSY=false;$('mainp').classList.remove('on');setTimeout(()=>{if(begin())$('mainp').classList.add('on');else leave()},RM()?0:350)}
 function restart(){$('mainp').classList.remove('on');setTimeout(()=>{if(begin())$('mainp').classList.add('on');else leave()},RM()?0:350)}
 // Llegó algo más nuevo de la cuenta: solo se rearma si cambió lo pendiente.
-window.__resync=()=>{if(!TEST&&!BUSY&&keyOf(nextGroups())!==keyOf(GS))restart()};
+window.__resync=()=>{if(!TEST&&!(PK1&&PK1.back)&&!BUSY&&keyOf(nextGroups())!==keyOf(GS))restart()};
 
 document.addEventListener('click',e=>{if(BUSY)return;const t=e.target;
  const n=t.closest('[data-n]');if(n&&PEND){const m=by(curId()),x=R[m.id]||(R[m.id]={}),v=+n.dataset.n;x.n=v;if(PEND==='des')x.r='des';else x.r=MODE==='c'&&!m.pd&&v>=7&&canP(m)?'pro':'ok';
   upd(m);document.querySelectorAll('[data-n]').forEach(b=>b.classList.toggle('sel',b===n));PEND=null;done();return}
  const r=t.closest('[data-r]');if(r&&!PEND){const m=by(curId()),x=R[m.id]||(R[m.id]={});delete x.n;if(r.dataset.r==='des'&&MODE==='f'){x.r=null;upd(m);ask('des');return}x.r=r.dataset.r;upd(m);done();return}
+ if(t.closest('[data-bk]')){leave(true);return}const op=t.closest('[data-op]');if(op&&PK1){picked(op.dataset.op);return}
  if(t.closest('#cf')){if(ok(ED)&&!PEND)swap(()=>{list();draft()});return}
  const ed=t.closest('[data-ed]');if(ed){ED=ed.dataset.ed;swap(show);return}
  if(t.closest('#gd')){guardar();return}
@@ -195,7 +226,7 @@ document.addEventListener('touchend',e=>{if(SX===null)return;const p=e.changedTo
 document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
 
 // Si algo falla, no deja trabada la app: vuelve al menú y esta pantalla no aparece hasta la próxima apertura.
-try{document.documentElement.classList.remove('fwdin');if(begin())requestAnimationFrame(()=>requestAnimationFrame(()=>$('mainp').classList.add('on')));
+try{document.documentElement.classList.remove('fwdin');const og=HS[1]==='optativa'&&window.__opg(rd(PK));if(og)pick(og,true);if(og||begin())requestAnimationFrame(()=>requestAnimationFrame(()=>$('mainp').classList.add('on')));
  else if(TEST){$('ttl').textContent='Todavía no hay nada para probar';$('sb').textContent='Abrí primero tu plan de cursada con alguna etapa guardada.';$('ft').innerHTML='<a class="pill on big" style="display:grid;place-items:center;text-decoration:none" href="'+CAR+'.html">Ir al menú</a>';$('mainp').classList.add('on')}
  else leave()}catch(e){try{sessionStorage.setItem('arq-act-skip','1')}catch(_){}leave()}
 </script>

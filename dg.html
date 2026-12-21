@@ -29,9 +29,14 @@ try{const H=document.documentElement,f=sessionStorage.getItem('arq-fwd'),b=sessi
 </script><script>
 // Actualizaciones pendientes del plan activo. P.ag (lo arma el plan) = lo que ibas a cursar o rendir en cada período, con su cierre;
 // P.upd = lo que ya actualizaste. Solo cuenta lo que de verdad podías cursar (correlativas) o rendir (cursada aprobada).
-window.__pend=(P,C,all)=>{const st=(C&&C.st)||{},S=i=>st[i.startsWith('o:')?'o_'+i.slice(2):i]||0,d=new Date();d.setHours(0,0,0,0);
- const can=(g,x)=>g.k==='f'?S(x.id)===1:!S(x.id)&&(x.f||[]).every(i=>S(i)===2)&&(x.t||[]).every(i=>S(i)>=1)&&(x.fo||[]).every(o=>o.some(i=>S(i)===2));
- return ((P&&P.ag)||[]).filter(g=>all||(g.end<+d&&!(P.upd||{})[g.key])).map(g=>all?g:{...g,it:g.it.filter(x=>can(g,x))}).filter(g=>g.it.length).sort((a,b)=>a.end-b.end)};
+// Las cursadas se preguntan desde el día siguiente al cierre; los finales, una semana después de la última fecha de examen.
+// Una cursada espera a los finales anteriores a su cierre, porque de ellos depende si se puede promocionar.
+window.__pend=(P,C,all)=>{const st=(C&&C.st)||{},S=i=>st[i.startsWith('o:')?'o_'+i.slice(2):i]||0,d=new Date(),DAY=864e5;d.setHours(0,0,0,0);
+ const can=(g,x)=>x.id.startsWith('OPT')||(g.k==='f'?S(x.id)===1:!S(x.id)&&(x.f||[]).every(i=>S(i)===2)&&(x.t||[]).every(i=>S(i)>=1)&&(x.fo||[]).every(o=>o.some(i=>S(i)===2)));
+ const ag=((P&&P.ag)||[]).filter(g=>all||!(P.upd||{})[g.key]).map(g=>all?g:{...g,it:g.it.filter(x=>can(g,x))}).filter(g=>g.it.length).sort((a,b)=>a.end-b.end);if(all)return ag;
+ const due=g=>g.end+(g.k==='f'?7:1)*DAY<=+d;return ag.filter(g=>due(g)&&(g.k==='f'||!ag.some(f=>f.k==='f'&&f.end<=g.end&&!due(f))))};
+// Período con una optativa sin elegir, desde dos semanas antes de su inscripción.
+window.__opg=P=>{const n=Date.now();return ((P&&P.ag)||[]).find(g=>!(P.upd||{})[g.key]&&g.is-14*864e5<=n&&g.it.some(x=>x.id.startsWith('OPT')))};
 // Si hay una actualización pendiente, aparece antes que nada (y cada vez que se abre, hasta completarla).
 (()=>{const PK='dg-plan-v1',CK='dg-correl-sync',rd=k=>JSON.parse(localStorage.getItem(k)||'null');
  const go=()=>{try{if(sessionStorage.getItem('arq-act-skip')||!window.__pend(rd(PK),rd(CK)).length)return;document.documentElement.style.visibility='hidden';location.replace('actualizacion.html#'+PK.split('-')[0])}catch(e){}};
@@ -60,6 +65,10 @@ a.go svg{flex:none}
 a.go b{display:block;font-size:22px;font-weight:600}
 a.go span{display:block;color:var(--mut);font-size:15px;margin-top:4px}
 .c .b{fill:none;stroke-width:2.5}
+.avs{display:flex;flex-direction:column;gap:10px}.avs:empty{display:none}
+.avi{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:1.5px solid var(--con);border-radius:22px;padding:14px 16px;cursor:pointer}
+.avi i{flex:none;width:9px;height:9px;border-radius:50%;background:#ff5b52}.avi b{display:block;font-size:15px;font-weight:600}.avi span span{display:block;color:var(--mut);font-size:13.5px;line-height:1.35;margin-top:2px}
+.btns{padding-top:16px}
 main.inl{animation:inl .26s cubic-bezier(0,0,.2,1)}@keyframes inl{from{transform:translateX(-36px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -77,6 +86,7 @@ main.inl{animation:inl .26s cubic-bezier(0,0,.2,1)}@keyframes inl{from{transform
  <div><b>Mapa de correlatividades</b><span id="ms">Marcá lo que ya cursaste</span></div>
 </a>
 </div>
+<div class="avs" id="avs"></div>
 </main>
 <script>
 document.querySelectorAll('a.go').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const m=document.querySelector('main');try{sessionStorage.setItem('arq-fwd','1');sessionStorage.removeItem('arq-back')}catch(_){}if(window.__VT||matchMedia('(prefers-reduced-motion: reduce)').matches){location.replace(a.getAttribute('href'));return}m.style.transition='transform .24s cubic-bezier(.4,0,1,1),opacity .24s';m.style.transform='translateX(-36px)';m.style.opacity='0';setTimeout(()=>{location.replace(a.getAttribute('href'))},110)}));
@@ -84,6 +94,14 @@ addEventListener('pageshow',e=>{if(e.persisted){const m=document.querySelector('
 try{if(!window.__VTIN&&sessionStorage.getItem('arq-back')){sessionStorage.removeItem('arq-back');const mm=document.querySelector('main');mm.style.opacity='0';const fr0=f=>{try{Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,150))]).then(f)}catch(_){f()}};fr0(()=>{if(window.__VTIN)return;mm.style.opacity='';mm.classList.add('inl')})}}catch(e){}
 try{const m=JSON.parse(localStorage.getItem('dg-correl-v3')||'null');if(m&&m.st){const v=Object.entries(m.st).filter(([k])=>!k.startsWith('o_')).map(([,x])=>x);const f=v.filter(x=>x===2).length,c=v.filter(x=>x===1).length;if(f||c)document.getElementById('ms').textContent=f+' aprobadas'+(c?' · '+c+' cursadas':'')}}catch(e){}
 try{const p=JSON.parse(localStorage.getItem('dg-plan-v1')||'null');if(p&&p.plans&&p.plans.length){const a=p.plans[p.act|0]||p.plans[0];document.getElementById('ps').textContent=p.plans.length===1?a.n:p.plans.length+' planes · activo: '+a.n}}catch(e){}
+</script>
+<script>
+// Avisos debajo de los botones: el plan cambió después de una actualización, o falta elegir una optativa.
+try{const P=JSON.parse(localStorage.getItem('dg-plan-v1')||'null')||{},CAR='dg-plan-v1'.split('-')[0],av=document.getElementById('avs'),go=h=>{const m=document.querySelector('main');try{sessionStorage.setItem('arq-fwd','1');sessionStorage.removeItem('arq-back')}catch(_){}if(window.__VT||matchMedia('(prefers-reduced-motion: reduce)').matches){location.replace(h);return}m.style.transition='transform .24s cubic-bezier(.4,0,1,1),opacity .24s';m.style.transform='translateX(-36px)';m.style.opacity='0';setTimeout(()=>location.replace(h),110)};
+ const add=(t,s,fn)=>{const b=document.createElement('button'),w=document.createElement('span'),x=document.createElement('b'),y=document.createElement('span');b.className='avi';b.type='button';x.textContent=t;y.textContent=s;w.append(x,y);b.append(document.createElement('i'),w);b.onclick=fn;av.append(b)};
+ if(P.av){const n=P.av.n||[],L=n.length>2?n.slice(0,2).join(', ')+' y '+(n.length-2)+' más':n.join(' y ');
+  add('Tu plan cambió',P.av.k===2?`No salió como estaba planeado: ${L}. Lo que sigue se recalculó. Tocá para verlo y editarlo.`:`Te queda el final de ${L}. Se reacomodaron los finales. Tocá para verlos y editarlos.`,()=>{try{sessionStorage.setItem('arq-plan-open','1')}catch(_){}go(document.querySelector('a.go').getAttribute('href'))})}
+ const g=window.__opg(P);if(g)add(g.ie<Date.now()-864e5?'¿En qué optativa te anotaste?':'Elegí tu optativa',g.t,()=>go('actualizacion.html#'+CAR+'-optativa'))}catch(e){}
 </script>
 <script>window.__home='index.html'</script><script>
 // Volver a la pantalla anterior deslizando desde el borde izquierdo: la pantalla sigue al dedo y sale a la derecha;
