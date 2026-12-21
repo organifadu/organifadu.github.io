@@ -734,9 +734,8 @@ document.getElementById('mnx').addEventListener('click',()=>document.body.classL
  // Si la página se recarga con el tutorial a medias (sincronización de la cuenta, o el teléfono que la recarga por memoria), retoma desde lo ya hecho: no repite el primer paso.
  // Se guarda en localStorage con la hora: si el teléfono cierra la página por memoria y la recarga, sessionStorage se pierde.
  // p1 = primer paso hecho (vale 3 min); done = terminado (vale 1 min, para no volver a abrirlo si recarga justo al final).
- const TL=(()=>{const K='arq-tut-log',pg=location.pathname.split('/').pop();let tmr=0;const up=async()=>{try{const c=window.claude;if(!c||!c.use)return;const db=await c.use('db'),u=await c.use('user'),id=u&&await u.id();if(db&&id)await db.doc('data/users/'+id+'/tut-log').set({v:localStorage.getItem(K)||'[]'})}catch(e){}};
-  return ev=>{try{const a=JSON.parse(localStorage.getItem(K)||'[]');a.push([new Date().toISOString().slice(11,23),pg,ev]);localStorage.setItem(K,JSON.stringify(a.slice(-80)))}catch(e){}clearTimeout(tmr);tmr=setTimeout(up,1500)}})();
- TL('carga');addEventListener('pagehide',()=>TL('pagehide'));document.addEventListener('visibilitychange',()=>TL('visible '+document.visibilityState));
+ const TL=()=>{};
+ 
  const ssK=k=>'dg-tut-mapa:'+k,SSM={p1:864e5,done:6e4},ssG=k=>{try{const t=+localStorage.getItem(ssK(k));return t>0&&Date.now()-t<SSM[k]}catch(e){return false}},ssS=k=>{try{localStorage.setItem(ssK(k),String(Date.now()))}catch(e){}},ssD=()=>{try{localStorage.removeItem(ssK('p1'));localStorage.removeItem(ssK('done'));localStorage.removeItem(ssK('i'))}catch(e){}};
  // Mientras dura el paso de mantener apretado, el mapa queda fijo: sin zoom ni deslizamiento.
  let TLK=false;const lock=on=>{TLK=on;gw.style.overflow=on?'hidden':''};
@@ -839,8 +838,8 @@ document.getElementById('mnx').addEventListener('click',()=>document.body.classL
   const P0=[gw.style.paddingLeft,gw.style.paddingRight,gw.style.paddingBottom];padOn();await wt(150);
   const rs=ssG('p1'),ri=rs?0:ssI();TL('retoma p1='+rs+' i='+ri);if(!rs){if(ri)st[X]=ri;await zoomTo(ZT,true,900);sel=X;paint();setHS(true);await new Promise(r=>setTimeout(r,450))}blk.classList.remove('on');lock(!rs);step(rs?STEPS.length:ri);cancelAnimationFrame(RAF);loop()};
  document.getElementById('tutb').addEventListener('click',e=>{e.stopPropagation();ssD();start()});
- // TEMPORAL (20 dic, pedido del usuario para probarlo): el tutorial aparece siempre al abrir el mapa. Volver a "una sola vez" quitando el true.
- {let seen=null;try{seen=localStorage.getItem('dg-tut-mapa')}catch(e){}if(true||!seen)setTimeout(start,300)}}
+ // Se abre solo la primera vez que se abre el mapa (o si quedó a medias); después, con "Ver tutorial" del menú.
+ {let seen=null;try{seen=localStorage.getItem('dg-tut-mapa')}catch(e){}let mid=false;try{mid=ssG('p1')||!!localStorage.getItem(ssK('i'))}catch(e){}if(!seen||mid)setTimeout(start,300)}}
 {const lg=document.getElementById('lg');let busy=false;const lgT=()=>{if(busy)return;
   const a=lg.getBoundingClientRect();lg.classList.toggle('min');const opening=!lg.classList.contains('min');const b=lg.getBoundingClientRect();
   if(RM()){return}busy=true;lg.style.overflow='hidden';lg.style.width=a.width+'px';lg.style.height=a.height+'px';lg.classList.add('anim');if(opening)lg.classList.add('pre');lg.getBoundingClientRect();
