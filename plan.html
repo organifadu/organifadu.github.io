@@ -859,8 +859,8 @@ const avMs=(r,L)=>{const {G}=groupsOf(r),g={},y=l=>l.length>1?l.slice(0,-1).join
  return Object.values(g).map(({k,s,o,ids})=>{const n=y(ids.map(lab)),m=ids.length>1,e=s&&s.e;let w='';
   if(e){const [a,b]=e.t.replace('Finales de ','').split(' · ');w=e.k==='f'?`${a} de ${e.y}${b?' ('+b+')':''}`:e.k==='v'?`el curso de verano de ${e.y}`:`el ${e.k==='c1'?'primer':'segundo'} cuatrimestre de ${e.y}`}
   const q=k==='f'?(m?'Los finales de ':'El final de ')+n:(m?'Las materias ':'La materia ')+n;
-  const t=!e?`${q} no ${m?'entraron':'entró'} en ${r.end?`lo que queda de tu plan, que llega hasta fin de ${r.end}`:'tu plan'}`:o?`En lugar de ${n} se configuró una optativa a elegir en ${w}`:k==='f'?`${q} se ${m?'configuraron':'configuró'} para rendirse en ${w}`:`${q} se ${m?'configuraron para ser cursadas':'configuró para ser cursada'} en ${w}`;
-  return {t:t+'. Presioná para configurar.',ids,p:!e?'':e.k==='f'?Object.keys(G).find(x=>G[x].includes(s))||'':e.id}})};
+  const t=!e?`${q} no ${m?'entraron':'entró'} en ${r.end?`lo que queda de tu plan, que llega hasta fin de ${r.end}`:'tu plan'}`:o?`En lugar de ${n} se configuró una optativa a elegir en ${w}`:k==='f'?`${q} se ${m?'configuraron para rendirlos':'configuró para rendirlo'} en ${w}`:`${q} se ${m?'configuraron para cursarlas':'configuró para cursarla'} en ${w}`;
+  return {t:t+'. Tocá para editar.',ids,p:!e?'':e.k==='f'?Object.keys(G).find(x=>G[x].includes(s))||'':e.id}})};
 function agSnap(){if(fixed)return;const A=Math.min(P.act|0,P.plans.length-1);stash();const p=P.plans[A],cl=p.closed||[],out=agCur();
  if(cl.length){const r=simPlan(A),{G,O}=groupsOf(r),ids=k=>mem(k).map(m=>m.id);
   const gen=x=>x==='OPT'||x==='OPTA',put=(e,key,t,end,L,s)=>{if(!L.length)return;out.push({key,k:e.k,t,is:+e.insc[0],ie:+e.insc[1],end:+end,

@@ -105,7 +105,7 @@ try{const P=JSON.parse(localStorage.getItem('di-plan-v1')||'null')||{},CAR='di-p
  else if(P.av){const n=P.av.n||[],L=n.length>2?n.slice(0,2).join(', ')+' y '+(n.length-2)+' más':n.join(' y ');
   add('Tu plan cambió',P.av.k===2?`No salió como estaba planeado: ${L}. Lo que sigue se recalculó. Tocá para verlo y editarlo.`:`Te queda el final de ${L}. Se reacomodaron los finales. Tocá para verlos y editarlos.`,()=>pl('1'))}
  // Terminó el último cuatrimestre de un plan cortado: ofrece sumarle otro año.
- if(P.fin&&Date.now()>+new Date(P.fin,10,17))add('Agregá otro año a tu plan',`Tu plan llega hasta fin de ${P.fin}. Presioná para configurar el año que sigue.`,()=>pl('ext'));
+ if(P.fin&&Date.now()>+new Date(P.fin,10,17))add('Agregá otro año a tu plan',`Tu plan llega hasta fin de ${P.fin}. Tocá para armar el año que sigue.`,()=>pl('ext'));
  const g=window.__opg(P);if(g)add(g.ie<Date.now()-864e5?'¿En qué optativa te anotaste?':'Elegí tu optativa',g.t,()=>go('actualizacion.html#'+CAR+'-optativa'))}catch(e){}
 </script>
 <script>window.__home='index.html'</script><script>
