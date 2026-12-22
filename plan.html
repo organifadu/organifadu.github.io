@@ -305,6 +305,12 @@ body.wiz #next,body.wiz #plans,body.wiz #av,body.wiz #grad,body.wiz h1,body.wiz 
 @media(prefers-reduced-motion:reduce){#carga *,#carga.sv{transition:none}}
 .per.ys .ph .t{display:inline-block}.mdt{font-size:15px;color:var(--mut);margin-left:8px}
 .chn{margin:2px 4px 8px;font-size:12.5px;color:var(--mut)}.chn i{display:inline-block;width:9px;height:9px;border-radius:50%;border:1.8px solid var(--mut);box-sizing:border-box}
+.nvm{display:block;font-size:15px;font-weight:500;color:var(--ink);margin-bottom:3px}:root{--ln3:#49ab8e;--ln4:#d742b2}:root[data-theme=light]{--ln3:#1a6630;--ln4:#a02280}.ln{transition:opacity .25s ease}.ln.off{opacity:.13}[data-lnt]{cursor:pointer;touch-action:pan-y}.lnl{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;margin:8px 0 2px}.lnl button{display:grid;grid-template-columns:18px 1fr;align-items:center;column-gap:8px;min-height:44px;padding:4px 8px;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer;transition:opacity .25s ease,border-color .25s ease}.lnl b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lnl i{width:18px;height:4px;border-radius:2px}.lnl span{grid-column:2;font-size:12px;color:var(--mut)}.lnl .off{opacity:.45}.lnl [aria-pressed=true]{border-color:var(--con)}#dock .lc.open{max-height:74vh}
+.fsg{position:fixed;inset:0;z-index:300;background:var(--bg);opacity:0;transition:opacity .25s ease;overflow:hidden;touch-action:none;overscroll-behavior:contain}.fsg.on{opacity:1}
+.lc.fsb{transition:none;position:absolute;left:0;top:0;margin:0;border:0;border-radius:0;box-sizing:border-box;transform-origin:0 0;display:flex;flex-direction:column;gap:6px;padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.rot>.lc.fsb{padding:max(10px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-top))}
+.fsh{display:flex;align-items:center;gap:8px;flex:none}.fst{flex:1;min-width:0;display:flex;align-items:center;gap:10px}.fst .lnl{flex:1;min-width:0;display:flex;gap:2px;margin:0;overflow:auto;touch-action:auto;scrollbar-width:none}.fst .lnl button{flex:none}.fst .chm{flex:none}.fsx{flex:none;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--con2);color:var(--ink);cursor:pointer}.fsc{flex:1;min-height:0;min-width:0}.fsc svg{display:block;touch-action:none}
+.nve{display:block;font-style:normal;color:var(--bl);margin-top:3px}
 .done0{color:var(--mut);font-size:15px;margin:16px 0 8px}
 .cols{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}.cols::-webkit-scrollbar{display:none}
 .col{flex:0 0 142px;display:flex;flex-direction:column;gap:8px}
@@ -550,8 +556,8 @@ try{const s=JSON.parse(localStorage.getItem(PK)||'null');if(s)P=Object.assign(P,
 P.pl=P.pl||{};P.fn=P.fn||{};P.closed=P.closed||[];P.res=P.res||{};P.ok=P.ok||{};
 // Los tres automáticos están siempre, primeros. Los propios que nunca se guardaron (ninguna etapa con "Guardar") no aparecen.
 {const L=P.plans||[],c=p=>(p.closed||[]).length,cur=L[P.pi|0],act=L[P.act|0];if(cur)cur.closed=P.closed;
- const au=['Liviano','Equilibrado','Intensivo'].map((n,k)=>Object.assign(L.find(p=>p.auto===k)||{auto:k,pl:{},closed:[]},{n})),own=L.filter(p=>p.auto==null&&c(p));
- P.plans=[...au,...own];P.act=act&&c(act)?P.plans.indexOf(act):own.length?3:-1;au.forEach((p,k)=>{if(k!==P.act)p.closed=[]});
+ const au=[['Liviano',0],['Equilibrado',1],['Intensivo',2],['Cronograma',3]].map(([n,k])=>Object.assign(L.find(p=>p.auto===k)||{auto:k,pl:{},closed:[]},{n})),own=L.filter(p=>p.auto==null&&c(p));
+ P.plans=[...au,...own];P.act=act&&c(act)?P.plans.indexOf(act):own.length?au.length:-1;au.forEach((p,k)=>{if(k!==P.act)p.closed=[]});
  const i=P.plans.indexOf(cur);P.pi=i>=0?i:Math.max(0,P.act);const p=P.plans[P.pi];P.pl=p.pl=p.pl||{};P.fn=p.fn=p.fn||{};P.closed=p.closed=p.closed||[]}
 const stash=()=>{const p=P.plans[P.pi];p.pl=P.pl;p.fn=P.fn;p.closed=P.closed};
 // Un plan nuevo sin ninguna etapa guardada se descarta al salir del armado.
@@ -682,7 +688,7 @@ const DIS=(a,b)=>a.d.some(x=>b.d.some(y=>![...x].some(c=>y.includes(c))));
 let SPI=-1; // plan que se está simulando, si no es el abierto
 // MIN: la fecha más temprana que permiten las correlativas, cursando y rindiendo todo apenas se habilita, sin tope ni horarios.
 let MIN=false;
-function sim(over){const PA=P.plans[SPI<0?P.pi:SPI]||{},AU=PA.auto,TP=AU===2?PA.tp||7:7,VT=AU===2&&PA.vt!=null?PA.vt:2;PSD=AU!=null?P.plans[SPI<0?P.pi:SPI].sd|0:0;const END=(P.plans[SPI<0?P.pi:SPI]||{}).end||0;
+function sim(over){const PA=P.plans[SPI<0?P.pi:SPI]||{},AU=PA.auto,TP=AU==null?7:PA.tp||[3,4,7,7][AU],VT=PA.vt!=null?PA.vt:[1,3,2,0][AU];PSD=AU!=null?P.plans[SPI<0?P.pi:SPI].sd|0:0;const END=(P.plans[SPI<0?P.pi:SPI]||{}).end||0;
  let C1S=null;const skip=new Set(P.skip);let st=baseSt(),opt=P.opt,prog=new Set(),pend=[],steps=[],last=null,taken=new Set(),lastK=2;const cd={};
  const done=()=>CORE.every(m=>!vz(m)||S(st,m.id)===2)&&opt>=need();
  const EV=QK?EVQ=EVQ||events(today.getFullYear()-1):events(today.getFullYear()-1),all=EV.filter(e=>e.insc[1]>=today);
@@ -692,12 +698,14 @@ function sim(over){const PA=P.plans[SPI<0?P.pi:SPI]||{},AU=PA.auto,TP=AU===2?PA.
   else if(id.startsWith('OPT')){const an=g.key.endsWith('a');if(an)prog.add('OPTA');pend.push({at,o:Math.max(...OPT_EX.filter(o=>!o.a).map(o=>opW(o.id)))*(an?2:1),d,...(an?{pid:'OPTA'}:{})})}
   else if(id.startsWith('o:')){const an=isAnO(id);taken.add(id.slice(2));if(an)prog.add(id);pend.push({at,o:opW(id.slice(2)),d,...(an?{pid:id}:{})})}else if(!S(st,id)){prog.add(id);pend.push({at,id,d})}})});
  const fAn=e=>e.k==='c1'?(EV.find(x=>x.id===e.y+'c2')||e).r[1]:e.r[1]; // las anuales terminan con el 2º cuatrimestre
+ // Cronograma: año del plan que toca. Es el más bajo con más de la mitad sin cursar; lo que quedó de años anteriores entra igual, primero.
+ let NV=0,NVY=0,NVO=null;const mxY=Math.max(...CORE.map(m=>+m.y)),moY=Math.min(mxY,Math.max(+(by.MO.cb||0),+(by.MO.cbt||0),...[...by.MO.f,...by.MO.t].map(i=>+by[i].y))+1),yN=id=>by[id]?+by[id].y:moY,nivel=()=>{const ys=[...new Set(CORE.filter(vz).map(m=>+m.y))].sort((a,b)=>a-b);return ys.find(y=>{const L=CORE.filter(m=>vz(m)&&+m.y===y),f=L.filter(m=>!S(st,m.id)&&!prog.has(m.id));return f.length*2>L.length})||9};
  for(const e of all){
   pend=pend.filter(x=>{if(x.at!==e.id)return true;if(x.o){opt+=x.o;if(x.pid)prog.delete(x.pid)}else{const v=x.v!=null?x.v:(by[x.id].pd||(PROMO()&&proOK(st,x.id))?2:1);st[x.id]=v;prog.delete(x.id);if(v===1)cd[x.id]=x.d}last=x.d;return false});
   if(done()&&!pend.length)break;
   if(END&&e.y>END)break;
   if(steps.length>150)break;
-  const cfg=Object.assign({},P.pl[e.id]||{},over&&over.id===e.id?over.c:{});if(AU!=null){cfg.lv=AU+1;cfg.md=AU;delete cfg.o;if(AU===2&&VT!==2)cfg.lv=[0,1,3,2][VT]}
+  const cfg=Object.assign({},P.pl[e.id]||{},over&&over.id===e.id?over.c:{});if(AU===3){cfg.lv=0;cfg.md=1;delete cfg.o;if(e.k!=='f'&&e.k!=='v'&&NVY!==e.y){NVY=e.y;NV=nivel();NVO=null}}else if(AU!=null){cfg.lv=AU+1;cfg.md=AU;delete cfg.o;cfg.lv=[0,1,3,2][VT]}
   const stB={...st},S1={e,cur:[],ren:[],stB,opts:[],cands:[],cont:[]};
   if(e.k==='f'){
    const nd=new Set();if(PROMO())prog.forEach(p=>{const m=by[p];if(m&&!m.pd)m.r.forEach(i=>nd.add(i))});const pf=id=>pri(stB,id,e.id)+(nd.has(id)?100:0);
@@ -738,10 +746,13 @@ function sim(over){const PA=P.plans[SPI<0?P.pi:SPI]||{},AU=PA.auto,TP=AU===2?PA.
    for(let i=0;i<oN;i++)L.push('OPT');
    // DPC y Práctica de Investigación tienen requisitos propios: se pueden cursar antes de habilitar el resto de las optativas.
    if(!oN&&need()-opt-pendO>0)['DPC','PI'].forEach(x=>{if(oAv('o:'+x,e,st,taken))L.push('o:'+x)});
-   L.sort((a,b)=>pri(stB,b,e.id)-pri(stB,a,e.id));S1.cands=L;S1.av=L.length;
+   L.sort((a,b)=>pri(stB,b,e.id)-pri(stB,a,e.id));// Las optativas se reparten entre los años que quedan desde que se habilitan (NVO = las que tocan este año).
+   if(AU===3&&!MIN){if(NVO==null)NVO=NV>=moY?Math.ceil(Math.max(0,need()-opt-pendO)/Math.max(1,mxY-NV+1)):0;let k=NVO;for(let i=L.length;i--;)if(yN(L[i])>NV||!by[L[i]]&&k--<=0)L.splice(i,1);L.sort((a,b)=>AN.has(b)-AN.has(a)||!by[a]-!by[b]||yN(a)-yN(b)||pri(stB,b,e.id)-pri(stB,a,e.id))}S1.cands=L;S1.av=L.length;
    const md=cfg.md!=null?cfg.md:1;S1.md=md;
-   const N=S1.cont.length+L.length,T=N<=2?N:N===3?[2,3,3][md]:N===4?[2,3,4][md]:N===5?[3,4,5][md]:[3,4,Math.min(7,N)][md];
-   const n=MIN?L.length:Math.min(Math.max(0,Math.min(T,TP)-S1.cont.length),L.length);S1.n=n;
+   const N=S1.cont.length+L.length,T=N<=2||AU!=null?N:N===3?[2,3,3][md]:N===4?[2,3,4][md]:N===5?[3,4,5][md]:[3,4,Math.min(7,N)][md];
+   const falta=AU===3?CORE.filter(m=>vz(m)&&+m.y<=NV&&!S(st,m.id)&&!prog.has(m.id)&&!AN.has(m.id)).length+NVO:0;
+   // las cuatrimestrales del año se reparten entre los dos cuatrimestres
+   const n=MIN?L.length:AU===3?Math.min(L.length,Math.max(0,7-S1.cont.length),e.k==='c1'?L.filter(x=>AN.has(x)).length+Math.ceil(falta/2):99):Math.min(Math.max(0,Math.min(T,TP)-S1.cont.length),L.length);S1.n=n;
    const base=[];for(const c of L){if(base.length>=n)break;if(cabe([...base,c]))base.push(c)}S1.opts=base.length?[base]:[];
    const isA=x=>AN.has(x);
    const restL=[...L];base.forEach(c=>{const i=restL.indexOf(c);if(i>=0)restL.splice(i,1)});
@@ -752,7 +763,7 @@ function sim(over){const PA=P.plans[SPI<0?P.pi:SPI]||{},AU=PA.auto,TP=AU===2?PA.
    // el modo siempre refleja la cantidad que quedó: si la edición se sale de sus límites, pasa al modo más cercano
    {const TT=m=>N<=2?N:N===3?[2,3,3][m]:N===4?[2,3,4][m]:N===5?[3,4,5][m]:[3,4,Math.min(7,N)][m],tot=S1.cont.length+ch.length+ch.filter(isAnO).length;
     if(S1.custom&&AU==null&&!cfg.fx&&TT(md)!==tot){let b=md,bd=1e9;[0,1,2].forEach(m=>{const d=Math.abs(TT(m)-tot)*10+Math.abs(m-md);if(d<bd){bd=d;b=m}});S1.md=b}}
-   lastK=S1.md===2&&TP<=4?2:[3,2,1][S1.md];{const pool=[...L];ch.forEach(c=>{let i=pool.indexOf(c);if(i<0&&(c.startsWith('o:')||c==='OPTA'))i=pool.indexOf('OPT');if(i>=0&&isAnO(c)){pool.splice(i,1);i=pool.indexOf('OPT')}if(i>=0)pool.splice(i,1)});S1.rest=[...new Set(pool)]}
+   lastK=AU!=null&&AU<3?(TP<=3?3:TP<=4?2:1):[3,2,1][S1.md];{const pool=[...L];ch.forEach(c=>{let i=pool.indexOf(c);if(i<0&&(c.startsWith('o:')||c==='OPTA'))i=pool.indexOf('OPT');if(i>=0&&isAnO(c)){pool.splice(i,1);i=pool.indexOf('OPT')}if(i>=0)pool.splice(i,1)});S1.rest=[...new Set(pool)]}
    ch.forEach(id=>{S1.cur.push(id);if(id==='OPTA'||id.startsWith('o:')){if(id!=='OPTA')taken.add(id.slice(2));if(isAnO(id)){prog.add(id);pend.push({at:e.y+'f12',o:2,pid:id,d:fAn(e)})}else pend.push({at:e.k==='c1'?e.y+'f7':e.y+'f12',o:1,d:e.k==='c1'?D(e.y,7,3):e.r[1]});return}
     if(id==='OPT'){pend.push({at:e.k==='c1'?e.y+'f7':e.y+'f12',o:1,d:e.k==='c1'?D(e.y,7,3):e.r[1]});return}
     const m=by[id],an=AN.has(id);prog.add(id);pend.push({at:an||e.k==='c2'?e.y+'f12':e.y+'f7',id,d:an?fAn(e):e.k==='c2'?e.r[1]:D(e.y,7,3)})});
@@ -761,6 +772,7 @@ function sim(over){const PA=P.plans[SPI<0?P.pi:SPI]||{},AU=PA.auto,TP=AU===2?PA.
   if(e.k!=='f'&&e.k!=='v'){const q=e.k==='c1'?'1':'2',ids=[...S1.cont,...S1.cur],nx=q==='1'&&fitC(ids,q,S1.pool,null,null,true)?{ids,pool:S1.pool,pins:null}:null;
    if(q==='1')C1S={y:e.y,x:nx,s:S1,sl:cfg.sl,ids};
    if(!QK){const X=S1.X1?{...S1.X1,pins:C1S.sl}:null;S1.ft=(L,p)=>{let f=fitC(L,q,S1.pool,p,X);if(!f.ok&&X&&!f.pr.length)f=fitC(L,q,S1.pool,p,null);return f};S1.fit=S1.ft(ids,cfg.sl);if(S1.fit.c1&&C1S.s.fit&&C1S.s.fit.ok)C1S.s.fit=S1.fit.c1}}
+  if(AU===3&&NVO)NVO=Math.max(0,NVO-S1.cur.filter(x=>!by[x]).length);
   steps.push(S1);
  }
  steps.forEach((S,i)=>{S.after=S.e.k==='f'?[]:steps.slice(i+1).filter(x=>x.e.k==='f'&&x.e.r[0]<new Date(S.e.y,11,1))});
@@ -788,7 +800,7 @@ let curY=null,ACT=null,jumpAct=true;const FW={},PS={};
 let VIEW=null,OPEN=-1,YEAR=null;
 window.__customOK=()=>!!CALBIG||!!EDIT||(YEAR===null&&OPEN>=0&&VIEW!=='wiz'&&typeof flipClose==='function');window.__backCustom=()=>{if(CALBIG){calClose();return true}if(EDIT){edClose(()=>{undoEdit();EDIT=null;CONF=false});return true}if(window.__customOK()){flipClose();return true}return false};
 window.__back=()=>{if(EDIT){undoEdit();EDIT=null;CONF=false;all();scrollTo(0,0);return true}if(YEAR!==null){YEAR=null;all();scrollTo(0,0);return true}if(OPEN>=0&&VIEW!=='wiz'){OPEN=-1;all();scrollTo(0,0);return true}if(VIEW==='wiz'&&(P.plans.length>1||P.plans[P.pi].pe)){const d=dropEmpty();VIEW='list';OPEN=d?-1:P.pi;all();return true}return false};
-const PCOL=['var(--bl)','var(--or)','#3fb68b','#a78bfa','#e5c07b','#e06c9f'];
+const PCOL=['var(--bl)','var(--or)','var(--ln3)','var(--ln4)','#e5c07b','#e06c9f'];
 function planInfo(i){const r=simPlan(i),{O}=groupsOf(r),cl=i===P.pi?P.closed:(P.plans[i].closed||[]);return {r,O,done:isAu(P.plans[i])||(O.length>0||!!r.end)&&O.every(s=>cl.includes(s.e.id))}}
 // Carrusel de años: arrastrar pasa de año (lo mueve el navegador, con el dedo) y los puntitos dicen en cuál estás.
 // El borde izquierdo queda fuera del carrusel (.yedge), así el gesto de volver sigue funcionando igual.
@@ -802,12 +814,31 @@ function yearPager(){const b=$('yps'),L=[...b.children],W=()=>b.clientWidth||1,d
  if(YRO)YRO.disconnect();if(window.ResizeObserver){YRO=new ResizeObserver(()=>{if(b.isConnected&&Math.abs(b.scrollLeft/W()-Math.round(b.scrollLeft/W()))<.02)fitH()});L.forEach(x=>YRO.observe(x))}}
 let CHM='c';const TIPS=[];
 const KO={v:0,c1:1,c2:2},KL={v:'V',c1:'1º',c2:'2º'};
-function chartPlans(inf,only){if(only==null&&P.plans.length<2)return '';TIPS.length=0;const ks=only==null?inf.map((_,k)=>k):[only],one=new Set(ks.flatMap(k=>inf[k].O.map(s=>s.e.y))).size<2,cm=one||CHM==='c';
+// Línea resaltada en el gráfico de la lista (null = todas).
+let LSEL=null;
+function lnSel(k){LSEL=LSEL===k?null:k;const b=document;
+ b.querySelectorAll('.ln').forEach(g=>g.classList.toggle('off',LSEL!==null&&+g.dataset.k!==LSEL));b.querySelectorAll('[data-ln]').forEach(x=>{const on=+x.dataset.ln===LSEL;x.setAttribute('aria-pressed',on);x.classList.toggle('off',LSEL!==null&&!on)})}
+// Toque en el gráfico: la línea más cercana al dedo. Si hay varias juntas, cada toque pasa a la siguiente.
+// La posición sale del rectángulo en pantalla y no de getScreenCTM, que en Safari no cuenta el giro.
+function lnTap(e,svg){const R=svg.getBoundingClientRect(),vb=svg.viewBox.baseVal,rot=!!svg.closest('.rot'),q=rot?{x:(e.clientY-R.top)*vb.width/R.height,y:(R.right-e.clientX)*vb.height/R.width}:{x:(e.clientX-R.left)*vb.width/R.width,y:(e.clientY-R.top)*vb.height/R.height},D=[...svg.querySelectorAll('.ln')].map(g=>{const c=g.querySelector('path'),n=c.getTotalLength(),dy=+(/translate\(0 ([-\d.]+)/.exec(g.getAttribute('transform'))||[0,0])[1];let d=1e9;for(let s=0;s<=n;s+=3){const o=c.getPointAtLength(s);d=Math.min(d,Math.hypot(o.x-q.x,o.y+dy-q.y))}return {k:+g.dataset.k,d}}).sort((a,b)=>a.d-b.d);
+ if(!D.length||D[0].d>30){if(LSEL!==null)lnSel(LSEL);return}
+ const near=D.filter(x=>x.d<=D[0].d+7).map(x=>x.k).sort((a,b)=>a-b),i=near.indexOf(LSEL);if(i<0)lnSel(near[0]);else lnSel(i<near.length-1?near[i+1]:LSEL)}
+// Pantalla completa: FS = tamaño del dibujo mientras se arma, LINF = datos de la última lista.
+let FS=null,LINF=null;
+function fsDraw(){const o=$('fsg');if(!o||!LINF)return;const w=o.clientWidth,h=o.clientHeight,rot=h>w,b=o.firstElementChild;if(!w||!h)return;o.classList.toggle('rot',rot);b.style.width=(rot?h:w)+'px';b.style.height=(rot?w:h)+'px';b.style.transform=rot?`translateX(${w}px) rotate(90deg)`:'';
+ const c=b.querySelector('.fsc');FS={w:c.clientWidth,h:c.clientHeight};const d=document.createElement('div');try{d.innerHTML=chartPlans(LINF)}finally{FS=null}
+ const t=b.querySelector('.fst'),tg=d.querySelector('.chm'),l=d.querySelector('.lnl'),s=d.querySelector('svg[data-lnt]');if(!s){fsClose();return}t.replaceChildren(l,...(tg?[tg]:[]));c.replaceChildren(s)}
+function fsOpen(){if($('fsg'))return;const o=document.createElement('div');o.id=o.className='fsg';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Gráfico de tus planes');
+ o.innerHTML='<div class="fsb lc open"><div class="fsh"><div class="fst"></div><button class="fsx" data-fsx aria-label="Cerrar"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l12 12M17 5L5 17"/></svg></button></div><div class="fsc"></div></div>';
+ document.body.appendChild(o);fsDraw();addEventListener('resize',fsDraw);void o.offsetWidth;o.classList.add('on');o.querySelector('.fsx').focus({preventScroll:true})}
+function fsClose(){const o=$('fsg');if(!o)return;removeEventListener('resize',fsDraw);o.id='';o.classList.remove('on');setTimeout(()=>o.remove(),RMO()?0:260);const b=document.querySelector('[data-fso]');if(b)b.focus({preventScroll:true})}
+addEventListener('keydown',e=>{if(e.key==='Escape')fsClose()});
+function chartPlans(inf,only){if(only==null&&P.plans.length<2)return '';if(LSEL!==null&&LSEL>=P.plans.length)LSEL=null;TIPS.length=0;const ks=only==null?inf.map((_,k)=>k):[only],one=new Set(ks.flatMap(k=>inf[k].O.map(s=>s.e.y))).size<2,cm=one||CHM==='c';
  const it0=inf.map(()=>({}));const per0=inf.map((x,q)=>{const m={};x.O.forEach(s=>{const key=cm?s.e.y*3+KO[s.e.k]:s.e.y;m[key]=(m[key]||0)+s.cur.length+(cm?(s.cont||[]).length:0);const L=it0[q][key]=it0[q][key]||[];if(cm)(s.cont||[]).forEach(id=>L.push(nm(id)+' (sigue)'));s.cur.forEach(id=>L.push(nm(id)))});return m}),per=ks.map(k=>per0[k]);
  // Egreso: en qué franja cae y en qué parte. Con cuatrimestres, al final del período; con años, según el mes.
  const gr=ks.map(k=>{const d=inf[k].r.grad&&new Date(inf[k].r.grad);if(!d)return null;const y=d.getFullYear(),m=d.getMonth();return cm?{k:y*3+(m<3?0:m<8?1:2),f:.92}:{k:y,f:(m+.5)/12}});
  const ys=[...new Set([...per.flatMap(m=>Object.keys(m).map(Number)),...gr.filter(Boolean).map(g=>g.k)])].sort((a,b)=>a-b);if(ys.length<2)return '';
- const mx=Math.max(1,...per.flatMap(m=>Object.values(m)));const W=340,H=cm?182:170,l=28,r=12,t=14,bt=cm?40:26;
+ const mx=Math.max(1,...per.flatMap(m=>Object.values(m)));const BIG=only==null,W=FS?FS.w:340,H=FS?FS.h:BIG?(cm?330:316):cm?182:170,l=28,r=12,t=14,bt=cm?40:26;
  const X=i=>l+(W-l-r)*(i+.5)/ys.length,Y=v=>t+(H-t-bt)*(1-v/mx);
  const ptsOf=(q,m)=>{const g=gr[q],u=Math.max(...Object.keys(m).filter(y=>m[y]>0).map(Number)),i=ys.indexOf(u),L=ys.slice(0,i+(g||inf[ks[q]].r.end?1:2)).map((y,i)=>({y,x:X(i),v:m[y]||0}));if(!g)return L;const w=(W-l-r)/ys.length,gi=ys.indexOf(g.k),x0=l+w*gi;
   // si te recibís a principio o mitad de año, lo que cursás ese año va antes de esa fecha
@@ -818,10 +849,13 @@ function chartPlans(inf,only){if(only==null&&P.plans.length<2)return '';TIPS.len
  const YLI=new Set();if(cm){const by2={};ys.forEach((y,i)=>{const yy=Math.floor(y/3);if(!(yy in by2)||y%3===1)by2[yy]=i});Object.values(by2).forEach(i=>YLI.add(i))}
  const bx=i=>i<=0?l:i>=ys.length?W-r:(X(i-1)+X(i))/2;
  const bands=cm?ys.map((y,i)=>`<rect x="${bx(i)}" y="${t-6}" width="${bx(i+1)-bx(i)}" height="${H-bt-t+6+(bt-22)}" class="${y%3===0?'bv':'bc'+(y%3)}"/>`).join('')+ys.map((y,i)=>i>0&&Math.floor(y/3)!==Math.floor(ys[i-1]/3)?`<line x1="${bx(i)}" x2="${bx(i)}" y1="${t-6}" y2="${H-4}" class="yd"/>`:'').join(''):ys.map((y,i)=>i>0?`<line x1="${bx(i)}" x2="${bx(i)}" y1="${t-6}" y2="${H-bt+4}" class="yd"/>`:'').join('');
- const xl=cm?ys.map((y,i)=>`<text x="${X(i)}" y="${H-bt+14}" class="ax" text-anchor="middle">${['V','1º','2º'][y%3]}</text>`+(YLI.has(i)?`<text x="${X(i)}" y="${H-6}" class="ax yl" text-anchor="middle">${(W-l-r)/ys.length<26&&ys.filter(z=>Math.floor(z/3)===Math.floor(y/3)).length<2?'’'+String(Math.floor(y/3)).slice(2):Math.floor(y/3)}</text>`:'')).join(''):ys.map((y,i)=>`<text x="${X(i)}" y="${H-6}" class="ax" text-anchor="middle">${y}</text>`).join('');
- const lines=per.map((m,q)=>{const k=ks[q],yk=ptsOf(q,m);return `<path d="${path(yk)}" fill="none" stroke="${PCOL[k%PCOL.length]}" stroke-width="${only!=null||k===(P.act|0)?3:2}" stroke-linecap="round" opacity="${only!=null||k===(P.act|0)?1:.75}"/>`+yk.map(o=>{const y=o.y;return o.g?`<circle cx="${o.x}" cy="${Y(0)}" r="4.5" fill="var(--bg)" stroke="${PCOL[k%PCOL.length]}" stroke-width="2"/>`:`<circle cx="${o.x}" cy="${Y(o.v)}" r="${only!=null||k===(P.act|0)?3.5:2.5}" fill="${PCOL[k%PCOL.length]}"/>`}).join('')}).join('');
+ const xl=cm?ys.map((y,i)=>`<text x="${X(i)}" y="${H-bt+(BIG?18:14)}" class="ax" text-anchor="middle">${['V','1º','2º'][y%3]}</text>`+(YLI.has(i)?`<text x="${X(i)}" y="${H-6}" class="ax yl" text-anchor="middle">${(W-l-r)/ys.length<26&&ys.filter(z=>Math.floor(z/3)===Math.floor(y/3)).length<2?'’'+String(Math.floor(y/3)).slice(2):Math.floor(y/3)}</text>`:'')).join(''):ys.map((y,i)=>`<text x="${X(i)}" y="${H-6}" class="ax" text-anchor="middle">${y}</text>`).join('');
+ const dy=q=>BIG?(q-(ks.length-1)/2)*Math.min(3.2,12/ks.length):0,dx=q=>{const g=gr[q];if(!BIG||!g)return 0;const L=ks.map((_,z)=>z).filter(z=>gr[z]&&gr[z].k===g.k&&gr[z].f===g.f);return -(L.length-1-L.indexOf(q))*10};
+ const lines=per.map((m,q)=>{const k=ks[q],yk=ptsOf(q,m).map(o=>o.g?{...o,x:o.x+dx(q)}:o);return `<g class="ln${BIG&&LSEL!==null&&LSEL!==k?' off':''}" data-k="${k}" transform="translate(0 ${dy(q)})"><path d="${path(yk)}" fill="none" stroke="${PCOL[k%PCOL.length]}" stroke-width="${only!=null||k===(P.act|0)?3:2}" stroke-linecap="round" opacity="${only!=null||k===(P.act|0)?1:.75}"/>`+yk.map(o=>{const y=o.y;return o.g?`<circle cx="${o.x}" cy="${Y(0)-dy(q)}" r="4.5" fill="var(--bg)" stroke="${PCOL[k%PCOL.length]}" stroke-width="2"/>`:`<circle cx="${o.x}" cy="${Y(o.v)}" r="${only!=null||k===(P.act|0)?3.5:2.5}" fill="${PCOL[k%PCOL.length]}"/>`}).join('')+'</g>'}).join('');
  const tg=one?'':`<div class="chm" role="group" aria-label="Agrupar por"><button data-chm="c" aria-pressed="${cm}">Cuatrimestre</button><button data-chm="y" aria-pressed="${!cm}">Año</button></div>`;
- return `<div class="lc${CHO?' open':''}"><div class="lch"><button class="ct" data-cht aria-expanded="${CHO}" aria-label="${cm?'Materias a la vez':'Materias por año'}"><svg class="chev" width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l8 6 8-6"/></svg></button>${tg}</div><div class="chc"><div><p class="chn">${cm?'Materias que cursás a la vez':'Materias de todo el año, sumando los cuatrimestres'}${gr.some(Boolean)?' · <i></i> te recibís':''}</p>${cm?`<div class="blg"><span><i class="bv"></i>Verano</span><span><i class="bc1"></i>1º cuatri</span><span><i class="bc2"></i>2º cuatri</span></div>`:''}<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${cm?'Materias que cursás a la vez en cada etapa':'Materias por año'}">${bands}${grid}${xl}${lines}</svg>${only==null?`<div class="lg2">${P.plans.map((p,k)=>`<span><i style="background:${PCOL[k%PCOL.length]}"></i>${esc(p.n)} · ${gradTxt(inf[k].r)}</span>`).join('')}</div>`:''}</div></div></div>`}
+ // En la lista solo queda la flechita: abre el gráfico girado (el usuario sacó la versión vertical).
+ if(BIG&&!FS)return `<div class="lc"><div class="lch"><button class="ct" data-fso aria-haspopup="dialog" aria-label="Ver el gráfico de tus planes"><svg class="chev" width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l8 6 8-6"/></svg></button></div></div>`;
+ return `<div class="lc${CHO?' open':''}"><div class="lch"><button class="ct" data-cht aria-expanded="${CHO}" aria-label="${cm?'Materias a la vez':'Materias por año'}"><svg class="chev" width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l8 6 8-6"/></svg></button>${tg}</div><div class="chc"><div><p class="chn">${cm?'Materias que cursás a la vez':'Materias de todo el año, sumando los cuatrimestres'}${gr.some(Boolean)?' · <i></i> te recibís':''}</p>${cm?`<div class="blg"><span><i class="bv"></i>Verano</span><span><i class="bc1"></i>1º cuatri</span><span><i class="bc2"></i>2º cuatri</span></div>`:''}<svg viewBox="0 0 ${W} ${H}" width="100%"${BIG?' data-lnt':''} role="img" aria-label="${cm?'Materias que cursás a la vez en cada etapa':'Materias por año'}">${bands}${grid}${xl}${lines}</svg>${BIG?`<div class="lnl">${P.plans.map((p,k)=>`<button data-ln="${k}" aria-pressed="${LSEL===k}" class="${LSEL!==null&&LSEL!==k?'off':''}"><i style="background:${PCOL[k%PCOL.length]}"></i><b>${esc(p.n)}</b><span>${gradTxt(inf[k].r)}</span></button>`).join('')}</div>`:''}</div></div></div>`}
 function plans(){$('plans').innerHTML=''}
 // Optativas elegidas en el plan activo → quedan en su avance (y en el mapa, si está sincronizado) (solo las especificadas, no las genéricas).
 function syncOpts(){try{const A=Math.min(P.act|0,P.plans.length-1),r=simPlan(A),ids=[...new Set([...agOps(),...r.steps.flatMap(s=>s.e.k==='f'?[]:s.cur)].filter(x=>x.startsWith('o:')).map(x=>x.slice(2)))];
@@ -879,11 +913,18 @@ let DOCK='';const EVS=[];const evTxt=x=>{const fin=!x.cur.length,ids=fin?x.ren:x
  const yb=yOk.map(y=>{const ss=O.filter(s=>s.e.y===y);return `<button class="yb" data-yr="${y}"><b>${y}</b><span class="mini">${ss.map(s=>`<span class="ms">${[...(s.cont||[]).map(id=>`<i class="${isAn(id)?'a':''} sg"></i>`),...s.cur.map(id=>`<i class="${isAn(id)?'a':''}"></i>`)].join('')||'<em>—</em>'}</span>`).join('')}</span><span class="nn">${ss.reduce((a,s)=>a+s.cur.length,0)} materias</span><svg class="chev" width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l8 6 8-6"/></svg></button>`}).join('');
  const inf=P.plans.map((_,i)=>planInfo(i));
  if(OPEN===P.pi){const dn=inf[P.pi].done,p=P.plans[P.pi];document.body.classList.add('yrm');
-  $('plan').innerHTML=`<div class="yrv"><button class="back2 tl" data-plback>‹ Mis planes</button><div class="plc plh hd${P.pi===(P.act|0)?' act':''}"><span class="pt2"><b>${esc(p.n)}</b></span><span class="pd">${dn?recTxt(r):'sin terminar · '+gradTxt(r)}</span><svg class="chev" width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l8 6 8-6"/></svg></div>${yb?`<div class="yrs">${yb}</div>`:r.end&&dn?`<div class="yrs"><p class="done0">${r.steps.some(s=>s.ren.length)?'Ya empezaron todos los períodos de este plan. Te quedan estos finales:':'Ya empezaron todos los períodos de este plan.'}</p>${wins(r.steps.filter(s=>s.e.k==='f'),true)}</div>`:''}${dn?`${r.end?`<button class="pill big" data-ext>Agregar ${sigY(r.end)}</button>`:''}${(DOCK=chartPlans(inf,P.pi),'')}`:`<button class="pill on big" data-cont>Seguir armando</button>`}${AUP?(p.auto===2&&p.mn?'<p class="aun">Es la fecha más temprana posible: con más materias no te recibís antes, porque la definen las correlativas.</p>':'')+'<p class="aun">Se recalcula solo a medida que aprobás materias. Podés editar cada período cambiando una materia por otra que no atrase tu egreso.</p>':''}<div class="pla">${P.pi===(P.act|0)?'':'<button class="pill" data-apl>Activar plan</button>'}</div></div>`;BACT=AUP?'':'<button class="pill" data-dpl>Borrar</button>';
+  $('plan').innerHTML=`<div class="yrv"><button class="back2 tl" data-plback>‹ Mis planes</button><div class="plc plh hd${P.pi===(P.act|0)?' act':''}"><span class="pt2"><b>${esc(p.n)}</b></span><span class="pd">${dn?recTxt(r):'sin terminar · '+gradTxt(r)}</span><svg class="chev" width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l8 6 8-6"/></svg></div>${yb?`<div class="yrs">${yb}</div>`:r.end&&dn?`<div class="yrs"><p class="done0">${r.steps.some(s=>s.ren.length)?'Ya empezaron todos los períodos de este plan. Te quedan estos finales:':'Ya empezaron todos los períodos de este plan.'}</p>${wins(r.steps.filter(s=>s.e.k==='f'),true)}</div>`:''}${dn?`${r.end?`<button class="pill big" data-ext>Agregar ${sigY(r.end)}</button>`:''}${(DOCK=chartPlans(inf,P.pi),'')}`:`<button class="pill on big" data-cont>Seguir armando</button>`}${AUP?(p.auto===3?'<p class="aun">Sigue el plan de estudios: en cada año cursás las materias de ese año, y las atrasadas van primero.</p>':'')+(p.auto===2&&p.mn?'<p class="aun">Es la fecha más temprana posible: con más materias no te recibís antes, porque la definen las correlativas.</p>':'')+'<p class="aun">Se recalcula solo a medida que aprobás materias. Podés editar cada período cambiando una materia por otra que no atrase tu egreso.</p>':''}<div class="pla">${P.pi===(P.act|0)?'':'<button class="pill" data-apl>Activar plan</button>'}</div></div>`;BACT=AUP?'':'<button class="pill" data-dpl>Borrar</button>';
   return}
  document.body.classList.remove('yrm');
+ // Automáticos: el esfuerzo, la fecha y qué cambia contra el nivel anterior.
+ const cM=i=>Math.max(0,...inf[i].O.filter(s=>s.e.k!=='v').map(cnt)),fin=i=>{const y=new Date(inf[i].r.grad).getFullYear();return inf[i].O.filter(s=>s.e.k!=='v'&&s.e.y===y).reduce((a,s)=>a+cnt(s),0)};
+ const nivT=(p,i)=>{const m=cM(i);if(!m||!inf[i].r.grad)return '';const j=P.plans.findIndex(x=>x.auto===p.auto-1);let t='';
+  if(p.auto===3)t='Año por año, como el plan de estudios';else if(j>=0&&inf[j].r.grad){const a=new Date(inf[j].r.grad),b=new Date(inf[i].r.grad),d=(a.getFullYear()-b.getFullYear())*12+a.getMonth()-b.getMonth(),y=Math.floor(d/12),q=d%12,n='el '+P.plans[j].n;
+   t=d>0?[y?y+(y>1?' años':' año'):'',q?q+(q>1?' meses':' mes'):''].filter(Boolean).join(' y ')+' antes que '+n:d===0?'Misma fecha que '+n+(p.auto===2&&fin(i)<fin(j)?', con un final más liviano':''):''}
+  return [m,t]};
+ const cardA=(p,i)=>{const t=nivT(p,i);return t?card(p,i).replace(/<span class="pd">.*?<\/span>/,`<span class="pd"><b class="nvm">Hasta ${t[0]} ${t[0]>1?'materias':'materia'} por cuatrimestre</b>${recTxt(inf[i].r)}${t[1]?`<em class="nve">${t[1]}</em>`:''}</span>`):card(p,i)};
  const card=(p,i)=>`<button class="plc plh${i===(P.act|0)?' act':''}" data-pi="${i}" aria-label="${esc(p.n)}${i===(P.act|0)?', plan activo':''}"><span class="pt2"><b>${esc(p.n)}</b></span><span class="pd">${inf[i].done?recTxt(inf[i].r):'sin terminar · '+gradTxt(inf[i].r)}</span><svg class="chev" width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l8 6 8-6"/></svg></button>`;
- $('plan').innerHTML=`<div class="pls"><p class="pgh">Automáticos</p>${P.plans.map((p,i)=>isAu(p)?card(p,i):'').join('')}<p class="pgh">Tus planes</p>${P.plans.map((p,i)=>isAu(p)?'':card(p,i)).join('')}<button class="plnew" id="npl" aria-label="Armar otro plan"><svg width="48" height="48" viewBox="-24 -24 48 48" aria-hidden="true"><circle r="21" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 4"/><path d="M-7 0H7M0 -7V7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>`;DOCK=chartPlans(inf);
+ $('plan').innerHTML=`<div class="pls"><p class="pgh">Automáticos</p>${P.plans.map((p,i)=>isAu(p)?cardA(p,i):'').join('')}<p class="pgh">Tus planes</p>${P.plans.map((p,i)=>isAu(p)?'':card(p,i)).join('')}<button class="plnew" id="npl" aria-label="Armar otro plan"><svg width="48" height="48" viewBox="-24 -24 48 48" aria-hidden="true"><circle r="21" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 4"/><path d="M-7 0H7M0 -7V7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>`;LINF=inf;DOCK=chartPlans(inf);
 }
 const plus=(attr,lab)=>`<button class="ch" ${attr} aria-label="${lab}"><svg width="52" height="52" viewBox="-26 -26 52 52" aria-hidden="true"><circle class="pl" r="22"/><text class="pt">+</text></svg><span class="l">&nbsp;</span></button>`;
 const noL=s=>{const L=s.cur.filter(x=>x.startsWith('o:')&&NO27.has(x.slice(2)));return L.length?`<div class="npn"><i></i>${esc(L.map(nm).join(' y '))} no ${L.length>1?'están':'está'} entre las optativas aprobadas para 2027: elegí otra</div>`:''};
@@ -950,25 +991,22 @@ function all(){ST.length=0;if(autoStale().length&&window.__redo!==2){if(!LOAD)lo
 let QK=false,EVQ=null; // búsqueda rápida: sin opciones ni textos
 const gT=r=>r.grad?+r.grad:r.all?0:9e15,sumT=r=>r.steps.reduce((a,s)=>a+s.cur.length*(+s.e.r[0]/864e5),0),NSD=100;
 const h32=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)};
-const NS=[1000,100,500];
+const NS=[900,430,500,100];
 // Esfuerzo: la suma de los cuadrados de la carga de cada período, así pesan más los períodos cargados. El verano concentra las horas de un cuatrimestre en siete semanas.
 const esf=r=>r.steps.reduce((a,s)=>{if(s.e.k==='f')return a;const c=s.e.k==='v'?s.cur.reduce((x,id)=>x+(isAn(id)?3.75:2.5),0):s.cont.length+s.cur.length;return a+c*c},0);
-const autoSig=i=>withP(i,()=>h32(JSON.stringify([8,Object.keys(P.st).sort().filter(k=>P.st[k]).map(k=>k+P.st[k]),P.coh,P.opt,P.ok,P.promo,P.lib,(events(today.getFullYear()-1).find(e=>e.insc[1]>=today)||{}).id,agCur().map(g=>[g.key,g.it.map(x=>x.id)])])));
+const autoSig=i=>withP(i,()=>h32(JSON.stringify([10,Object.keys(P.st).sort().filter(k=>P.st[k]).map(k=>k+P.st[k]),P.coh,P.opt,P.ok,P.promo,P.lib,(events(today.getFullYear()-1).find(e=>e.insc[1]>=today)||{}).id,agCur().map(g=>[g.key,g.it.map(x=>x.id)])])));
 const autoStale=()=>P.plans.map((p,i)=>i).filter(i=>isAu(P.plans[i])&&P.plans[i].bg!==autoSig(i));
 // Búsqueda de a tramos (generador): la semilla anterior queda salvo que otra reciba antes, así el plan no cambia sin motivo.
-function* autoCalc(i,N){if(P.plans[i].auto===2){yield* intCalc(i,N);return autoSig(i)}
- const p=P.plans[i],sg=autoSig(i),s0=p.sd|0,first=p.sd0==null;
- const run1=s=>{stash();const pl=p.pl||{},hold={},b4=p.sd;Object.keys(pl).forEach(k=>{if(pl[k].c){hold[k]=pl[k].c;delete pl[k].c}});QK=true;p.sd=s;try{const r=simAt(i);return {s,g:gT(r),t:sumT(r)}}finally{QK=false;p.sd=b4;Object.keys(hold).forEach(k=>pl[k].c=hold[k])}};
- let b=run1(s0);yield;for(let s=0;s<N;s++){if(s===s0)continue;const r=run1(s);if(r.g<b.g||(first||b.s!==s0)&&r.g===b.g&&r.t<b.t)b=r;yield}
- p.sd=b.s;p.sd0=1;p.sg=sg;swKeep(i);return sg}
-// Intensivo: primero la fecha más temprana; a igual fecha, la que adelanta más materias, así el final queda liviano. Prueba topes de 4 a 7 materias y cuatro formas de verano, y después más órdenes con la mejor.
-function* intCalc(i,N){const p=P.plans[i],f=N/500,first=p.tp==null;
- const run1=(s,tp,vt)=>{stash();const pl=p.pl||{},hold={},b4=[p.sd,p.tp,p.vt];Object.keys(pl).forEach(k=>{if(pl[k].c){hold[k]=pl[k].c;delete pl[k].c}});QK=true;p.sd=s;p.tp=tp;p.vt=vt;try{const r=simAt(i);return {s,tp,vt,g:gT(r),t:sumT(r)}}finally{QK=false;[p.sd,p.tp,p.vt]=b4;Object.keys(hold).forEach(k=>pl[k].c=hold[k])}};
- const a=run1(p.sd|0,p.tp||7,p.vt!=null?p.vt:2);let b=a;yield;const go=(s,tp,vt)=>{const r=run1(s,tp,vt);if(r.g<b.g||r.g===b.g&&r.t<b.t)b=r};
- const eq=P.plans.find(x=>x.auto===1);if(eq){go(eq.sd|0,4,3);yield}
- for(let s=0;s<100*f;s++){go(s,7,2);yield}
- for(const tp of [4,5,6,7])for(const vt of [0,1,2,3])for(let s=0;s<20*f;s++){go(s,tp,vt);yield}
- {const {tp,vt}=b;for(let s=20;s<100*f;s++){go(s,tp,vt);yield}}
+function* autoCalc(i,N){yield* nivCalc(i,N);return autoSig(i)}
+// Cada nivel busca primero la fecha más temprana con su carga. A igual fecha, el Intensivo adelanta materias (el final queda liviano) y los otros dos toman la menor carga.
+function* nivCalc(i,N){const p=P.plans[i],A=p.auto,f=N/NS[A],CR=A>1?sumT:esf,D0=[3,4,7,7][A],V0=[1,3,2,0][A],first=p.tp==null;
+ const run1=(s,tp,vt)=>{stash();const pl=p.pl||{},hold={},b4=[p.sd,p.tp,p.vt];Object.keys(pl).forEach(k=>{if(pl[k].c){hold[k]=pl[k].c;delete pl[k].c}});QK=true;p.sd=s;p.tp=tp;p.vt=vt;try{const r=simAt(i);return {s,tp,vt,g:gT(r),t:CR(r)}}finally{QK=false;[p.sd,p.tp,p.vt]=b4;Object.keys(hold).forEach(k=>pl[k].c=hold[k])}};
+ const a=run1(p.sd|0,p.tp||D0,p.vt!=null?p.vt:V0);let b=a;yield;const go=(s,tp,vt)=>{const r=run1(s,tp,vt);if(r.g<b.g||r.g===b.g&&r.t<b.t)b=r};
+ // el plan del nivel anterior también se prueba: más esfuerzo nunca termina después
+ const an=A<3&&P.plans.find(x=>x.auto===A-1);if(an){go(an.sd|0,an.tp||[3,4][A-1],an.vt!=null?an.vt:[1,3][A-1]);yield}
+ const R=[[[3,1,600],[3,0,300]],[[4,3,120],[4,1,120],[4,0,120],[3,1,40],[3,0,30]],[[7,2,100],...[4,5,6,7].flatMap(t=>[0,1,2,3].map(v=>[t,v,20]))],[[7,0,100]]][A];
+ for(const [tp,vt,n] of R)for(let s=0;s<n*f;s++){go(s,tp,vt);yield}
+ if(A===2){const {tp,vt}=b;for(let s=20;s<100*f;s++){go(s,tp,vt);yield}}
  // el plan que ya estaba queda, salvo que otro reciba antes
  if(!first&&b.g===a.g)b=a;
  p.sd=b.s;p.tp=b.tp;p.vt=b.vt;p.sd0=1;p.sg=autoSig(i);MIN=QK=true;try{const m=gT(simAt(i));p.mn=b.g&&b.g<=m?1:0}finally{MIN=QK=false}swKeep(i)}
@@ -1291,7 +1329,11 @@ document.addEventListener('click',ev=>{const t=ev.target;
  if(t.id==='imp'){const m=fromMap();if(m){Object.assign(P,m);P.src='mapa';save();all()}return}
  if(t.id==='rst'){P.pl={};P.fn={};P.closed=[];delete P.plans[P.pi].end;delete P.plans[P.pi].pe;save();all();return}
  if(t.id==='clr'){if(t.dataset.sure){P.st={};P.opt=0;P.pl={};P.fn={};P.closed=[];delete P.plans[P.pi].end;delete P.plans[P.pi].pe;P.src='manual';save();all()}else{t.dataset.sure=1;t.textContent='Tocá de nuevo para vaciar'}return}
- const cmb=t.closest('[data-chm]');if(cmb){CHM=cmb.dataset.chm;all();return}
+ const lnb=t.closest('[data-ln]');if(lnb){lnSel(+lnb.dataset.ln);return}
+ const lnt=t.closest('[data-lnt]');if(lnt){lnTap(ev,lnt);return}
+ if(t.closest('[data-fso]')){fsOpen();return}
+ if(t.closest('[data-fsx]')){fsClose();return}
+ const cmb=t.closest('[data-chm]');if(cmb){CHM=cmb.dataset.chm;all();fsDraw();return}
  const tp=t.closest('[data-tp]');if(tp){showTip(tp);return}else if(!t.closest('#tip'))hideTip();
  const yr=t.closest('[data-yr]');if(yr){const y=+yr.dataset.yr;go(()=>{YEAR=y},1);return}
  const yd=t.closest('[data-yd]');if(yd){const b=$('yps'),x=b&&b.querySelector(`[data-y="${yd.dataset.yd}"]`);if(x)b.scrollTo({left:x.offsetLeft-b.offsetLeft,behavior:RMO()?'auto':'smooth'});return}
@@ -1336,7 +1378,7 @@ if(window.__redo)ready(()=>{try{if(window.__redo===true)sessionStorage.setItem('
  const T=()=>document.querySelector('main')||document.body;
  const rm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
  const set=(x,tr)=>{el.style.transition=tr?(tr==='o'?EZO:EZ):'none';el.style.transform=x?`translateX(${Math.min(36,x*.15)}px)`:'';el.style.opacity=x?String(Math.max(0,1-x/(innerWidth*.6))):''};
- addEventListener('touchstart',e=>{const t=e.touches[0];if(e.touches.length===1&&t.clientX<22){x0=t.clientX;y0=t.clientY;t0=Date.now();dx=0;el=T();cu=!!(window.__customOK&&window.__customOK());e.stopPropagation()}else x0=null},{capture:true,passive:true});
+ addEventListener('touchstart',e=>{const t=e.touches[0];if(e.touches.length===1&&t.clientX<22&&!document.getElementById('fsg')){x0=t.clientX;y0=t.clientY;t0=Date.now();dx=0;el=T();cu=!!(window.__customOK&&window.__customOK());e.stopPropagation()}else x0=null},{capture:true,passive:true});
  addEventListener('touchmove',e=>{if(x0===null)return;e.stopPropagation();const t=e.touches[0];if(!dx&&Math.abs(t.clientY-y0)>Math.abs(t.clientX-x0)+8){x0=null;set(0,true);return}dx=Math.max(0,t.clientX-x0);if(!rm()&&!cu)set(dx,false)},{capture:true,passive:true});
  addEventListener('touchend',e=>{if(x0===null)return;e.stopPropagation();x0=null;const fast=dx>40&&Date.now()-t0<250;
   if(!(dx>innerWidth*.28||fast)){if(!cu)set(0,true);return}
