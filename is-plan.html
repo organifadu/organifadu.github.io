@@ -784,8 +784,8 @@ let DOCK='';const EVS=[];const evTxt=x=>{const fin=!x.cur.length,ids=fin?x.ren:x
  if(VIEW===null)VIEW=ACT&&!P.plans.some((p,k)=>k!==P.pi&&(p.closed||[]).length)?'wiz':'list';
  if(!ACT&&VIEW==='wiz'){VIEW='list';OPEN=P.pi}
  if(ACT&&VIEW==='wiz'){document.body.classList.add('wiz');
-  const st=O.find(s=>s.e.id===ACT),i=O.indexOf(st);
-  $('plan').innerHTML=`${P.plans.length>1||P.plans[P.pi].pe?'<button class="back2 tl" data-tolist>‹ Mis planes</button>':''}<div class="wh0"><b>${esc(P.plans[P.pi].n)}</b><span>Etapa ${i+1} de ${O.length} · te recibís ${gradTxt(r)}</span></div><div class="dots" aria-hidden="true">${O.map((x,k)=>`<i class="${k<i?'d':k===i?'c':''}"></i>`).join('')}</div>
+  const st=O.find(s=>s.e.id===ACT),i=O.indexOf(st),yo=O.filter(s=>s.e.y===st.e.y),yi=yo.indexOf(st);
+  $('plan').innerHTML=`${P.plans.length>1||P.plans[P.pi].pe?'<button class="back2 tl" data-tolist>‹ Mis planes</button>':''}<div class="wh0"><b>${esc(P.plans[P.pi].n)}</b><span>Etapa ${yi+1} de ${yo.length} · te recibís ${gradTxt(r)}</span></div><div class="dots" aria-hidden="true">${yo.map((x,k)=>`<i class="${k<yi?'d':k===yi?'c':''}"></i>`).join('')}</div>
   <div id="stage" class="${ANIM}"><div class="yt0">${st.e.y}</div>${per(st,G[ACT],'act')}</div>${i>0?`<button class="back2" data-reopen="${O[i-1].e.id}">‹ Etapa anterior</button>`:''}`;
   if(ANIM){const k=ANIM;requestAnimationFrame(()=>requestAnimationFrame(()=>{const g=$('stage');if(g)g.classList.remove(k)}));ANIM=''}
   return}
@@ -896,8 +896,8 @@ function agSnap(){if(fixed)return;const A=Math.min(P.act|0,P.plans.length-1);sta
     else{put(e,e.id,PN[e.k]+' '+e.y,e.k==='c1'?D(e.y,7,3):e.r[1],L.filter(x=>!isAn(x)),s);put(e,e.id+'a','Anuales '+e.y,D(e.y,11,16),L.filter(isAn),s)}}
    G[e.id].forEach(f=>{if(on||(p.fn||{})[f.e.id])put(f.e,f.e.id,f.e.t,f.e.r[1],f.ren,f)})});
   if(!O.length&&r.end)r.steps.forEach(f=>put(f.e,f.e.id,f.e.t,f.e.r[1],f.ren,f))}
- out.sort((a,b)=>a.end-b.end||(a.key<b.key?-1:1));const inA=planInfo(A),dn=cl.length>0&&inA.done,fin=dn?inA.r.end:0,av=P.av&&P.av.i?avMs(inA.r,P.av.i):null;
- if(JSON.stringify(out)===JSON.stringify(P.ag||[])&&!!P.agd===dn&&(P.fin||0)===fin&&(!av||JSON.stringify(av)===JSON.stringify(P.av.m)))return;P.ag=out;P.agd=dn;P.fin=fin;if(av){if(av.length)P.av.m=av;else delete P.av}if(AGOK)save();else AGD=true}
+ out.sort((a,b)=>a.end-b.end||(a.key<b.key?-1:1));const inA=planInfo(A),dn=cl.length>0&&inA.done,fin=dn?inA.r.end:0,av=P.av&&P.av.i?avMs(inA.r,P.av.i):null,ev=cl.length?inA.r.steps.filter(x=>(x.cur.length||x.ren.length)&&x.e.insc[0]-today<730*864e5).map(x=>({d:+x.e.insc[0],u:+x.e.insc[1],...(x.e.est?{est:1}:{}),t:x.e.t,w:evTxt(x)})):[];
+ if(JSON.stringify(out)===JSON.stringify(P.ag||[])&&!!P.agd===dn&&(P.fin||0)===fin&&JSON.stringify(ev)===JSON.stringify(P.ev||[])&&(!av||JSON.stringify(av)===JSON.stringify(P.av.m)))return;P.ag=out;P.agd=dn;P.fin=fin;P.ev=ev;if(av){if(av.length)P.av.m=av;else delete P.av}if(AGOK)save();else AGD=true}
 // Al abrir, solo se escribe después de comparar con la cuenta (si no, un dispositivo atrasado pisaría lo más nuevo).
 let AGOK=!!window.__redo,AGD=false;(window.__syncP||Promise.resolve(true)).then(ok=>{if(ok){AGOK=true;if(AGD)save()}});
 // Después de una actualización que no salió como estaba planeada, lo que sigue se recalcula según el modo de cada etapa.
