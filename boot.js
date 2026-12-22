@@ -254,7 +254,9 @@ async function arrancar(user) {
     setTimeout(() => location.reload(), 2500);
     return;
   }
-  window.__cuentaLista({ db: DB, user: { id: async () => user.uid } });
+  // El foro de cátedras solo se carga en su página.
+  const foro = document.documentElement.dataset.foro === undefined ? null : await import('./foro-db.js').then(m => m.crearForo(fs, user.uid)).catch(() => null);
+  window.__cuentaLista({ db: DB, user: { id: async () => user.uid }, foro });
   botonSalir(user);
 }
 

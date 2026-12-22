@@ -1,9 +1,70 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function entro() { return request.auth != null; }
+    function modera() { return entro() && exists(/databases/$(database)/documents/foro_moderadores/$(request.auth.uid)); }
+
     // Avance de cada persona: solo lo lee y lo escribe esa persona.
     match /data/users/{uid}/{docId} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // ---------- Foro de cátedras ----------
+    // La reseña es pública para quien inició sesión y no dice de qué cuenta es.
+    // De quién es cada una está solo en foro_mias, que únicamente puede leer su autor.
+    function miaRuta(cat) { return /databases/$(database)/documents/foro_mias/$(request.auth.uid)/resenas/$(cat); }
+    function esMia(cat, rid) { return exists(miaRuta(cat)) && get(miaRuta(cat)).data.id == rid; }
+    function puntaje(n) { return n is int && n >= 1 && n <= 10; }
+    function resenaOk(d) {
+      return d.keys().hasOnly(['nombre', 'org', 'pun', 'doc', 'exp', 's', 'texto', 'f', 'ed', 'd'])
+        && puntaje(d.org) && puntaje(d.pun) && puntaje(d.doc) && puntaje(d.exp)
+        && d.s == d.org + d.pun + d.doc + d.exp
+        && d.nombre is string && d.nombre.size() <= 40
+        && d.texto is string && d.texto.size() <= 3000;
+    }
+
+    match /foro/{cat}/resenas/{rid} {
+      allow read: if entro();
+      // Una por persona y por cátedra: se crea junto con el registro privado del autor.
+      allow create: if entro() && cat.matches('[a-z0-9-]{5,90}') && resenaOk(request.resource.data)
+        && request.resource.data.d == 0 && request.resource.data.f == request.time && !('ed' in request.resource.data)
+        && !exists(miaRuta(cat)) && getAfter(miaRuta(cat)).data.id == rid;
+      allow update: if entro() && (
+        // El autor la edita, sin tocar la fecha ni las denuncias.
+        (esMia(cat, rid) && resenaOk(request.resource.data) && request.resource.data.ed == request.time
+          && request.resource.data.f == resource.data.f && request.resource.data.d == resource.data.d)
+        // Otra persona la denuncia: suma uno, una sola vez por cuenta.
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['d'])
+          && request.resource.data.d == resource.data.d + 1
+          && !exists(/databases/$(database)/documents/foro_denuncias/$(rid + '_' + request.auth.uid))
+          && existsAfter(/databases/$(database)/documents/foro_denuncias/$(rid + '_' + request.auth.uid)))
+      );
+      allow delete: if modera() || (entro() && esMia(cat, rid) && !existsAfter(miaRuta(cat)));
+    }
+
+    match /foro_mias/{uid}/resenas/{cat} {
+      allow read: if entro() && request.auth.uid == uid;
+      // Solo se puede anotar como propia una reseña que se está creando en ese mismo momento.
+      allow create: if entro() && request.auth.uid == uid && request.resource.data.keys().hasOnly(['id']) && request.resource.data.id is string
+        && !exists(/databases/$(database)/documents/foro/$(cat)/resenas/$(request.resource.data.id))
+        && existsAfter(/databases/$(database)/documents/foro/$(cat)/resenas/$(request.resource.data.id));
+      allow delete: if entro() && request.auth.uid == uid
+        && !existsAfter(/databases/$(database)/documents/foro/$(cat)/resenas/$(resource.data.id));
+    }
+
+    match /foro_denuncias/{id} {
+      allow get: if modera() || (entro() && id.matches('.*_' + request.auth.uid));
+      allow list, delete: if modera();
+      allow create: if entro() && request.resource.data.keys().hasOnly(['cat', 'rid', 'f'])
+        && request.resource.data.cat is string && request.resource.data.rid is string && request.resource.data.f == request.time
+        && id == request.resource.data.rid + '_' + request.auth.uid
+        && getAfter(/databases/$(database)/documents/foro/$(request.resource.data.cat)/resenas/$(request.resource.data.rid)).data.d
+           == get(/databases/$(database)/documents/foro/$(request.resource.data.cat)/resenas/$(request.resource.data.rid)).data.d + 1;
+    }
+
+    // Quien modera se agrega a mano desde Firebase: un documento con el id de su cuenta.
+    match /foro_moderadores/{uid} {
+      allow get: if entro() && request.auth.uid == uid;
     }
   }
 }
