@@ -303,6 +303,7 @@ body.wiz #next,body.wiz #plans,body.wiz #av,body.wiz #grad,body.wiz h1,body.wiz 
 .cgg b{position:relative;width:36px;height:36px;border-radius:50%;box-shadow:inset 0 0 0 3px var(--con)}.cgg b::after{content:'';position:absolute;inset:0;border-radius:50%;background:var(--bl);opacity:0;transform:scale(.3);transition:opacity .35s ease,transform .45s cubic-bezier(.2,.9,.3,1.2)}.cgg i.o b::after{background:var(--or)}.cgg i.p b::after{opacity:1;transform:none}
 .cgt{margin:0;font-size:20px;font-weight:600;color:var(--ink)}.cgs{margin:6px 0 0;font-size:15px;color:var(--mut);text-align:center}
 @media(prefers-reduced-motion:reduce){#carga *,#carga.sv{transition:none}}
+.per.ys .ph .t{display:inline-block}.mdt{font-size:15px;color:var(--mut);margin-left:8px}
 .done0{color:var(--mut);font-size:15px;margin:16px 0 8px}
 .cols{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}.cols::-webkit-scrollbar{display:none}
 .col{flex:0 0 142px;display:flex;flex-direction:column;gap:8px}
@@ -730,7 +731,7 @@ function sim(over){const AU=(P.plans[SPI<0?P.pi:SPI]||{}).auto;PSD=AU!=null?P.pl
    let ch=S1.opts[cfg.o|0]||S1.opts[0]||[];
    if(cfg.c){const v=cfg.c.filter(id=>S1.cands.includes(id));const so=a=>[...a].sort().join();if(v.length&&so(v)!==so(ch)){ch=v;S1.custom=1}}
    // si lo editaste a mano, el modo pasa a ser el que corresponde a lo que quedó
-   if(S1.custom&&AU==null){const nA=ch.filter(x=>AN.has(x)).length,nC=ch.length-nA;S1.lv=!ch.length?0:nA?2:nC>=2?3:1}
+   if(S1.custom&&AU==null&&!cfg.fx){const nA=ch.filter(x=>AN.has(x)).length,nC=ch.length-nA;S1.lv=!ch.length?0:nA?2:nC>=2?3:1}
    lastK=[3,2,2,1][S1.lv];
    ch.forEach(id=>{S1.cur.push(id);
     if(id.startsWith('o:')){taken.add(id.slice(2));pend.push({at:e.y+'c1',o:1,d:e.r[1]})}
@@ -759,7 +760,7 @@ function sim(over){const AU=(P.plans[SPI<0?P.pi:SPI]||{}).auto;PSD=AU!=null?P.pl
    if(cfg.c){const pool=[...L],v=[];cfg.c.forEach(id=>{let i=pool.indexOf(id);if(i<0&&oAv(id,e,st,taken)){i=pool.indexOf('OPT');if(isAnO(id)&&pool.filter(x=>x==='OPT').length<2)i=-1}if(i>=0){v.push(id);pool.splice(i,1);if(isAnO(id)){const i2=pool.indexOf('OPT');if(i2>=0)pool.splice(i2,1)}}});const so=a=>[...a].sort().join();if(so(v)!==so(ch)){ch=v;S1.custom=1}}
    // el modo siempre refleja la cantidad que quedó: si la edición se sale de sus límites, pasa al modo más cercano
    {const TT=m=>N<=2?N:N===3?[2,3,3][m]:N===4?[2,3,4][m]:N===5?[3,4,5][m]:[3,4,Math.min(7,N)][m],tot=S1.cont.length+ch.length+ch.filter(isAnO).length;
-    if(S1.custom&&AU==null&&TT(md)!==tot){let b=md,bd=1e9;[0,1,2].forEach(m=>{const d=Math.abs(TT(m)-tot)*10+Math.abs(m-md);if(d<bd){bd=d;b=m}});S1.md=b}}
+    if(S1.custom&&AU==null&&!cfg.fx&&TT(md)!==tot){let b=md,bd=1e9;[0,1,2].forEach(m=>{const d=Math.abs(TT(m)-tot)*10+Math.abs(m-md);if(d<bd){bd=d;b=m}});S1.md=b}}
    lastK=[3,2,1][S1.md];{const pool=[...L];ch.forEach(c=>{let i=pool.indexOf(c);if(i<0&&(c.startsWith('o:')||c==='OPTA'))i=pool.indexOf('OPT');if(i>=0&&isAnO(c)){pool.splice(i,1);i=pool.indexOf('OPT')}if(i>=0)pool.splice(i,1)});S1.rest=[...new Set(pool)]}
    ch.forEach(id=>{S1.cur.push(id);if(id==='OPTA'||id.startsWith('o:')){if(id!=='OPTA')taken.add(id.slice(2));if(isAnO(id)){prog.add(id);pend.push({at:e.y+'f12',o:2,pid:id,d:e.r[1]})}else pend.push({at:e.k==='c1'?e.y+'f7':e.y+'f12',o:1,d:e.k==='c1'?D(e.y,7,3):e.r[1]});return}
     if(id==='OPT'){pend.push({at:e.k==='c1'?e.y+'f7':e.y+'f12',o:1,d:e.k==='c1'?D(e.y,7,3):e.r[1]});return}
@@ -892,7 +893,7 @@ let DOCK='';const EVS=[];const evTxt=x=>{const fin=!x.cur.length,ids=fin?x.ren:x
 const plus=(attr,lab)=>`<button class="ch" ${attr} aria-label="${lab}"><svg width="52" height="52" viewBox="-26 -26 52 52" aria-hidden="true"><circle class="pl" r="22"/><text class="pt">+</text></svg><span class="l">&nbsp;</span></button>`;
 function per(s,f,md){const e=s.e,pid=e.id,cfg=P.pl[pid]||{};PS[pid]=s;const nx=md==='act'?(()=>{const O=groupsOf(MAIN).O,n=O[O.indexOf(s)+1];return n&&n.e.y!==e.y?n.e.y:0})():0;const ro=md!=='act'&&md!=='edit';
  if(ro){const ch=[...s.cont.map(id=>`<span class="ch">${circ(id,'',24)}<span class="l">sigue</span></span>`),...s.cur.map(id=>`<span class="ch">${circ(id,cls(id),24,npS(s,id))}<span class="l">${esc(short(id))}</span></span>`)].join('');
-  return `<div class="per ${e.k} ${md}"><div class="ph"><div class="t">${PN[e.k]}${md==='ys'?'':md==='done'?' <span class="tag">cerrado</span>':' <span class="tag">proyección</span>'}</div><div class="when">${whenTxt(e)}</div></div>${ch?`<div class="chips" style="margin-top:10px">${ch}</div>`:`<div class="empty">${e.k==='v'?'Verano libre.':'Sin materias.'}</div>`}${wins(f,true)}${md==='done'?`<div class="acts"><button class="pill" data-reopen="${pid}">Reabrir</button></div>`:md==='ys'?`<div class="acts"><button class="pill" data-ed="${pid}">Editar</button></div>`:''}</div>`}
+  return `<div class="per ${e.k} ${md}"><div class="ph"><div class="t">${PN[e.k]}${md==='ys'?'':md==='done'?' <span class="tag">cerrado</span>':' <span class="tag">proyección</span>'}</div>${!isAu(P.plans[P.pi])&&(e.k!=='v'||s.lv)?`<span class="mdt">${e.k==='v'?VLV[s.lv]:CM[s.md]}</span>`:''}<div class="when">${whenTxt(e)}</div></div>${ch?`<div class="chips" style="margin-top:10px">${ch}</div>`:`<div class="empty">${e.k==='v'?'Verano libre.':'Sin materias.'}</div>`}${wins(f,true)}${md==='done'?`<div class="acts"><button class="pill" data-reopen="${pid}">Reabrir</button></div>`:md==='ys'?`<div class="acts"><button class="pill" data-ed="${pid}">Editar</button></div>`:''}</div>`}
  const AUE=isAu(P.plans[P.pi]);let ctl,body='';
  if(AUE)ctl='<p class="aun" style="margin:0">Tocá una materia para cambiarla por otra igual de eficiente.</p>';
  else if(e.k==='v')ctl=`<div class="mds" role="group" aria-label="Carga del verano">${VLV.map((t,i)=>i===0?`<button class="x" data-lv="0" data-p="${pid}" aria-pressed="${s.lv===0}" aria-label="Sin verano" title="Sin verano"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>`:`<button data-lv="${i}" data-p="${pid}" aria-pressed="${s.lv===i}">${t}</button>`).join('')}</div>`;
@@ -1032,9 +1033,12 @@ function redo(){if(!P.redo)return;const A=Math.min(P.act|0,P.plans.length-1);if(
  if(P.redo===2){if(!p.orig){p.orig=1;P.plans.push(JSON.parse(JSON.stringify({n:p.n+' (original)',pl:p.pl,fn:p.fn,closed:p.closed,end:p.end,orig:1,pr:snapP(lsj(CK))})))}Object.keys(p.pl||{}).forEach(k=>{if(fut(k)&&p.pl[k])delete p.pl[k].c})}
  Object.keys(p.fn||{}).forEach(k=>{if(fut(k))delete p.fn[k]});delete P.redo;AGD=true;
  // Si el plan estaba terminado, sigue terminado: las etapas que se agregan al recalcular quedan guardadas y se pueden editar.
- if(P.agd){run();const cl=p.closed=p.closed||[];groupsOf(simPlan(A)).O.forEach(s=>{if(!cl.includes(s.e.id))cl.push(s.e.id)});if(A===P.pi)P.closed=cl}}
+ // Un período agregado toma el modo del último período del mismo tipo.
+ if(P.agd){const cl=p.closed=p.closed||[];for(let z=0;z<60;z++){run();const O=groupsOf(simPlan(A)).O,j=O.findIndex(s=>!cl.includes(s.e.id));if(j<0)break;const n=O[j],b=O.slice(0,j).reverse().find(s=>s.e.k===n.e.k);if(b)p.pl[n.e.id]={...(p.pl[n.e.id]||{}),...modeOf(b)};cl.push(n.e.id)}if(A===P.pi)P.closed=cl}}
 // Las cátedras fijadas antes se guardaban por número de opción de la lista vieja: se pasan a la clave del horario.
 P.plans.forEach(p=>Object.entries(p.pl||{}).forEach(([k,c])=>{if(c.sl)Object.keys(c.sl).forEach(id=>{const v=c.sl[id];if(typeof v!=='number')return;const q=k.endsWith('c2')?'2':'1',w=((HOR0[id]||{})[q]||[])[v],o=w&&(optsOf(id,q)||[]).find(o=>o[q].map(x=>tk(x).d+tk(x).h).sort().join()===w);if(o)c.sl[id]=o.k;else delete c.sl[id]})}));
+// Planes guardados antes de registrar el modo: queda el que se veía en cada período.
+P.plans.forEach((p,i)=>{if(isAu(p)||p.mk)return;p.mk=1;const cl=p.closed||[];if(!cl.length)return;if(i===P.pi)run();simPlan(i).steps.forEach(s=>{const k=s.e.id;if(s.e.k==='f'||!cl.includes(k)||(p.pl[k]||{}).fx)return;p.pl[k]={...(p.pl[k]||{}),...modeOf(s)}});AGD=true});
 redo();
 // Al abrir el plan ya se vio el cambio: se saca el aviso del menú. Si se vino desde el aviso, se abre directo el plan activo.
 let AVP=null;try{const v=sessionStorage.getItem('arq-plan-open')||'',m=P.av&&P.av.m&&/^m\d+$/.test(v)&&P.av.m[+v.slice(1)];if(m){AVP=m.p;P.av.i=P.av.i.filter(x=>!m.ids.includes(x.id));AGD=true}else if(P.av&&!window.__redo){delete P.av;AGD=true}}catch(e){}
@@ -1076,7 +1080,8 @@ const bl2=k=>'el '+(k-1)+'º año completo con finales';
 const dOf=x=>x.startsWith('o:')?VERO.find(o=>'o:'+o.id===x).d:[VER[x]];
 const firstC=r=>{const m={};r.steps.forEach(s=>s.cur.forEach(id=>{if(m[id]==null)m[id]=s.e.r[0]}));return m};
 let SW=null,AD=null,SUBV=false;
-const fixP=pid=>{const st=MAIN.steps.find(x=>x.e.id===pid);if(!st)return;P.pl[pid]={...(P.pl[pid]||{}),c:[...st.cur]};const i=MAIN.steps.indexOf(st);for(let k=i+1;k<MAIN.steps.length&&MAIN.steps[k].e.k==='f';k++){const f=MAIN.steps[k];P.fn[f.e.id]=[...f.ren]}};
+function modeOf(s){return s.e.k==='v'?{lv:s.lv,fx:1}:{md:s.md,fx:1}}
+const fixP=pid=>{const st=MAIN.steps.find(x=>x.e.id===pid);if(!st)return;P.pl[pid]={...(P.pl[pid]||{}),c:[...st.cur],...modeOf(st)};const i=MAIN.steps.indexOf(st);for(let k=i+1;k<MAIN.steps.length&&MAIN.steps[k].e.k==='f';k++){const f=MAIN.steps[k];P.fn[f.e.id]=[...f.ren]}};
 const clearAfter=pid=>{const i=MAIN.steps.findIndex(x=>x.e.id===pid);MAIN.steps.slice(i+1).forEach(x=>{if(x.e.k==='f')delete P.fn[x.e.id];else if(P.pl[x.e.id])delete P.pl[x.e.id].c})};
 // Cambio de pantalla como el de la elección de carreras: la saliente se corre un poco y se apaga, la entrante llega un poco de costado y se enciende.
 const OVL=(old,getNew,dir)=>{const r=old.getBoundingClientRect(),gh=old.cloneNode(true);{const q='#back,#next,#today,h1',c=gh.querySelectorAll(q);old.querySelectorAll(q).forEach((x,i)=>{if(!x.offsetParent)c[i].style.display='none'})}gh.removeAttribute('id');gh.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));
@@ -1119,7 +1124,7 @@ function swapSheet(k){const {s,id,j,pid}=ST[k],e=s.e,cur=s.cur;let alts;
 // ---------- eventos ----------
 const cascade=st=>{let ch=true;while(ch){ch=false;CORE.forEach(m=>{if(S(st,m.id)>0&&!canC(st,{...m,id:m.id==='MP'?'x':m.id})){st[m.id]=0;ch=true}})}};
 function extend(){const p=P.plans[P.pi];if(p.end){p.pe=p.end;delete p.end}VIEW='wiz';save()}
-const setPl=(pid,v)=>{P.pl[pid]=v;save();all()};
+const setPl=(pid,v)=>{v={...v};delete v.fx;P.pl[pid]=v;save();all()};
 // ---------- transiciones: lo nuevo entra desde la derecha; al volver, al revés ----------
 const EZ='transform .26s cubic-bezier(.4,0,.2,1),opacity .26s',FL='transform .38s cubic-bezier(.3,.7,.2,1),opacity .3s';
 const MA=()=>document.querySelector('main'),RMO=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
