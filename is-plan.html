@@ -685,7 +685,9 @@ const pri0=(st,id,pid)=>{if(id==='OPT')return 5+hsh(pid+id);if(id.startsWith('o:
  const u=unlocks(st,id,by[id].pd?2:1);return imp(id)+u.reduce((a,x)=>a+(x==='MO'?5:H(x))*8,0)+(C1O.has(id)||C2O.has(id)?30:0)+(TALLER.has(id)?60:0)+hsh(pid+id)*3};
 const DIS=(a,b)=>a.d.some(x=>b.d.some(y=>![...x].some(c=>y.includes(c))));
 let SPI=-1; // plan que se está simulando, si no es el abierto
-function sim(over){const AU=(P.plans[SPI<0?P.pi:SPI]||{}).auto;PSD=AU!=null?P.plans[SPI<0?P.pi:SPI].sd|0:0;const END=(P.plans[SPI<0?P.pi:SPI]||{}).end||0;
+// MIN: la fecha más temprana que permiten las correlativas, cursando y rindiendo todo apenas se habilita, sin tope ni horarios.
+let MIN=false;
+function sim(over){const PA=P.plans[SPI<0?P.pi:SPI]||{},AU=PA.auto,TP=AU===2?PA.tp||7:7,VT=AU===2&&PA.vt!=null?PA.vt:2;PSD=AU!=null?P.plans[SPI<0?P.pi:SPI].sd|0:0;const END=(P.plans[SPI<0?P.pi:SPI]||{}).end||0;
  let C1S=null;const skip=new Set(P.skip);let st=baseSt(),opt=P.opt,prog=new Set(),pend=[],steps=[],last=null,taken=new Set(),lastK=2;const cd={};
  const done=()=>CORE.every(m=>!vz(m)||S(st,m.id)===2)&&opt>=need();
  const EV=QK?EVQ=EVQ||events(today.getFullYear()-1):events(today.getFullYear()-1),all=EV.filter(e=>e.insc[1]>=today);
@@ -700,13 +702,13 @@ function sim(over){const AU=(P.plans[SPI<0?P.pi:SPI]||{}).auto;PSD=AU!=null?P.pl
   if(done()&&!pend.length)break;
   if(END&&e.y>END)break;
   if(steps.length>150)break;
-  const cfg=Object.assign({},P.pl[e.id]||{},over&&over.id===e.id?over.c:{});if(AU!=null){cfg.lv=AU+1;cfg.md=AU;delete cfg.o}
+  const cfg=Object.assign({},P.pl[e.id]||{},over&&over.id===e.id?over.c:{});if(AU!=null){cfg.lv=AU+1;cfg.md=AU;delete cfg.o;if(AU===2&&VT!==2)cfg.lv=[0,1,3,2][VT]}
   const stB={...st},S1={e,cur:[],ren:[],stB,opts:[],cands:[],cont:[]};
   if(e.k==='f'){
    const nd=new Set();if(PROMO())prog.forEach(p=>{const m=by[p];if(m&&!m.pd)m.r.forEach(i=>nd.add(i))});const pf=id=>pri(stB,id,e.id)+(nd.has(id)?100:0);
    const av=CORE.filter(m=>vz(m)&&canR(st,m)).sort((a,b)=>pf(b.id)-pf(a.id)).map(m=>m.id);
    const pk=(over&&over.fn&&over.fn[e.id])||P.fn[e.id];S1.avail=av;S1.dflt=!pk;S1.k=lastK;
-   const c=pk?pk.filter(i=>av.includes(i)):av.slice(0,lastK);
+   const c=pk?pk.filter(i=>av.includes(i)):av.slice(0,MIN?99:lastK);
    c.forEach(id=>{st[id]=2;S1.ren.push(id)});if(c.length)last=e.r[1];
    S1.rest=av.filter(id=>!c.includes(id));
    S1.venc=av.filter(id=>!c.includes(id)&&cd[id]&&e.r[0]-cd[id]>3*365.25*864e5);
@@ -722,7 +724,7 @@ function sim(over){const AU=(P.plans[SPI<0?P.pi:SPI]||{}).auto;PSD=AU!=null?P.pl
    if(!packs.length&&lv>0&&ok.length&&!(AU===0&&!ok.some(x=>!x.a))){const a=ok.filter(x=>!x.a),b=ok.filter(x=>x.a);packs=(lv===2?a:b).map(x=>[x]);S1.fb=lv===2?'No hay anuales de verano disponibles, así que te sugiero una cuatrimestral.':'No hay cuatrimestrales de verano disponibles, así que te sugiero una anual.'}
    packs.sort((p,q)=>q.reduce((s,x)=>s+x.s,0)-p.reduce((s,x)=>s+x.s,0));
    S1.opts=packs.slice(0,3).map(p=>p.map(x=>x.id));S1.av=lv===2?ok.filter(x=>x.a).length:ok.filter(x=>!x.a).length;
-   let ch=S1.opts[cfg.o|0]||S1.opts[0]||[];
+   let ch=S1.opts[cfg.o|0]||S1.opts[0]||[];if(MIN){let w=need()-opt;ch=S1.cands.filter(x=>!x.startsWith('o:')||w-->0)}
    if(cfg.c){const v=cfg.c.filter(id=>S1.cands.includes(id));const so=a=>[...a].sort().join();if(v.length&&so(v)!==so(ch)){ch=v;S1.custom=1}}
    // si lo editaste a mano, el modo pasa a ser el que corresponde a lo que quedó
    if(S1.custom&&AU==null&&!cfg.fx){const nA=ch.filter(x=>AN.has(x)).length,nC=ch.length-nA;S1.lv=!ch.length?0:nA?2:nC>=2?3:1}
@@ -735,7 +737,7 @@ function sim(over){const AU=(P.plans[SPI<0?P.pi:SPI]||{}).auto;PSD=AU!=null?P.pl
    // Horarios: nada se superpone, contando las anuales que siguen (con el mismo turno que en el 1º) y un turno para cada optativa sin elegir.
    const q=e.k==='c1'?'1':'2',PL=S1.pool=oPool(e,st,taken);let X1=q==='2'&&C1S&&C1S.y===e.y&&C1S.x?C1S.x:null,cn=S1.cont;
    if(X1&&!fitC(cn,q,PL,null,X1,true))X1=null;if(cn.length&&!fitC(cn,q,PL,null,X1,true))cn=[];
-   const cabe=ids=>fitC([...cn,...ids],q,PL,null,X1,true);S1.X1=X1;
+   const cabe=ids=>MIN||fitC([...cn,...ids],q,PL,null,X1,true);S1.X1=X1;
    const L=CORE.filter(m=>vz(m)&&!S(st,m.id)&&!prog.has(m.id)&&canC(st,m,prog)&&!(e.k==='c1'?C2O:C1O).has(m.id)&&!(e.k==='c2'&&AN.has(m.id))&&!libre(m.id,e.id)).map(m=>m.id);
    const pendO=pend.filter(x=>x.o).reduce((a,x)=>a+x.o,0),oN=canC(st,by.MO)?Math.max(0,(OPR.mo2&&!canC(st,{id:'MO2',f:[],t:[],r:[],cb:OPR.mo2})?OPR.mo1n:need())-opt-pendO):0;
    for(let i=0;i<oN;i++)L.push('OPT');
@@ -744,7 +746,7 @@ function sim(over){const AU=(P.plans[SPI<0?P.pi:SPI]||{}).auto;PSD=AU!=null?P.pl
    L.sort((a,b)=>pri(stB,b,e.id)-pri(stB,a,e.id));S1.cands=L;S1.av=L.length;
    const md=cfg.md!=null?cfg.md:1;S1.md=md;
    const N=S1.cont.length+L.length,T=N<=2?N:N===3?[2,3,3][md]:N===4?[2,3,4][md]:N===5?[3,4,5][md]:[3,4,Math.min(7,N)][md];
-   const n=Math.min(Math.max(0,T-S1.cont.length),L.length);S1.n=n;
+   const n=MIN?L.length:Math.min(Math.max(0,Math.min(T,TP)-S1.cont.length),L.length);S1.n=n;
    const base=[];for(const c of L){if(base.length>=n)break;if(cabe([...base,c]))base.push(c)}S1.opts=base.length?[base]:[];
    const isA=x=>AN.has(x);
    const restL=[...L];base.forEach(c=>{const i=restL.indexOf(c);if(i>=0)restL.splice(i,1)});
@@ -755,7 +757,7 @@ function sim(over){const AU=(P.plans[SPI<0?P.pi:SPI]||{}).auto;PSD=AU!=null?P.pl
    // el modo siempre refleja la cantidad que quedó: si la edición se sale de sus límites, pasa al modo más cercano
    {const TT=m=>N<=2?N:N===3?[2,3,3][m]:N===4?[2,3,4][m]:N===5?[3,4,5][m]:[3,4,Math.min(7,N)][m],tot=S1.cont.length+ch.length+ch.filter(isAnO).length;
     if(S1.custom&&AU==null&&!cfg.fx&&TT(md)!==tot){let b=md,bd=1e9;[0,1,2].forEach(m=>{const d=Math.abs(TT(m)-tot)*10+Math.abs(m-md);if(d<bd){bd=d;b=m}});S1.md=b}}
-   lastK=[3,2,1][S1.md];{const pool=[...L];ch.forEach(c=>{let i=pool.indexOf(c);if(i<0&&(c.startsWith('o:')||c==='OPTA'))i=pool.indexOf('OPT');if(i>=0&&isAnO(c)){pool.splice(i,1);i=pool.indexOf('OPT')}if(i>=0)pool.splice(i,1)});S1.rest=[...new Set(pool)]}
+   lastK=S1.md===2&&TP<=4?2:[3,2,1][S1.md];{const pool=[...L];ch.forEach(c=>{let i=pool.indexOf(c);if(i<0&&(c.startsWith('o:')||c==='OPTA'))i=pool.indexOf('OPT');if(i>=0&&isAnO(c)){pool.splice(i,1);i=pool.indexOf('OPT')}if(i>=0)pool.splice(i,1)});S1.rest=[...new Set(pool)]}
    ch.forEach(id=>{S1.cur.push(id);if(id==='OPTA'||id.startsWith('o:')){if(id!=='OPTA')taken.add(id.slice(2));if(isAnO(id)){prog.add(id);pend.push({at:e.y+'f12',o:2,pid:id,d:fAn(e)})}else pend.push({at:e.k==='c1'?e.y+'f7':e.y+'f12',o:1,d:e.k==='c1'?D(e.y,7,3):e.r[1]});return}
     if(id==='OPT'){pend.push({at:e.k==='c1'?e.y+'f7':e.y+'f12',o:1,d:e.k==='c1'?D(e.y,7,3):e.r[1]});return}
     const m=by[id],an=AN.has(id);prog.add(id);pend.push({at:an||e.k==='c2'?e.y+'f12':e.y+'f7',id,d:an?fAn(e):e.k==='c2'?e.r[1]:D(e.y,7,3)})});
@@ -882,7 +884,7 @@ let DOCK='';const EVS=[];const evTxt=x=>{const fin=!x.cur.length,ids=fin?x.ren:x
  const yb=yOk.map(y=>{const ss=O.filter(s=>s.e.y===y);return `<button class="yb" data-yr="${y}"><b>${y}</b><span class="mini">${ss.map(s=>`<span class="ms">${[...(s.cont||[]).map(id=>`<i class="${isAn(id)?'a':''} sg"></i>`),...s.cur.map(id=>`<i class="${isAn(id)?'a':''}"></i>`)].join('')||'<em>—</em>'}</span>`).join('')}</span><span class="nn">${ss.reduce((a,s)=>a+s.cur.length,0)} materias</span><svg class="chev" width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l8 6 8-6"/></svg></button>`}).join('');
  const inf=P.plans.map((_,i)=>planInfo(i));
  if(OPEN===P.pi){const dn=inf[P.pi].done,p=P.plans[P.pi];document.body.classList.add('yrm');
-  $('plan').innerHTML=`<div class="yrv"><button class="back2 tl" data-plback>‹ Mis planes</button><div class="plc plh hd${P.pi===(P.act|0)?' act':''}"><span class="pt2"><b>${esc(p.n)}</b></span><span class="pd">${dn?recTxt(r):'sin terminar · '+gradTxt(r)}</span><svg class="chev" width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l8 6 8-6"/></svg></div>${yb?`<div class="yrs">${yb}</div>`:r.end&&dn?`<div class="yrs"><p class="done0">${r.steps.some(s=>s.ren.length)?'Ya empezaron todos los períodos de este plan. Te quedan estos finales:':'Ya empezaron todos los períodos de este plan.'}</p>${wins(r.steps.filter(s=>s.e.k==='f'),true)}</div>`:''}${dn?`${r.end?`<button class="pill big" data-ext>Agregar ${sigY(r.end)}</button>`:''}${(DOCK=chartPlans(inf,P.pi),'')}`:`<button class="pill on big" data-cont>Seguir armando</button>`}${AUP?'<p class="aun">Se recalcula solo a medida que aprobás materias. Podés editar cada período cambiando una materia por otra que no atrase tu egreso.</p>':''}<div class="pla">${P.pi===(P.act|0)?'':'<button class="pill" data-apl>Activar plan</button>'}</div></div>`;BACT=AUP?'':'<button class="pill" data-dpl>Borrar</button>';
+  $('plan').innerHTML=`<div class="yrv"><button class="back2 tl" data-plback>‹ Mis planes</button><div class="plc plh hd${P.pi===(P.act|0)?' act':''}"><span class="pt2"><b>${esc(p.n)}</b></span><span class="pd">${dn?recTxt(r):'sin terminar · '+gradTxt(r)}</span><svg class="chev" width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l8 6 8-6"/></svg></div>${yb?`<div class="yrs">${yb}</div>`:r.end&&dn?`<div class="yrs"><p class="done0">${r.steps.some(s=>s.ren.length)?'Ya empezaron todos los períodos de este plan. Te quedan estos finales:':'Ya empezaron todos los períodos de este plan.'}</p>${wins(r.steps.filter(s=>s.e.k==='f'),true)}</div>`:''}${dn?`${r.end?`<button class="pill big" data-ext>Agregar ${sigY(r.end)}</button>`:''}${(DOCK=chartPlans(inf,P.pi),'')}`:`<button class="pill on big" data-cont>Seguir armando</button>`}${AUP?(p.auto===2&&p.mn?'<p class="aun">Es la fecha más temprana posible: con más materias no te recibís antes, porque la definen las correlativas.</p>':'')+'<p class="aun">Se recalcula solo a medida que aprobás materias. Podés editar cada período cambiando una materia por otra que no atrase tu egreso.</p>':''}<div class="pla">${P.pi===(P.act|0)?'':'<button class="pill" data-apl>Activar plan</button>'}</div></div>`;BACT=AUP?'':'<button class="pill" data-dpl>Borrar</button>';
   return}
  document.body.classList.remove('yrm');
  const card=(p,i)=>`<button class="plc plh${i===(P.act|0)?' act':''}" data-pi="${i}" aria-label="${esc(p.n)}${i===(P.act|0)?', plan activo':''}"><span class="pt2"><b>${esc(p.n)}</b></span><span class="pd">${inf[i].done?recTxt(inf[i].r):'sin terminar · '+gradTxt(inf[i].r)}</span><svg class="chev" width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l8 6 8-6"/></svg></button>`;
@@ -953,14 +955,28 @@ function all(){ST.length=0;if(autoStale().length&&window.__redo!==2){if(!LOAD)lo
 let QK=false,EVQ=null; // búsqueda rápida: sin opciones ni textos
 const gT=r=>r.grad?+r.grad:r.all?0:9e15,sumT=r=>r.steps.reduce((a,s)=>a+s.cur.length*(+s.e.r[0]/864e5),0),NSD=100;
 const h32=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)};
-const NS=[1000,100,100];
-const autoSig=i=>withP(i,()=>h32(JSON.stringify([7,Object.keys(P.st).sort().filter(k=>P.st[k]).map(k=>k+P.st[k]),P.coh,P.opt,P.ok,P.promo,P.lib,(events(today.getFullYear()-1).find(e=>e.insc[1]>=today)||{}).id,agCur().map(g=>[g.key,g.it.map(x=>x.id)])])));
+const NS=[1000,100,500];
+// Esfuerzo: la suma de los cuadrados de la carga de cada período, así pesan más los períodos cargados. El verano concentra las horas de un cuatrimestre en siete semanas.
+const esf=r=>r.steps.reduce((a,s)=>{if(s.e.k==='f')return a;const c=s.e.k==='v'?s.cur.reduce((x,id)=>x+(isAn(id)?3.75:2.5),0):s.cont.length+s.cur.length;return a+c*c},0);
+const autoSig=i=>withP(i,()=>h32(JSON.stringify([8,Object.keys(P.st).sort().filter(k=>P.st[k]).map(k=>k+P.st[k]),P.coh,P.opt,P.ok,P.promo,P.lib,(events(today.getFullYear()-1).find(e=>e.insc[1]>=today)||{}).id,agCur().map(g=>[g.key,g.it.map(x=>x.id)])])));
 const autoStale=()=>P.plans.map((p,i)=>i).filter(i=>isAu(P.plans[i])&&P.plans[i].bg!==autoSig(i));
 // Búsqueda de a tramos (generador): la semilla anterior queda salvo que otra reciba antes, así el plan no cambia sin motivo.
-function* autoCalc(i,N){const p=P.plans[i],sg=autoSig(i),s0=p.sd|0,first=p.sd0==null;
+function* autoCalc(i,N){if(P.plans[i].auto===2){yield* intCalc(i,N);return autoSig(i)}
+ const p=P.plans[i],sg=autoSig(i),s0=p.sd|0,first=p.sd0==null;
  const run1=s=>{stash();const pl=p.pl||{},hold={},b4=p.sd;Object.keys(pl).forEach(k=>{if(pl[k].c){hold[k]=pl[k].c;delete pl[k].c}});QK=true;p.sd=s;try{const r=simAt(i);return {s,g:gT(r),t:sumT(r)}}finally{QK=false;p.sd=b4;Object.keys(hold).forEach(k=>pl[k].c=hold[k])}};
  let b=run1(s0);yield;for(let s=0;s<N;s++){if(s===s0)continue;const r=run1(s);if(r.g<b.g||(first||b.s!==s0)&&r.g===b.g&&r.t<b.t)b=r;yield}
  p.sd=b.s;p.sd0=1;p.sg=sg;swKeep(i);return sg}
+// Intensivo: primero la fecha más temprana; a igual fecha, la que adelanta más materias, así el final queda liviano. Prueba topes de 4 a 7 materias y cuatro formas de verano, y después más órdenes con la mejor.
+function* intCalc(i,N){const p=P.plans[i],f=N/500,first=p.tp==null;
+ const run1=(s,tp,vt)=>{stash();const pl=p.pl||{},hold={},b4=[p.sd,p.tp,p.vt];Object.keys(pl).forEach(k=>{if(pl[k].c){hold[k]=pl[k].c;delete pl[k].c}});QK=true;p.sd=s;p.tp=tp;p.vt=vt;try{const r=simAt(i);return {s,tp,vt,g:gT(r),t:sumT(r)}}finally{QK=false;[p.sd,p.tp,p.vt]=b4;Object.keys(hold).forEach(k=>pl[k].c=hold[k])}};
+ const a=run1(p.sd|0,p.tp||7,p.vt!=null?p.vt:2);let b=a;yield;const go=(s,tp,vt)=>{const r=run1(s,tp,vt);if(r.g<b.g||r.g===b.g&&r.t<b.t)b=r};
+ const eq=P.plans.find(x=>x.auto===1);if(eq){go(eq.sd|0,4,3);yield}
+ for(let s=0;s<100*f;s++){go(s,7,2);yield}
+ for(const tp of [4,5,6,7])for(const vt of [0,1,2,3])for(let s=0;s<20*f;s++){go(s,tp,vt);yield}
+ {const {tp,vt}=b;for(let s=20;s<100*f;s++){go(s,tp,vt);yield}}
+ // el plan que ya estaba queda, salvo que otro reciba antes
+ if(!first&&b.g===a.g)b=a;
+ p.sd=b.s;p.tp=b.tp;p.vt=b.vt;p.sd0=1;p.sg=autoSig(i);MIN=QK=true;try{const m=gT(simAt(i));p.mn=b.g&&b.g<=m?1:0}finally{MIN=QK=false}swKeep(i)}
 // Al pasar oculto desde el menú solo hace falta el activo, y rápido.
 function autoPrep(){if(window.__redo!==2)return;const i=P.act|0,p=P.plans[i];if(!isAu(p)||p.sg===autoSig(i))return;for(const _ of autoCalc(i,60));AGD=true}
 // Pantalla de carga: nueve círculos (el logo) que cambian de lugar mientras se prueban formas de cursar y se pintan a medida que avanza.
