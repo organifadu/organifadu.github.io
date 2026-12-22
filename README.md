@@ -14,4 +14,6 @@ App para organizar la carrera en FADU (UBA): correlatividades, mapa de materias 
   a la cátedra aunque cambie de nombre (ver los comentarios del script).
 - Después de correr `armar.py`, correr `python3 herramientas/p_foro.py .` para volver a poner el botón de las reseñas en los menús.
 - `foro/externas.json`: reseñas de otros sitios, `{"id de cátedra": [{"sitio", "url", "f": "AAAA-MM-DD", "autor", "texto"}]}`. Hoy está vacío.
+- Servicios para estudiantes: `servicios.html` (tampoco sale del artefacto) + `servicios-db.js`. Las categorías están en `CATS`, en `servicios.html`.
+  El botón de los menús se vuelve a poner con `python3 herramientas/p_servicios.py .`, después de `p_foro.py`.
 - `fb.js` se arma con `herramientas/fb-entrada.js`.
