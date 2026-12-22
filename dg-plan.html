@@ -44,7 +44,7 @@ window.__prog=(K,N,fol)=>{const rd=k=>JSON.parse(localStorage.getItem(K+k)||'nul
  const m=fol&&(!E||!C||window.__csame(E,C))?N:M&&M.ind?null:E;if(m)localStorage.setItem(K+'-correl-v3',JSON.stringify({...(M||{}),...m,ind:1}));localStorage.setItem(K+'-correl-sync',JSON.stringify(N))};
 window.__opg=P=>{const n=Date.now();return ((P&&P.ag)||[]).find(g=>!(P.upd||{})[g.key]&&g.is-14*864e5<=n&&g.it.some(x=>x.id.startsWith('OPT')))};
 // Después de una actualización, esta página se abre oculta solo para recalcular el plan y sigue al menú.
-try{if(sessionStorage.getItem('arq-redo')){sessionStorage.removeItem('arq-redo');window.__redo=sessionStorage.getItem('arq-redo-ev')?2:true;sessionStorage.removeItem('arq-redo-ev');document.documentElement.style.visibility='hidden';setTimeout(()=>location.replace('dg.html'),4000)}}catch(e){}
+try{if(sessionStorage.getItem('arq-redo')){sessionStorage.removeItem('arq-redo');window.__redo=sessionStorage.getItem('arq-redo-ev')?2:true;sessionStorage.removeItem('arq-redo-ev');document.documentElement.style.visibility='hidden';window.__rf=setTimeout(()=>location.replace('dg.html'),4000)}}catch(e){}
 // Si hay una actualización pendiente, aparece antes que nada (y cada vez que se abre, hasta completarla).
 (()=>{const PK='dg-plan-v1',CK='dg-correl-sync',rd=k=>JSON.parse(localStorage.getItem(k)||'null');
  const go=()=>{try{if(sessionStorage.getItem('arq-act-skip')||!window.__pend(rd(PK),rd(CK)).length)return;document.documentElement.style.visibility='hidden';location.replace('actualizacion.html#'+PK.split('-')[0])}catch(e){}};
@@ -297,6 +297,12 @@ body.wiz #next,body.wiz #plans,body.wiz #av,body.wiz #grad,body.wiz h1,body.wiz 
 .pill.big{width:100%;min-height:52px;font-size:17px;font-weight:700}
 .back2{display:block;margin:6px auto 0;border:0;background:transparent;color:var(--mut);min-height:44px;font-size:15px}
 .pgh{color:var(--mut);font-size:14px;margin:4px 0 -2px 4px}.plc+.pgh{margin-top:14px}.aun{color:var(--mut);font-size:14px;line-height:1.4;margin:14px 4px 0}
+#carga{position:fixed;inset:0;z-index:400;display:grid;place-items:center;background:var(--bg);touch-action:none}#carga.sv{opacity:0;transition:opacity .3s ease}#carga.sv.on{opacity:1}#carga.out{pointer-events:none}
+.cgc{display:flex;flex-direction:column;align-items:center;opacity:0;transform:translateY(10px);transition:opacity .35s ease,transform .35s ease}#carga.on .cgc,#carga.out .cgc{opacity:1;transform:none}
+.cgg{position:relative;width:168px;height:168px;margin-bottom:26px}.cgg i{position:absolute;left:0;top:0;width:33.333%;height:33.333%;display:grid;place-items:center;transition:transform .42s cubic-bezier(.45,0,.2,1);will-change:transform}
+.cgg b{position:relative;width:36px;height:36px;border-radius:50%;box-shadow:inset 0 0 0 3px var(--con)}.cgg b::after{content:'';position:absolute;inset:0;border-radius:50%;background:var(--bl);opacity:0;transform:scale(.3);transition:opacity .35s ease,transform .45s cubic-bezier(.2,.9,.3,1.2)}.cgg i.o b::after{background:var(--or)}.cgg i.p b::after{opacity:1;transform:none}
+.cgt{margin:0;font-size:20px;font-weight:600;color:var(--ink)}.cgs{margin:6px 0 0;font-size:15px;color:var(--mut);text-align:center}
+@media(prefers-reduced-motion:reduce){#carga *,#carga.sv{transition:none}}
 .done0{color:var(--mut);font-size:15px;margin:16px 0 8px}
 .cols{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}.cols::-webkit-scrollbar{display:none}
 .col{flex:0 0 142px;display:flex;flex-direction:column;gap:8px}
@@ -586,7 +592,7 @@ const HM={},DS={};
 const H=id=>{if(HM[id]!=null)return HM[id];HM[id]=0;let mx=0;DEP[id].forEach(d=>mx=Math.max(mx,H(d)));return HM[id]=(AN.has(id)?2:1)+mx};
 const desc=id=>{if(DS[id])return DS[id];const s=new Set(),go=i=>DEP[i].forEach(d=>{if(!s.has(d)){s.add(d);go(d)}});go(id);return DS[id]=s};
 const score=id=>id==='OPT'?50:H(id)*100+desc(id).size+(C1O.has(id)||C2O.has(id)?30:0);
-const unlocks=(st,id,v)=>{if(id==='OPT'||id.startsWith('o:'))return [];const s2={...st,[id]:v};const r=CORE.filter(m=>vz(m)&&!S(st,m.id)&&!canC(st,m)&&canC(s2,m)).map(m=>m.id);if(!canC(st,by.MO)&&canC(s2,by.MO))r.push('MO');return r};
+const UNL={},unlocks=(st,id,v)=>{if(id==='OPT'||id.startsWith('o:'))return [];const s2={...st,[id]:v};const r=(UNL[id]=UNL[id]||CORE.filter(m=>m.f.includes(id)||m.t.includes(id)||m.cb||m.cbt||m.id==='MP')).filter(m=>vz(m)&&!S(st,m.id)&&!canC(st,m)&&canC(s2,m)).map(m=>m.id);if(!canC(st,by.MO)&&canC(s2,by.MO))r.push('MO');return r};
 // ---------- calendario ----------
 // Real: calendario académico DG 2026 (inscripción DG 16/03, finales de mayo 11-26) (turnos de 2026 y feb/mar 2027) y curso de verano 2027. El resto repite ese patrón.
 const D=(y,m,d)=>new Date(y,m-1,d);
@@ -621,22 +627,54 @@ const promoVia=(Q,id)=>{const m=by[id];if(!m||m.pd||proOK(Q.stB,id)||npS(Q,id))r
 // Optativas elegidas en el plan: 'o:<id>'. Las anuales (120 h) ocupan 2 lugares del tramo, empiezan en el 1º cuatri y siguen en el 2º.
 const isAnO=x=>x==='OPTA'||typeof x==='string'&&x.startsWith('o:')&&!!(OPT_EX.find(o=>o.id===x.slice(2))||{}).a;
 const isAn=x=>AN.has(x)||isAnO(x);
-const oAv=(id,e,st,taken)=>{if(libre(id,e.id))return false;if(id==='OPTA')return e.k==='c1';if(!id.startsWith('o:')||taken.has(id.slice(2))||(e.k==='c2'&&isAnO(id))||!opOK(st,id.slice(2)))return false;if(e.k==='v')return true;const sl=(OHOR[id.slice(2)]||{})[e.k==='c1'?'1':'2'];return !sl||sl.length>0};
-// Horarios (fadu.uba.ar, relevado 19/12/2026): cada materia tiene un día fijo y la cátedra define el turno. Clave día+turno: lu/ma/mi/ju/vi/sa + m/t/n.
-// No se muestran; solo sirven para avisar superposición (no hay combinación de cátedras sin choque) o doble turno (dos turnos el mismo día).
-const HOR={"DG1":[["jum"],["jut"],["jun"]],"DG2":[["lum","jum"],["lut","jut"],["lun","jun"]],"DG3":[["lum","jum"],["lut","jut"],["lun","jun"]],"DG4":[["lum"],["lun"],["jum"],["jut"],["jun"]],"M1":[["mam"],["man"]],"M2":[["mam"],["man"]],"TIP1":[["mim"],["min"],["vit"],["vin"],["sam"]],"TIP2":[["min"],["vit"],["vin"],["sam"]],"H1":[["mim"],["min"]],"H2":[["mim"],["min"]],"C1":[["mim"],["mit"],["min"]],"C2":[["mim"],["mit"],["min"]],"TEC1":[["vim"],["vit"],["vin"]],"TEC2":[["vim"],["vit"],["vin"]],"ME1":[["vim"],["vin"]],"ME2":[["vim"],["vin"]],"LPP":[["mam"],["man"]],"EL1":[["mim"],["lun"],["lum"]],"ESH":[["mam"],["mit"],["min"],["lun"],["lut"],["man"],["vin"],["jut"]],"EO1":[["man"],["min"],["mim"],["vim"]],"EO2":[["man"],["min"],["mim"],["vim"]]};
-// Optativas: fadu.uba.ar/arq-materias-optativas-2 (día, turno y cuatrimestre por cátedra; '1' y '2' = slots de cada cuatrimestre; las online no chocan).
-const OHOR={"isl":{"1":[["vim"]],"2":[["vim"]]},"aad":{"1":[["man"]],"2":[["man"]]},"urg":{"1":[["min"]],"2":[["min"]]},"jmu":{"1":[["vin"]],"2":[]},"dsa":{"1":[],"2":[["man"]]},"mus":{"1":[["lun"]],"2":[["lut"]]},"uxp":{"1":[],"2":[["min"]]},"hab":{"1":[["mat"]],"2":[]},"dgpc":{"1":[["jut"],["vim"],["vin"],["mat"]],"2":[["jut"],["vim"],["vin"],["mat"]]},"dse":{"1":[["man"]],"2":[["man"]]},"fut":{"1":[["vit"]],"2":[["vit"]]},"acc":{"1":[],"2":[["mam"]]},"dei":{"1":[["man"]],"2":[["man"]]},"env":{"1":[["vin"]],"2":[["vin"]]},"edu":{"1":[["lun"]],"2":[["lun"]]},"int":{"1":[["man"]],"2":[]},"cex":{"1":[],"2":[["man"]]},"tra":{"1":[["mit"]],"2":[["mit"]]},"vid":{"1":[],"2":[["vin"]]},"eic":{"1":[["min"]],"2":[["min"]]},"pat":{"1":[],"2":[["min"]]},"ens":{"1":[["man"]],"2":[["man"]]},"ux":{"1":[["man"]],"2":[]},"ffu":{"1":[["min"]],"2":[["min"]]},"psi":{"1":[["sam"]],"2":[["sam"]]},"fpub":{"1":[["min"]],"2":[]},"gpr":{"1":[["man"]],"2":[]},"htt":{"1":[],"2":[["min"]]},"ile":{"1":[["mam"]],"2":[["mam"]]},"moi":{"1":[["min"]],"2":[["min"]]},"mkt":{"1":[["min"]],"2":[["vim"]]},"poe":{"1":[["mam"]],"2":[["jun"]]},"psd":{"1":[["vim"]],"2":[["vim"]]},"rmm":{"1":[["min"]],"2":[["min"]]},"soc":{"1":[["min"]],"2":[]},"tgd":{"1":[],"2":[["mit"]]},"tym":{"1":[["man"]],"2":[["man"]]},"pde":{"1":[["min"]],"2":[["min"]]},"s_per":{"1":[],"2":[["min"]]},"s_pms":{"1":[["mim"]],"2":[]},"s_ux":{"1":[],"2":[["man"]]},"s_agi":{"1":[],"2":[["vin"]]},"s_exh":{"1":[["min"]],"2":[["min"]]},"s_mci":{"1":[],"2":[["min"]]},"s_mbu":{"1":[],"2":[["mam"]]},"s_soc":{"1":[["lum"]],"2":[["lum"]]},"s_lib":{"1":[["jum"]],"2":[["jum"]]},"s_fna":{"1":[],"2":[["mim"]]},"s_hda":{"1":[],"2":[["man"]]},"s_esc":{"1":[],"2":[["min"]]},"s_ptp":{"1":[],"2":[["jun"]]},"s_pla":{"1":[["sam"]],"2":[]},"s_tpe":{"1":[["vin"]],"2":[]}};
-const slotsOf=(i,q)=>i.startsWith('o:')?(OHOR[i.slice(2)]||{})[q]:HOR[i];
+const oAv=(id,e,st,taken)=>{if(libre(id,e.id))return false;if(id==='OPTA')return e.k==='c1';if(!id.startsWith('o:')||taken.has(id.slice(2))||(e.k==='c2'&&isAnO(id))||!opOK(st,id.slice(2)))return false;if(e.k==='v')return true;const sl=slotsOf(id,e.k==='c1'?'1':'2');return !sl||sl.length>0};
+// Horarios 2026 de fadu.uba.ar, relevados el 22/12/2026 (p_carga.py los toma de horarios/*.json). Una fila por cátedra: [clases del 1º, clases del 2º].
+const HOR={"ICP1":[[["lu540-780","ju540-780"],0],[0,["lu540-780","ju540-780"]],[["lu840-1080","ju840-1080"],0],[0,["lu840-1080","ju840-1080"]],[["lu1140-1380","ju1140-1380"],0],[0,["lu1140-1380","ju1140-1380"]]],"ICP2":[[["lu540-780","ju540-780"],0],[0,["lu540-780","ju540-780"]],[["lu840-1080","ju840-1080"],0],[0,["lu840-1080","ju840-1080"]],[["lu1140-1380","ju1140-1380"],0],[0,["lu1140-1380","ju1140-1380"]]],"DG1":[[["ju510-750"],["ju510-750"]],[["ju840-1080"],["ju840-1080"]],[["ju1140-1380"],["ju1140-1380"]]],"M1":[[["ma510-750"],["ma510-750"]],[["ma1140-1380"],["ma1140-1380"]]],"TIP1":[[["mi510-750"],["mi510-750"]],[["mi1140-1380"],["mi1140-1380"]],[["vi840-1080"],["vi840-1080"]],[["vi1140-1380"],["vi1140-1380"]],[["sa510-750"],["sa510-750"]]],"H1":[[["mi510-750"],0],[0,["mi510-750"]],[["mi1140-1380"],0],[0,["mi1140-1380"]]],"C1":[[["mi510-750"],0],[0,["mi510-750"]],[["mi840-1080"],0],[0,["mi840-1080"]],[["mi1140-1380"],0],[0,["mi1140-1380"]]],"TEC1":[[["vi510-750"],0],[0,["vi510-750"]],[["vi840-1080"],0],[0,["vi840-1080"]],[["vi1140-1380"],0],[0,["vi1140-1380"]]],"EL1":[[["mi510-750"],0],[0,["mi510-750"]],[["lu1140-1380"],0],[0,["lu1140-1380"]],[["lu510-750"],0],[0,["lu510-750"]]],"DG2":[[["lu510-750","ju510-750"],["lu510-750","ju510-750"]],[["lu840-1080","ju840-1080"],["lu840-1080","ju840-1080"]],[["lu1140-1380","ju1140-1380"],["lu1140-1380","ju1140-1380"]]],"M2":[[["ma510-750"],["ma510-750"]],[["ma1140-1380"],["ma1140-1380"]]],"H2":[[["mi510-750"],0],[0,["mi510-750"]],[["mi1140-1380"],0],[0,["mi1140-1380"]]],"C2":[[["mi510-750"],0],[0,["mi510-750"]],[["mi840-1080"],0],[0,["mi840-1080"]],[["mi1140-1380"],0],[0,["mi1140-1380"]]],"TEC2":[[["vi510-750"],0],[0,["vi510-750"]],[["vi840-1080"],0],[0,["vi840-1080"]],[["vi1140-1380"],0],[0,["vi1140-1380"]]],"ME1":[[["vi510-750"],0],[0,["vi510-750"]],[["vi1140-1380"],0],[0,["vi1140-1380"]]],"DG3":[[["lu510-750","ju510-750"],["lu510-750","ju510-750"]],[["lu840-1080","ju840-1080"],["lu840-1080","ju840-1080"]],[["lu1140-1380","ju1140-1380"],["lu1140-1380","ju1140-1380"]]],"TIP2":[[["mi1140-1380"],["mi1140-1380"]],[["vi840-1080"],["vi840-1080"]],[["vi1140-1380"],["vi1140-1380"]],[["sa510-750"],["sa510-750"]]],"ME2":[[["vi510-750"],0],[0,["vi510-750"]],[["vi1140-1380"],0],[0,["vi1140-1380"]]],"LPP":[[["ma510-750"],0],[0,["ma510-750"]],[["ma1140-1380"],0],[0,["ma1140-1380"]]],"ESH":[[["ma510-750"],0],[0,["ma510-750"]],[["mi840-1080"],0],[0,["mi1140-1380"]],[["lu1140-1380"],0],[0,["lu840-1080"]],[["mi1140-1380"],0],[["ma1140-1380"],0],[0,["ma1140-1380"]],[["vi1140-1380"],0],[0,["vi1140-1380"]],[["ju840-1080"],0],[0,["ju840-1080"]]],"DG4":[[["lu510-750"],["lu510-750"]],[["lu1140-1380"],["lu1140-1380"]],[["ju510-750"],["ju510-750"]],[["ju840-1080"],["ju840-1080"]],[["ju1140-1380"],["ju1140-1380"]]],"EO1":[[["ma1140-1380"],0],[0,["ma1140-1380"]],[["mi1140-1380"],0],[0,["mi1140-1380"]],[["mi510-750"],0],[0,["mi510-750"]],[0,["vi510-750"]]],"EO2":[[["ma1140-1380"],0],[0,["ma1140-1380"]],[["mi1140-1380"],0],[0,["mi1140-1380"]],[["mi510-750"],0],[0,["mi510-750"]],[0,["vi510-750"]]]};
+// Optativas: fadu.uba.ar/arq-materias-optativas-2 (mismo formato).
+const OHOR={"isl":[[["vi510-750"],0],[0,["vi510-750"]]],"aad":[[["ma1140-1380"],0],[0,["ma1140-1380"]]],"urg":[[["mi1140-1380"],0],[0,["mi1140-1380"]]],"jmu":[[["vi1140-1380"],0]],"dsa":[[0,["ma1140-1380"]]],"mus":[[["lu1140-1380"],0],[0,["lu840-1080"]]],"uxp":[[0,["mi1140-1380"]]],"hab":[[["ma840-1080"],0]],"dgpc":[[["ju840-1080"],0],[0,["ju840-1080"]],[["vi510-750"],0],[0,["vi510-750"]],[["vi1140-1380"],0],[0,["vi1140-1380"]],[["ma840-1080"],0],[0,["ma840-1080"]]],"dse":[[["ma1140-1380"],0],[0,["ma1140-1380"]]],"fut":[[["vi840-1080"],0],[0,["vi840-1080"]]],"acc":[[0,["ma510-750"]]],"dei":[[["ma1140-1380"],0],[0,["ma1140-1380"]]],"env":[[["vi1140-1380"],0],[0,["vi1140-1380"]]],"edu":[[["lu1140-1380"],0],[0,["lu1140-1380"]]],"int":[[["ma1140-1380"],0]],"cex":[[0,["ma1140-1380"]]],"tra":[[["mi840-1080"],0],[0,["mi840-1080"]]],"vid":[[0,["vi1140-1380"]]],"eic":[[["mi1140-1380"],0],[0,["mi1140-1380"]]],"pat":[[0,["mi1140-1380"]]],"ens":[[["ma1140-1380"],0],[0,["ma1140-1380"]]],"ux":[[["ma1140-1380"],0]],"ffu":[[["mi1140-1380"],0],[0,["mi1140-1380"]]],"psi":[[["sa510-750"],0],[0,["sa510-750"]]],"fpub":[[["mi1140-1380"],0]],"gpr":[[["ma1140-1380"],0]],"htt":[[0,["mi1140-1380"]]],"ile":[[["ma510-750"],0],[0,["ma510-750"]]],"moi":[[["mi1140-1380"],0],[0,["mi1140-1380"]]],"mkt":[[["mi1140-1380"],0],[0,["vi510-750"]]],"poe":[[["ma510-750"],0],[0,["ju1140-1380"]]],"psd":[[["vi510-750"],0],[0,["vi510-750"]]],"rmm":[[["mi1140-1380"],0],[0,["mi1140-1380"]]],"soc":[[["mi1140-1380"],0]],"tgd":[[0,["mi840-1080"]]],"tym":[[["ma1140-1380"],0],[0,["ma1140-1380"]]],"pde":[[["mi1140-1380"],0],[0,["mi1140-1380"]]],"s_per":[[0,["mi1140-1380"]]],"s_pms":[[["mi510-750"],0]],"s_ux":[[0,["ma1140-1380"]]],"s_agi":[[0,["vi1140-1380"]]],"s_exh":[[["mi1140-1380"],0],[0,["mi1140-1380"]]],"s_mci":[[0,["mi1140-1380"]]],"s_mbu":[[0,["ma510-750"]]],"s_soc":[[["lu510-750"],0],[0,["lu510-750"]]],"s_lib":[[["ju510-750"],0],[0,["ju510-750"]]],"s_fna":[[0,["mi510-750"]]],"s_hda":[[0,["ma1140-1380"]]],"s_esc":[[0,["mi1140-1380"]]],"s_ptp":[[0,["ju1140-1380"]]],"s_pla":[[["sa510-750"],0]],"s_tpe":[[["vi1140-1380"],0]]};
+// Las que no están en la lista de optativas aprobadas para 2027 no cuentan para ubicar una optativa sin elegir.
+const NO27=new Set(["aad","dsa","eic","ens","int","pat"]),HOR0={"DG1":{"1":["jum","jut","jun"],"2":["jum","jut","jun"]},"DG2":{"1":["jum,lum","jut,lut","jun,lun"],"2":["jum,lum","jut,lut","jun,lun"]},"DG3":{"1":["jum,lum","jut,lut","jun,lun"],"2":["jum,lum","jut,lut","jun,lun"]},"DG4":{"1":["lum","lun","jum","jut","jun"],"2":["lum","lun","jum","jut","jun"]},"M1":{"1":["mam","man"],"2":["mam","man"]},"M2":{"1":["mam","man"],"2":["mam","man"]},"TIP1":{"1":["mim","min","vit","vin","sam"],"2":["mim","min","vit","vin","sam"]},"TIP2":{"1":["min","vit","vin","sam"],"2":["min","vit","vin","sam"]},"H1":{"1":["mim","min"],"2":["mim","min"]},"H2":{"1":["mim","min"],"2":["mim","min"]},"C1":{"1":["mim","mit","min"],"2":["mim","mit","min"]},"C2":{"1":["mim","mit","min"],"2":["mim","mit","min"]},"TEC1":{"1":["vim","vit","vin"],"2":["vim","vit","vin"]},"TEC2":{"1":["vim","vit","vin"],"2":["vim","vit","vin"]},"ME1":{"1":["vim","vin"],"2":["vim","vin"]},"ME2":{"1":["vim","vin"],"2":["vim","vin"]},"LPP":{"1":["mam","man"],"2":["mam","man"]},"EL1":{"1":["mim","lun","lum"],"2":["mim","lun","lum"]},"ESH":{"1":["mam","mit","min","lun","lut","man","vin","jut"],"2":["mam","mit","min","lun","lut","man","vin","jut"]},"EO1":{"1":["man","min","mim","vim"],"2":["man","min","mim","vim"]},"EO2":{"1":["man","min","mim","vim"],"2":["man","min","mim","vim"]},"o:dgpc":{"1":["jut","vim","vin","mat"],"2":["jut","vim","vin","mat"]}};
+// Opciones de una materia en un cuatrimestre, sin repetir: {k: clave que se guarda al fijar una cátedra, 1: clases del 1º, 2: clases del 2º}. null = sin dato.
+const OPC={},optsOf=(i,q)=>{const c=i+q;if(OPC[c]!==undefined)return OPC[c];const L=i.startsWith('o:')?OHOR[i.slice(2)]:HOR[i];if(!L)return OPC[c]=null;const an=isAn(i),bo=an?L.filter(x=>x[0]&&x[1]):[],m={};
+ (bo.length?bo:L.filter(x=>x[q-1])).forEach(x=>{const k=bo.length?x[0]+'/'+x[1]:String(x[q-1]);m[k]=m[k]||{k,1:x[0]||null,2:x[1]||null}});return OPC[c]=Object.values(m)};
+const slotsOf=(i,q)=>{const o=optsOf(i,q);return o&&o.map(x=>x[q])};
 const DAYN={lu:'lunes',ma:'martes',mi:'miércoles',ju:'jueves',vi:'viernes',sa:'sábado'};
 const FITC={};
+// Superposición: se comparan las horas reales, no el turno. Cada clase es 'lu510-750' (día, minutos de inicio y fin);
+// en el control lleva adelante el cuatrimestre ('1' o '2'). FADU anula las inscripciones superpuestas, así que un choque nunca se sugiere.
+const TKC={},tk=x=>{if(TKC[x])return TKC[x];const w=/^\d/.test(x)?x[0]:'',y=w?x.slice(1):x,[a,b]=y.slice(2).split('-').map(Number),t=[];if(a<780)t.push('m');if(a<1080&&b>840&&!(a<780&&b<=870))t.push('t');if(b>1140)t.push('n');if(!t.length)t.push('t');let m=0;for(let h=Math.floor((a-480)/30);h<Math.ceil((b-480)/30);h++)m|=1<<h;
+ return TKC[x]={d:y.slice(0,2),w:w+y.slice(0,2),i:(w==='2'?6:0)+['lu','ma','mi','ju','vi','sa'].indexOf(y.slice(0,2)),m,t,h:t[t.length-1],b}};
 // Turno predeterminado (ajustes): entre las combinaciones sin choque, elige la que tenga menos doble turno y más clases en ese turno.
-function fit(ids,q='1',pins){const TP=P.trn||'',off=sl=>TP?sl.filter(x=>x[2]!==TP).length:0;const OP=i=>{const a=slotsOf(i,q);const r=pins&&pins[i]!=null&&a&&a[pins[i]]?[a[pins[i]]]:a;return TP&&r?[...r].sort((x,y)=>off(x)-off(y)):r};const L=[...new Set(ids)].filter(i=>slotsOf(i,q)).sort((a,b)=>OP(a).length-OP(b).length);const key=q+TP+[...L].sort().map(i=>i+(pins&&pins[i]!=null?'@'+pins[i]:'')).join();if(FITC[key])return FITC[key];
- let best=null,nodes=0;const used={},pick=[];
- const go=k=>{if((best&&best.sc===0)||++nodes>30000)return;if(k===L.length){const dy={};Object.keys(used).forEach(x=>{(dy[x.slice(0,2)]=dy[x.slice(0,2)]||new Set()).add(x[2])});const dd=Object.keys(dy).filter(d=>dy[d].size>1);const sc=dd.length*100+pick.slice(0,L.length).reduce((a,sl)=>a+off(sl),0);if(!best||sc<best.sc)best={sc,dob:dd.length>0,dd,asg:L.map((id,j)=>[id,pick[j]])};return}
-  for(const sl of OP(L[k])){if(sl.some(x=>used[x]))continue;sl.forEach(x=>used[x]=1);pick[k]=sl;go(k+1);sl.forEach(x=>delete used[x])}};
- go(0);let r;if(best)r={ok:true,dob:best.dob,dd:best.dd,asg:best.asg};else{const pr=[];if(L.length>2)L.forEach((a,i)=>L.slice(i+1).forEach(b=>{if(!fit([a,b],q,pins).ok)pr.push([a,b])}));r={ok:false,pr}}
- return FITC[key]=r}
+// Se prueban todas las cátedras de cada materia. A = [[id, opciones]]; una anual ocupa su horario en los dos cuatrimestres con la misma cátedra.
+// G = {'1':[cuántas optativas sin elegir, horarios en los que hay alguna optativa],'2':…}.
+let FN=0;
+function slv(A,G,first){const TP=P.trn||'',off=sl=>(sl.length?0:1)+(TP?sl.filter(x=>tk(x).h!==TP).length:0),L=A.map(([i,o])=>[i,first?o:[...o].sort((x,y)=>off(x)-off(y))]).sort((a,b)=>a[1].length-b[1].length);let best=null,nodes=0;const U=new Int32Array(12),pick=[];
+ const go=k=>{if(best&&(first||best.sc===0||++nodes>8000))return;
+  if(k===L.length){const dy={},put=c=>(dy[c.w]=dy[c.w]||new Set()).add(c.h);if(!first)for(let j=0;j<k;j++)for(const x of pick[j])put(tk(x));let g=0;
+   for(const w in G){const [n,pool]=G[w];if(!n)continue;const V=U.slice(),T=pool.map(tk).filter(c=>!(V[c.i]&c.m)).sort((a,b)=>a.b-b.b);let q=0;const take=c=>{if(V[c.i]&c.m)return false;V[c.i]|=c.m;q++;return true};
+    if(!first){ // las optativas sin elegir se ubican primero en los días libres
+     const s=[];for(let z=0;z<n;z++){const c=T.filter(c=>!(V[c.i]&c.m)).sort((a,b)=>(dy[a.w]?1:0)-(dy[b.w]?1:0)||(TP?(a.h===TP?0:1)-(b.h===TP?0:1):0))[0];if(!c)break;take(c);put(c);if(TP&&c.h!==TP)g++}if(q>=n)continue;q=0;V.set(U)}
+    for(const c of T)if(take(c)&&q>=n)break;if(q<n)return}
+   const dd=Object.keys(dy).filter(d=>dy[d].size>1),sc=dd.length*100+g+pick.slice(0,k).reduce((a,sl)=>a+off(sl),0);if(!best||sc<best.sc)best={sc,dd,asg:L.map((x,j)=>[x[0],pick[j]])};return}
+  for(const sl of L[k][1]){let n=0,ok=true;for(;n<sl.length;n++){const c=tk(sl[n]);if(U[c.i]&c.m){ok=false;break}U[c.i]|=c.m}
+   if(ok){pick[k]=sl;go(k+1)}for(let z=0;z<n;z++){const c=tk(sl[z]);U[c.i]&=~c.m}}};
+ go(0);return best}
+const wk=(id,ws,pins)=>{let o=optsOf(id,ws[0]);if(!o||!o.length)return null;const pn=pins&&pins[id]!=null&&o.find(x=>x.k===pins[id]);if(pn)o=[pn];return o.map(x=>ws.flatMap(w=>(x[w]||[]).map(y=>w+y)))};
+const gen0=x=>x==='OPT';
+// c1 = {ids, pins, pool} del 1º cuatrimestre del mismo año (o null), con las anuales que siguen; ids = lo del período q.
+function fitC(ids,q,pool,pins,c1,first){const nG=ids.filter(gen0).length,me=[...new Set(ids.filter(x=>!gen0(x)))],n1=c1?c1.ids.filter(gen0).length:0,o1=c1?c1.ids.filter(x=>!gen0(x)):[];
+ const pk=p=>p?Object.keys(p).sort().map(k=>k+p[k]).join():'',key=(first?'f':'')+q+(P.trn||'')+[...me].sort()+'|'+nG+'|'+(nG||n1||me.includes('OPTA')?pool.k:'')+'|'+pk(pins)+(c1?'|'+[...o1].sort()+n1+c1.pool.k+pk(c1.pins):'');
+ if(FITC[key]!==undefined)return FITC[key];if(++FN>60000){for(const k in FITC)delete FITC[k];FN=0}
+ const A=[],add=(id,ws,p)=>{const o=id==='OPTA'?pool.a.map(x=>ws.flatMap(w=>(x[w]||[]).map(y=>w+y))):wk(id,ws,p);if(o&&o.length)A.push([id,o])};
+ me.forEach(id=>add(id,c1&&o1.includes(id)?['1','2']:[q],c1&&!(pins&&pins[id]!=null)?c1.pins:pins));o1.forEach(id=>{if(!me.includes(id))add(id,['1'],c1.pins)});
+ const G={[q]:[nG,pool.o.map(s=>q+s)]};if(c1&&n1)G['1']=[n1,c1.pool.o.map(s=>'1'+s)];
+ const b=slv(A,G,first);if(first)return FITC[key]=!!b;
+ if(!b){const pr=[],mine=A.filter(x=>me.includes(x[0]));mine.forEach((x,i)=>mine.slice(i+1).forEach(y=>{if(!slv([x,y],{},true))pr.push([x[0],y[0]])}));return FITC[key]={ok:false,pr}}
+ const of=w=>{const dd=b.dd.filter(d=>d[0]===w).map(d=>d.slice(1));return {ok:true,dob:dd.length>0,dd,asg:b.asg.filter(([i])=>w===q?me.includes(i):o1.includes(i)).map(([i,s])=>[i,s.filter(x=>x[0]===w).map(x=>x.slice(1))])}};
+ const r=of(q);if(c1)r.c1=of('1');return FITC[key]=r}
+// Horarios en los que hay al menos una optativa que se pueda cursar en ese período. Dos optativas sin elegir necesitan dos horarios que no se pisen.
+const OPL={};const oPool=(e,st,taken)=>{const q=e.k==='c1'?'1':'2',mo=canC(st,by.MO),L=OPT_EX.filter(o=>!taken.has(o.id)&&!NO27.has(o.id)&&(o.f||o.t||o.cb?opOK(st,o.id):mo)),ky=q+L.map(o=>o.id);if(OPL[ky])return OPL[ky];
+ const O=an=>L.filter(o=>!!o.a===an).flatMap(o=>optsOf('o:'+o.id,q)||[]);return OPL[ky]={o:[...new Set(O(false).filter(x=>x[q].length===1).map(x=>x[q][0]))],a:O(true),k:h32(ky)}};
 const PROMO=()=>P.promo!==false;
 const IMP={};const imp=id=>{if(IMP[id]!=null)return IMP[id];IMP[id]=0;let v=H(id)*10;DEP[id].forEach(d=>v+=imp(d)*.5);return IMP[id]=v};
 const hsh=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%9973;return h/9973};
@@ -647,10 +685,10 @@ const pri0=(st,id,pid)=>{if(id==='OPT')return 5+hsh(pid+id);if(id.startsWith('o:
 const DIS=(a,b)=>a.d.some(x=>b.d.some(y=>![...x].some(c=>y.includes(c))));
 let SPI=-1; // plan que se está simulando, si no es el abierto
 function sim(over){const AU=(P.plans[SPI<0?P.pi:SPI]||{}).auto;PSD=AU!=null?P.plans[SPI<0?P.pi:SPI].sd|0:0;const END=(P.plans[SPI<0?P.pi:SPI]||{}).end||0;
- const skip=new Set(P.skip);let st=baseSt(),opt=P.opt,prog=new Set(),pend=[],steps=[],last=null,taken=new Set(),lastK=2;const cd={};
+ let C1S=null;const skip=new Set(P.skip);let st=baseSt(),opt=P.opt,prog=new Set(),pend=[],steps=[],last=null,taken=new Set(),lastK=2;const cd={};
  const done=()=>CORE.every(m=>!vz(m)||S(st,m.id)===2)&&opt>=need();
- const all=events(today.getFullYear()-1).filter(e=>e.insc[1]>=today);
- const nowE=events(today.getFullYear()-1).filter(e=>e.insc[1]<today&&e.r[1]>=today);
+ const EV=QK?EVQ=EVQ||events(today.getFullYear()-1):events(today.getFullYear()-1),all=EV.filter(e=>e.insc[1]>=today);
+ const nowE=EV.filter(e=>e.insc[1]<today&&e.r[1]>=today);
  // Lo que ya está en curso (pasó la inscripción y todavía no se actualizó) se cuenta como que sale bien.
  agCur().forEach(g=>{const at=(all.find(e=>+e.insc[0]>g.end)||all[0]||{}).id,d=new Date(g.end);g.it.forEach(({id})=>{if(g.k==='f'){if(S(st,id)===1)st[id]=2}
   else if(id.startsWith('OPT')){const an=g.key.endsWith('a');if(an)prog.add('OPTA');pend.push({at,o:Math.max(...OPT_EX.filter(o=>!o.a).map(o=>opW(o.id)))*(an?2:1),d,...(an?{pid:'OPTA'}:{})})}
@@ -692,6 +730,10 @@ function sim(over){const AU=(P.plans[SPI<0?P.pi:SPI]||{}).auto;PSD=AU!=null?P.pl
     else{prog.add(id);pend.push({at:e.y+'c1',id,d:e.r[1]})}});
   }else{
    S1.cont=[...prog].filter(isAn);S1.taken=new Set(taken);
+   // Horarios: nada se superpone, contando las anuales que siguen (con el mismo turno que en el 1º) y un turno para cada optativa sin elegir.
+   const q=e.k==='c1'?'1':'2',PL=S1.pool=oPool(e,st,taken);let X1=q==='2'&&C1S&&C1S.y===e.y&&C1S.x?C1S.x:null,cn=S1.cont;
+   if(X1&&!fitC(cn,q,PL,null,X1,true))X1=null;if(cn.length&&!fitC(cn,q,PL,null,X1,true))cn=[];
+   const cabe=ids=>fitC([...cn,...ids],q,PL,null,X1,true);S1.X1=X1;
    const L=CORE.filter(m=>vz(m)&&!S(st,m.id)&&!prog.has(m.id)&&canC(st,m,prog)&&!(e.k==='c1'?C2O:C1O).has(m.id)&&!(e.k==='c2'&&AN.has(m.id))&&!libre(m.id,e.id)).map(m=>m.id);
    const pendO=pend.filter(x=>x.o).reduce((a,x)=>a+x.o,0),oN=canC(st,by.MO)?Math.ceil(Math.max(0,need()-opt-pendO)/3):0;
    for(let i=0;i<oN;i++)L.push('OPT');
@@ -701,11 +743,11 @@ function sim(over){const AU=(P.plans[SPI<0?P.pi:SPI]||{}).auto;PSD=AU!=null?P.pl
    const md=cfg.md!=null?cfg.md:1;S1.md=md;
    const N=S1.cont.length+L.length,T=N<=2?N:N===3?[2,3,3][md]:N===4?[2,3,4][md]:N===5?[3,4,5][md]:[3,4,N][md];
    const n=Math.min(Math.max(0,T-S1.cont.length),L.length);S1.n=n;
-   const base=[];for(const c of L){if(base.length>=n)break;if(c==='OPT'||fit([...S1.cont,...base,c],e.k==='c1'?'1':'2').ok)base.push(c)}S1.opts=base.length?[base]:[];
+   const base=[];for(const c of L){if(base.length>=n)break;if(cabe([...base,c]))base.push(c)}S1.opts=base.length?[base]:[];
    const isA=x=>AN.has(x);
    const restL=[...L];base.forEach(c=>{const i=restL.indexOf(c);if(i>=0)restL.splice(i,1)});
-   for(const rep of restL){if(S1.opts.length>=3||!base.length)break;let o;
-    for(let j=base.length-1;j>=0;j--){if(base[j]===rep||isA(base[j])!==isA(rep))continue;const t=[...base];t[j]=rep;if(fit([...S1.cont,...t],e.k==='c1'?'1':'2').ok){o=t;break}}if(!o)continue;const key=[...o].sort().join();if(!S1.opts.some(x=>[...x].sort().join()===key))S1.opts.push(o)}
+   if(!QK)for(const rep of restL){if(S1.opts.length>=3||!base.length)break;let o;
+    for(let j=base.length-1;j>=0;j--){if(base[j]===rep||isA(base[j])!==isA(rep))continue;const t=[...base];t[j]=rep;if(cabe(t)){o=t;break}}if(!o)continue;const key=[...o].sort().join();if(!S1.opts.some(x=>[...x].sort().join()===key))S1.opts.push(o)}
    let ch=S1.opts[cfg.o|0]||S1.opts[0]||[];
    if(cfg.c){const pool=[...L],v=[];cfg.c.forEach(id=>{let i=pool.indexOf(id);if(i<0&&oAv(id,e,st,taken)){i=pool.indexOf('OPT');if(isAnO(id)&&pool.filter(x=>x==='OPT').length<2)i=-1}if(i>=0){v.push(id);pool.splice(i,1);if(isAnO(id)){const i2=pool.indexOf('OPT');if(i2>=0)pool.splice(i2,1)}}});const so=a=>[...a].sort().join();if(so(v)!==so(ch)){ch=v;S1.custom=1}}
    // el modo siempre refleja la cantidad que quedó: si la edición se sale de sus límites, pasa al modo más cercano
@@ -716,8 +758,10 @@ function sim(over){const AU=(P.plans[SPI<0?P.pi:SPI]||{}).auto;PSD=AU!=null?P.pl
     if(id==='OPT'){pend.push({at:e.k==='c1'?e.y+'f7':e.y+'f12',o:3,d:e.k==='c1'?D(e.y,7,3):e.r[1]});return}
     const m=by[id],an=AN.has(id);prog.add(id);pend.push({at:an||e.k==='c2'?e.y+'f12':e.y+'f7',id,d:an||e.k==='c2'?e.r[1]:D(e.y,7,3)})});
   }
-  if(e.k!=='f'&&!S1.cur.length){const cnt={};CORE.forEach(m=>{if(!vz(m)||S(st,m.id)||prog.has(m.id))return;m.f.forEach(i=>{if(S(st,i)!==2)cnt[i]=(cnt[i]||0)+1});if(m.cb)CORE.forEach(x=>{if(x.y===m.cb&&S(st,x.id)!==2)cnt[x.id]=(cnt[x.id]||0)+1})});S1.blk=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).slice(0,3);S1.cbc=Object.keys(cnt).some(i=>by[i]&&by[i].y==='1')}
-  if(e.k!=='f'&&e.k!=='v')S1.fit=fit([...S1.cont,...S1.cur],e.k==='c1'?'1':'2',cfg.sl);
+  if(!QK&&e.k!=='f'&&!S1.cur.length){const cnt={};CORE.forEach(m=>{if(!vz(m)||S(st,m.id)||prog.has(m.id))return;m.f.forEach(i=>{if(S(st,i)!==2)cnt[i]=(cnt[i]||0)+1});if(m.cb)CORE.forEach(x=>{if(x.y===m.cb&&S(st,x.id)!==2)cnt[x.id]=(cnt[x.id]||0)+1})});S1.blk=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).slice(0,3);S1.cbc=Object.keys(cnt).some(i=>by[i]&&by[i].y==='1')}
+  if(e.k!=='f'&&e.k!=='v'){const q=e.k==='c1'?'1':'2',ids=[...S1.cont,...S1.cur],nx=q==='1'&&fitC(ids,q,S1.pool,null,null,true)?{ids,pool:S1.pool,pins:null}:null;
+   if(q==='1')C1S={y:e.y,x:nx,s:S1,sl:cfg.sl,ids};
+   if(!QK){const X=S1.X1?{...S1.X1,pins:C1S.sl}:null;S1.ft=(L,p)=>{let f=fitC(L,q,S1.pool,p,X);if(!f.ok&&X&&!f.pr.length)f=fitC(L,q,S1.pool,p,null);return f};S1.fit=S1.ft(ids,cfg.sl);if(S1.fit.c1&&C1S.s.fit&&C1S.s.fit.ok)C1S.s.fit=S1.fit.c1}}
   steps.push(S1);
  }
  steps.forEach((S,i)=>{S.after=S.e.k==='f'?[]:steps.slice(i+1).filter(x=>x.e.k==='f'&&x.e.r[0]<new Date(S.e.y,11,1))});
@@ -764,7 +808,7 @@ function chartPlans(inf,only){if(only==null&&P.plans.length<2)return '';TIPS.len
  const ys=[...new Set(per.flatMap(m=>Object.keys(m).map(Number)))].sort((a,b)=>a-b);if(ys.length<2)return '';
  const mx=Math.max(1,...per.flatMap(m=>Object.values(m)));const W=340,H=cm?182:170,l=28,r=12,t=14,bt=cm?40:26;
  const X=i=>l+(W-l-r)*i/(ys.length-1),Y=v=>t+(H-t-bt)*(1-v/mx);
- const upTo=(k,m)=>inf[k].r.end?ys.filter(y=>y<=Math.max(...Object.keys(m).map(Number))):ys;
+ const upTo=(k,m)=>{const u=Math.max(...Object.keys(m).filter(y=>m[y]>0).map(Number)),i=ys.indexOf(u);return ys.slice(0,i+(inf[k].r.end?1:2))};
  const path=(m,ys)=>{const p=ys.map((y,i)=>[X(i),Y(m[y]||0)]);if(!p.length)return '';let d=`M${p[0][0]},${p[0][1]}`;for(let i=0;i<p.length-1;i++){const p0=p[i-1]||p[i],p1=p[i],p2=p[i+1],p3=p[i+2]||p2;const lo=Math.min(p1[1],p2[1]),hi=Math.max(p1[1],p2[1]),c=v=>Math.max(lo,Math.min(hi,v));d+=` C${p1[0]+(p2[0]-p0[0])/6},${c(p1[1]+(p2[1]-p0[1])/6)} ${p2[0]-(p3[0]-p1[0])/6},${c(p2[1]-(p3[1]-p1[1])/6)} ${p2[0]},${p2[1]}`}return d};
  const lab=y=>cm?Math.floor(y/3)+' '+['verano','1º cuatri','2º cuatri'][y%3]:y;
  const grid=[0,Math.round(mx/2),mx].filter((v,i,a)=>a.indexOf(v)===i).map(v=>`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/><text x="${l-6}" y="${Y(v)+4}" class="ax" text-anchor="end">${v}</text>`).join('');
@@ -789,16 +833,16 @@ let CALIN=null,CALSW=false,EDIT=null,ANIM='',CHO=false,FXO=false,CALO=false,SNAP
 const TRN={m:'Mañana',t:'Tarde',n:'Noche'},DCOL=['lu','ma','mi','ju','vi','sa'],DAB={lu:'Lu',ma:'Ma',mi:'Mi',ju:'Ju',vi:'Vi',sa:'Sá'},VDL={L:'lu',M:'ma',X:'mi',J:'ju',V:'vi'};
 // Cuadrito de días y horarios del período, con lo que hay cargado hasta ahora.
 function calTab(s,big){const e=s.e,ids=[...(s.cont||[]),...s.cur],pins=(P.pl[e.id]||{}).sl||{};if(!ids.length)return '<p class="calno">Todavía no hay materias en este período.</p>';
- const cell={},no=[],q=e.k==='c1'?'1':'2';const put=(d,t,v)=>{const k=d+t;(cell[k]=cell[k]||[]).push(v)};let pv=null;
+ const cell={},no=[],onl=[],q=e.k==='c1'?'1':'2';const put=(d,t,v)=>{const k=d+t;(cell[k]=cell[k]||[]).push(v)};let pv=null;
  if(e.k==='v'){ids.forEach(id=>{const d=id.startsWith('o:')?((VERO.find(o=>'o:'+o.id===id)||{}).d||[])[0]:VER[id];if(!d){no.push(id);return}[...d].forEach(c=>put(VDL[c],'n',{id}))})}
- else{const f=fit(ids,q,pins),A={};(f.asg||[]).forEach(([id,sl])=>A[id]=sl);
-  ids.forEach(id=>{const op=slotsOf(id,q)||[];const sl=A[id]||(pins[id]!=null&&op[pins[id]])||op[0];if(!sl||id==='OPT'||id==='OPTA'){no.push(id);return}sl.forEach(x=>put(x.slice(0,2),x[2],{id,pin:pins[id]!=null}));
-   if(big&&CSEL===id){const cur=sl.join();op.forEach((o,i)=>{if(o.join()!==cur)o.forEach(x=>put(x.slice(0,2),x[2],{id,alt:i}))});pv=op.length>1}})}
+ else{const f=s.fit||{},A={};(f.asg||[]).forEach(([id,sl])=>A[id]=sl);
+  ids.forEach(id=>{const op=slotsOf(id,q)||[];const sl=A[id]||((optsOf(id,q)||[]).find(o=>o.k===pins[id])||{})[q]||op[0];if(!sl||id==='OPT'||id==='OPTA'){no.push(id);return}if(!sl.length)onl.push(id);const pn=(optsOf(id,q)||[]).some(o=>o.k===pins[id]);sl.forEach(x=>tk(x).t.forEach(t=>put(tk(x).d,t,{id,pin:pn})));
+   if(big&&CSEL===id){const cur=sl.join();op.forEach((o,i)=>{if(o.join()!==cur)o.forEach(x=>tk(x).t.forEach(t=>put(tk(x).d,t,{id,alt:i})))});pv=op.length>1}})}
  const rows=e.k==='v'?['n']:['m','t','n'],days=DCOL.filter(d=>d!=='sa'||rows.some(t=>cell['sa'+t]));
  const rl=t=>e.k==='v'?'18 a 23 h':TRN[t];
  const chip=v=>{const c=(isAn(v.id)?'a':'')+(v.alt!=null?' alt':'')+(big&&CSEL===v.id&&v.alt==null?' sel':'')+(v.pin?' pin':'');const at=!big||e.k==='v'?'':v.alt!=null?` data-cp="${esc(v.id)}|${v.alt}" role="button" tabindex="0"`:` data-cs="${esc(v.id)}" role="button" tabindex="0"`;return `<span class="${c}"${at}>${esc(lab(v.id))}</span>`};
  const hint=big&&e.k!=='v'?`<p class="calno">${CSEL?(pv?'Tocá un lugar punteado para mover '+esc(lab(CSEL))+' a ese turno.':esc(lab(CSEL))+' no tiene otro turno cargado.'):'Tocá una materia para ver en qué otros turnos se dicta.'}</p>`:'';
- const tb=`<table class="calt"><thead><tr><th class="tl"></th>${days.map(d=>`<th>${DAB[d]}</th>`).join('')}</tr></thead><tbody>${rows.map(t=>`<tr><th class="tl">${rl(t)}</th>${days.map(d=>{const L=cell[d+t]||[],n=L.filter(v=>v.alt==null).length;return `<td class="${n>1?'dbl':''}">${L.map(chip).join('')}</td>`}).join('')}</tr>`).join('')}</tbody></table>${ids.some(i=>i==='EO1'||i==='EO2')?'<p class="calno" style="color:#e5484d">Electiva orientada: si elegís Diseño de la Información o Diseño de Interfases Digitales, el horario queda pendiente.</p>':''}${no.length?`<p class="calno">Sin horario cargado: ${no.map(id=>esc(id==='OPT'||id==='OPTA'?'optativa sin elegir':lab(id))).join(', ')}</p>`:''}`;
+ const tb=`<table class="calt"><thead><tr><th class="tl"></th>${days.map(d=>`<th>${DAB[d]}</th>`).join('')}</tr></thead><tbody>${rows.map(t=>`<tr><th class="tl">${rl(t)}</th>${days.map(d=>{const L=cell[d+t]||[],n=L.filter(v=>v.alt==null).length;return `<td class="${n>1&&!(s.fit&&s.fit.ok)?'dbl':''}">${L.map(chip).join('')}</td>`}).join('')}</tr>`).join('')}</tbody></table>${onl.length?`<p class="calno">Online: ${onl.map(id=>esc(lab(id))).join(', ')}</p>`:''}${ids.some(i=>i==='EO1'||i==='EO2')?'<p class="calno" style="color:#e5484d">Electiva orientada: si elegís Diseño de la Información o Diseño de Interfases Digitales, el horario queda pendiente.</p>':''}${no.length?`<p class="calno">Sin horario cargado: ${no.map(id=>esc(id==='OPT'||id==='OPTA'?'optativa sin elegir':lab(id))).join(', ')}</p>`:''}`;
  return big?`<div class="cbt">${tb}</div><div class="cbx">${hint}${e.k!=='v'?'<p class="calno">Mañana 8:30 a 12:30 · tarde 14 a 18 · noche 19 a 23 h</p>':''}</div>`:tb}
 function groupsOf(r){const G={},O=[];let cur=null,pre=[];r.steps.forEach(s=>{if(s.e.k==='f'){if(cur)G[cur].push(s);else pre.push(s)}else{cur=s.e.id;G[cur]=[];O.push(s)}});if(O[0])G[O[0].e.id]=[...pre,...G[O[0].e.id]];return {G,O}}
 const YL={v:'Verano',c1:'1º cuatri',c2:'2º cuatri'};
@@ -865,7 +909,7 @@ function wins(f,ro){if(!f||!f.length)return '';
   const ch=s.ren.map(id=>{const u=unlocks(s.stB,id,2);return ro?`<span class="ch">${circ(id,'',22)}<span class="l">final</span></span>`:`<button class="ch" data-fw="${e.id}|${id}" aria-label="${esc(NM[id])}, quitar">${circ(id,'',22)}<span class="l">${u.length?'<b>destraba '+u.length+'</b>':'final'}</span></button>`}).join('')+(!ro&&s.rest.length?plus(`data-fa="${e.id}"`,'Sumar un final'):'');
   const v=s.venc.length?`<div class="vence">Pasaron más de 3 años desde que cursaste ${esc(s.venc.map(i=>NM[i]).join(', '))}: vas a tener que pedir prórroga.</div>`:'';
   return ch||v?`<div class="win"><div class="wt">Finales de ${e.t.replace('Finales de ','')} <span>${frE(e,...e.r)}</span></div>${ch?`<div class="chips">${ch}</div>`:''}${v}</div>`:''}).join('');return inner?`<div class="wins">${inner}</div>`:''}
-const fitTxt=f=>!f.ok?(f.pr.length?'se superponen: '+f.pr.map(p=>nm(p[0])+' y '+nm(p[1])).join(', ')+' van el mismo día y turno en todas sus cátedras':'se superponen: no hay combinación de cátedras sin choque de días y turnos'):'doble turno: vas a tener que cursar dos turnos el '+f.dd.map(d=>DAYN[d]).join(' y el ');
+const fitTxt=f=>!f.ok?(f.pr.length?'se superponen: '+f.pr.map(p=>nm(p[0])+' y '+nm(p[1])).join(', ')+' se pisan en todos sus horarios':'se superponen: no hay combinación de cátedras sin choque de horarios'):'doble turno: vas a tener que cursar dos turnos el '+f.dd.map(d=>DAYN[d]).join(' y el ');
 const short=id=>id==='OPT'?'cuatri · elegí cuál':id==='OPTA'?'anual · elegí cuál':id.startsWith('o:')?(isAnO(id)?'optativa anual':'optativa'):AN.has(id)?'anual':'';
 const simPlan=i=>i===P.pi?MAIN:simAt(i);
 const simAt=(i,over)=>{stash();const p=P.plans[i],o=[P.pl,P.fn,P.closed];P.pl=p.pl||{};P.fn=p.fn||{};P.closed=p.closed||[];SPI=i;const r=withP(i,()=>{const r=sim(over);r.all=allDone();return r});SPI=-1;[P.pl,P.fn,P.closed]=o;return r};
@@ -895,26 +939,51 @@ function av(){if(!$("av"))return;
 const evSig=P=>{const p=(P.plans||[])[P.act|0]||{};return (p.closed||[]).length?JSON.stringify([P.act|0,p.pl,p.fn,p.closed,p.end,P.upd,P.lib,P.promo]):'sin plan'};
 function evCache(){if(fixed)return;try{const A=Math.min(P.act|0,P.plans.length-1);stash();const cl=A<0?[]:P.plans[A].closed||[];
  const e=cl.length?simPlan(A).steps.filter(x=>(x.cur.length||x.ren.length)&&x.e.insc[0]-today<730*864e5).map(x=>({d:+x.e.insc[0],u:+x.e.insc[1],...(x.e.est?{est:1}:{}),t:x.e.t,w:evTxt(x)})):events(today.getFullYear()-1).filter(x=>x.insc[1]>=today&&x.insc[0]-today<365*864e5).map(x=>({d:+x.insc[0],u:+x.insc[1],...(x.est?{est:1}:{}),t:x.t,w:evTxt({e:x,cur:x.k==='f'?[]:[0,0],ren:[0,0]})}));localStorage.setItem(PK.replace('-v1','-ev'),JSON.stringify({s:evSig(P),e}))}catch(_){}}
-function all(){ST.length=0;autoPrep();run();plan();document.body.classList.toggle('ntoff',!(VIEW!=='wiz'&&OPEN<0&&!EDIT&&YEAR===null));{const ba=$('bact');if(ba.innerHTML!==BACT)ba.innerHTML=BACT;const d=$('dock');if(d.innerHTML!==DOCK)d.innerHTML=DOCK;document.body.classList.toggle('hasdock',!!DOCK)}plans();next();av();withP(P.act|0,()=>{if(MAPHREF&&window.__redo!==2&&anyCl())syncOpts();agSnap()});evCache()}
+function all(){ST.length=0;if(autoStale().length&&window.__redo!==2){if(!LOAD)load(all);return}autoPrep();run();plan();document.body.classList.toggle('ntoff',!(VIEW!=='wiz'&&OPEN<0&&!EDIT&&YEAR===null));{const ba=$('bact');if(ba.innerHTML!==BACT)ba.innerHTML=BACT;const d=$('dock');if(d.innerHTML!==DOCK)d.innerHTML=DOCK;document.body.classList.toggle('hasdock',!!DOCK)}plans();next();av();withP(P.act|0,()=>{if(MAPHREF&&window.__redo!==2&&anyCl())syncOpts();agSnap()});evCache()}
 // ---------- planes automáticos ----------
 // Se recalculan cuando cambia el avance del que parten (plan activo o, si no hay, el mapa) o empieza otro período.
+let QK=false,EVQ=null; // búsqueda rápida: sin opciones ni textos
 const gT=r=>r.grad?+r.grad:r.all?0:9e15,sumT=r=>r.steps.reduce((a,s)=>a+s.cur.length*(+s.e.r[0]/864e5),0),NSD=100;
 const h32=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)};
-function autoPrep(){let ch=false;P.plans.forEach((p,i)=>{if(!isAu(p)||window.__redo&&i!==(P.act|0))return; // de paso desde el menú, solo el activo
-  const sg=withP(i,()=>h32(JSON.stringify([3,Object.keys(P.st).sort().filter(k=>P.st[k]).map(k=>k+P.st[k]),P.coh,P.opt,P.ok,P.promo,P.lib,(events(today.getFullYear()-1).find(e=>e.insc[1]>=today)||{}).id,agCur().map(g=>[g.key,g.it.map(x=>x.id)])])));
-  if(p.sg===sg)return;ch=true;stash();p.sg=sg;const pl=p.pl||{},hold={};Object.keys(pl).forEach(k=>{if(pl[k].c){hold[k]=pl[k].c;delete pl[k].c}});
-  // La semilla anterior queda salvo que otra reciba antes: así el plan no cambia sin motivo.
-  const s0=p.sd|0,run1=s=>{p.sd=s;const r=simAt(i);return {s,g:gT(r),t:sumT(r)}};let b=run1(s0);const first=p.sd0==null;p.sd0=1;
-  for(let s=0;s<NSD;s++){if(s===s0)continue;const r=run1(s);if(r.g<b.g||(first||b.s!==s0)&&r.g===b.g&&r.t<b.t)b=r}
-  p.sd=b.s;Object.keys(hold).forEach(k=>pl[k].c=hold[k]);swKeep(i)});
- if(ch&&!fixed){if(AGOK)save();else AGD=true}}
+const NS=[1000,100,100];
+const autoSig=i=>withP(i,()=>h32(JSON.stringify([5,Object.keys(P.st).sort().filter(k=>P.st[k]).map(k=>k+P.st[k]),P.coh,P.opt,P.ok,P.promo,P.lib,(events(today.getFullYear()-1).find(e=>e.insc[1]>=today)||{}).id,agCur().map(g=>[g.key,g.it.map(x=>x.id)])])));
+const autoStale=()=>P.plans.map((p,i)=>i).filter(i=>isAu(P.plans[i])&&P.plans[i].bg!==autoSig(i));
+// Búsqueda de a tramos (generador): la semilla anterior queda salvo que otra reciba antes, así el plan no cambia sin motivo.
+function* autoCalc(i,N){const p=P.plans[i],sg=autoSig(i),s0=p.sd|0,first=p.sd0==null;
+ const run1=s=>{stash();const pl=p.pl||{},hold={},b4=p.sd;Object.keys(pl).forEach(k=>{if(pl[k].c){hold[k]=pl[k].c;delete pl[k].c}});QK=true;p.sd=s;try{const r=simAt(i);return {s,g:gT(r),t:sumT(r)}}finally{QK=false;p.sd=b4;Object.keys(hold).forEach(k=>pl[k].c=hold[k])}};
+ let b=run1(s0);yield;for(let s=0;s<N;s++){if(s===s0)continue;const r=run1(s);if(r.g<b.g||(first||b.s!==s0)&&r.g===b.g&&r.t<b.t)b=r;yield}
+ p.sd=b.s;p.sd0=1;p.sg=sg;swKeep(i);return sg}
+// Al pasar oculto desde el menú solo hace falta el activo, y rápido.
+function autoPrep(){if(window.__redo!==2)return;const i=P.act|0,p=P.plans[i];if(!isAu(p)||p.sg===autoSig(i))return;for(const _ of autoCalc(i,60));AGD=true}
+// Pantalla de carga: nueve círculos (el logo) que cambian de lugar mientras se prueban formas de cursar y se pintan a medida que avanza.
+let LOAD=null;const LCOL=['b','b','o','b','o','','o','',''],LORD=[0,4,2,6,1,3,5,7,8];
+function load(done){const red=RMO(),el=document.createElement('div');el.id='carga';el.setAttribute('role','status');if(document.readyState!=='loading')el.className='sv';
+ el.innerHTML=`<div class="cgc"><div class="cgg" aria-hidden="true">${LCOL.map((c,i)=>`<i class="${c}" data-g="${i}"><b></b></i>`).join('')}</div><p class="cgt">Armando tus planes</p><p class="cgs">Buscando la forma más eficiente de cursar</p></div>`;
+ document.body.appendChild(el);document.documentElement.style.visibility='';if(window.__rf){clearTimeout(window.__rf);window.__rf=setTimeout(()=>location.replace(MAPHREF||'index.html'),60000)}
+ const I=[...el.querySelectorAll('i')],pos=I.map((_,i)=>i),put=()=>I.forEach((x,i)=>x.style.transform=`translate(${pos[i]%3*100}%,${Math.floor(pos[i]/3)*100}%)`);put();
+ requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')));
+ EVQ=null;const t0=performance.now(),L=autoStale(),tot=L.reduce((a,i)=>a+NS[P.plans[i].auto],0);let n=0,k=0,gen=null,sw=t0+350,lit=0;LOAD=el;
+ const paint=f=>{const q=Math.min(6,Math.floor(f*6.999)),O=LORD.filter(i=>LCOL[i]);for(;lit<q;lit++)I[O[lit]].classList.add('p')};
+ const swap=()=>{if(red)return;const a=Math.floor(Math.random()*9),x=pos[a]%3,y=Math.floor(pos[a]/3),ne=pos.map((p,i)=>i).filter(i=>Math.abs(pos[i]%3-x)+Math.abs(Math.floor(pos[i]/3)-y)===1),b=ne[Math.floor(Math.random()*ne.length)];[pos[a],pos[b]]=[pos[b],pos[a]];put()};
+ const step=()=>{const now=performance.now();if(now>sw){swap();sw=now+430}
+  while(k<L.length&&performance.now()-now<40){const i=L[k];if(!gen)gen=autoCalc(i,NS[P.plans[i].auto]);const r=gen.next();n++;if(r.done){P.plans[i].bg=r.value;gen=null;k++}}
+  // nunca menos de un segundo: si termina enseguida, la animación igual se llega a ver
+  const f=Math.min(n/tot,(now-t0)/1000);paint(k<L.length?Math.min(f,.99):f);
+  if(k<L.length||now-t0<1000){setTimeout(step,k<L.length?0:30);return}
+  if(!fixed){if(AGOK)save();else AGD=true}
+  // cada círculo vuelve a su lugar: queda armado el logo
+  pos.forEach((_,i)=>pos[i]=i);put();paint(1);
+  setTimeout(()=>{if(!window.__redo){done();el.classList.add('sv','out')}el.classList.remove('on');setTimeout(()=>{LOAD=null;if(window.__redo)done();else el.remove();RDY.splice(0).forEach(f=>f())},red?0:300)},red?200:560)};
+ setTimeout(step,60)}
+// Lo que necesita los planes ya calculados.
+const RDY=[],ready=f=>LOAD?RDY.push(f):f();
 // Un cambio hecho a mano queda mientras siga siendo igual de eficiente: misma cantidad, mismo tipo de materias y sin atrasar el egreso.
 const sameKind=(a,b)=>a.length===b.length&&a.filter(isAn).length===b.filter(isAn).length;
 function swKeep(i){stash();const p=P.plans[i],pl=p.pl||{};if(!Object.keys(pl).some(k=>pl[k].c))return;const ord=simAt(i).steps.map(s=>s.e.id),hold={};
  Object.keys(pl).forEach(k=>{if(pl[k].c){if(ord.includes(k))hold[k]=pl[k].c;delete pl[k].c}});
- ord.filter(k=>hold[k]).forEach(k=>{const a=simAt(i),f=r=>(r.steps.find(s=>s.e.id===k)||{cur:[]}).cur;pl[k].c=hold[k];const b=simAt(i);if(gT(b)>gT(a)||!sameKind(f(a),f(b))||!hold[k].every(x=>f(b).includes(x)))delete pl[k].c})}
+ ord.filter(k=>hold[k]).forEach(k=>{const a=simAt(i),f=r=>(r.steps.find(s=>s.e.id===k)||{cur:[]}).cur;pl[k].c=hold[k];const b=simAt(i);const sb=b.steps.find(s=>s.e.id===k);if(gT(b)>gT(a)||sb&&sb.fit&&!sb.fit.ok||!sameKind(f(a),f(b))||!hold[k].every(x=>f(b).includes(x)))delete pl[k].c})}
 // ¿Cambiar la materia j del período por x es igual de eficiente?
-function swEq(pid,cur,j,x){const nc=[...cur];nc[j]=x;const r=sim({id:pid,c:{c:nc}}),s=r.steps.find(s=>s.e.id===pid);r.all=MAIN.all;return !!s&&sameKind(s.cur,cur)&&s.cur.includes(x)&&gT(r)<=gT(MAIN)}
+function swEq(pid,cur,j,x){const nc=[...cur];nc[j]=x;const r=sim({id:pid,c:{c:nc}}),s=r.steps.find(s=>s.e.id===pid);r.all=MAIN.all;return !!s&&(!s.fit||s.fit.ok)&&sameKind(s.cur,cur)&&s.cur.includes(x)&&gT(r)<=gT(MAIN)}
 // Al activar un plan propio, lo que ya está en curso sale de ese plan y no del anterior. Un automático sigue desde lo que estés cursando.
 function agOwn(){const p=P.plans[P.act|0];if(fixed||!p||isAu(p))return;const T=today;try{P.ag=[];today=D(T.getFullYear(),1,1);useProg();run();agSnap()}finally{today=T}P.ag=(P.ag||[]).filter(g=>g.ie<+T&&g.end>=+T);run()}
 // ---------- agenda para la pantalla de actualización ----------
@@ -957,6 +1026,8 @@ function redo(){if(!P.redo)return;const A=Math.min(P.act|0,P.plans.length-1);if(
  Object.keys(p.fn||{}).forEach(k=>{if(fut(k))delete p.fn[k]});delete P.redo;AGD=true;
  // Si el plan estaba terminado, sigue terminado: las etapas que se agregan al recalcular quedan guardadas y se pueden editar.
  if(P.agd){run();const cl=p.closed=p.closed||[];groupsOf(simPlan(A)).O.forEach(s=>{if(!cl.includes(s.e.id))cl.push(s.e.id)});if(A===P.pi)P.closed=cl}}
+// Las cátedras fijadas antes se guardaban por número de opción de la lista vieja: se pasan a la clave del horario.
+P.plans.forEach(p=>Object.entries(p.pl||{}).forEach(([k,c])=>{if(c.sl)Object.keys(c.sl).forEach(id=>{const v=c.sl[id];if(typeof v!=='number')return;const q=k.endsWith('c2')?'2':'1',w=((HOR0[id]||{})[q]||[])[v],o=w&&(optsOf(id,q)||[]).find(o=>o[q].map(x=>tk(x).d+tk(x).h).sort().join()===w);if(o)c.sl[id]=o.k;else delete c.sl[id]})}));
 redo();
 // Al abrir el plan ya se vio el cambio: se saca el aviso del menú. Si se vino desde el aviso, se abre directo el plan activo.
 let AVP=null;try{const v=sessionStorage.getItem('arq-plan-open')||'',m=P.av&&P.av.m&&/^m\d+$/.test(v)&&P.av.m[+v.slice(1)];if(m){AVP=m.p;P.av.i=P.av.i.filter(x=>!m.ids.includes(x.id));AGD=true}else if(P.av&&!window.__redo){delete P.av;AGD=true}}catch(e){}
@@ -1034,7 +1105,7 @@ function swapSheet(k){const {s,id,j,pid}=ST[k],e=s.e,cur=s.cur;let alts;
  const why=id==='OPTA'?'Una optativa anual sin especificar (120 h): ocupa 2 lugares y sigue en el 2º cuatrimestre. Cuando llegue la inscripción te pide elegir cuál.':id==='OPT'?'Te faltan optativas para llegar a las 180 h. Elegí cuál: una optativa suma 60 h y un seminario 20 h (es un módulo de 5 semanas).':id.startsWith('o:')?(e.k==='v'?'Es una optativa que se dicta en verano.':isAnO(id)?'Optativa anual (120 h): ocupa 2 de tus lugares de optativas y sigue en el 2º cuatrimestre.':((OPT_EX.find(o=>o.id===id.slice(2))||{}).s?'Seminario de 20 h (un módulo de 5 semanas).':'Optativa cuatrimestral (60 h).')):(u.length?'Destraba '+list(u)+'. ':'')+`Dependen de ella ${desc(id).size} materias.${e.k==='v'?' En verano: '+days(VER[id])+', de 18 a 23 h.':''}`;
  const why2=why+npw;
  const oL=e.k!=='v'&&(id==='OPT'||id==='OPTA'||id.startsWith('o:'));
- const rows=alts.map(x=>{const nc=[...cur];nc[j]=x;return `<button class="alt" data-alt="${esc(x)}">${circ(x,cls(x),20,npS(s,x))}<span><b>${esc(x==='OPT'?'Cuatrimestral':x==='OPTA'?'Anual':nm(x))}</b>${!npS(s,x)?'':'<span class="npt">no se puede promocionar</span>'}${(()=>{if(e.k==='v')return '';const f=fit([...s.cont,...nc],e.k==='c1'?'1':'2');return !f.ok?'<span class="npt">se superpone</span>':f.dob?'<span class="npt">doble turno</span>':''})()}${oL?(x==='OPT'||x==='OPTA'?'':`<span class="same">${isAnO(x)?'anual · 120 h · ocupa 2 lugares':(OPT_EX.find(o=>'o:'+o.id===x)||{}).s?'seminario · 20 h':'cuatrimestral · 60 h'}</span>`):effect({id:pid,c:{c:nc}})}</span></button>`}).join('');
+ const rows=alts.map(x=>{const nc=[...cur];nc[j]=x;return `<button class="alt" data-alt="${esc(x)}">${circ(x,cls(x),20,npS(s,x))}<span><b>${esc(x==='OPT'?'Cuatrimestral':x==='OPTA'?'Anual':nm(x))}</b>${!npS(s,x)?'':'<span class="npt">no se puede promocionar</span>'}${(()=>{if(e.k==='v')return '';const f=s.ft([...s.cont,...nc]);return !f.ok?'<span class="npt">se superpone</span>':f.dob?'<span class="npt">doble turno</span>':''})()}${oL?(x==='OPT'||x==='OPTA'?'':`<span class="same">${isAnO(x)?'anual · 120 h · ocupa 2 lugares':(OPT_EX.find(o=>'o:'+o.id===x)||{}).s?'seminario · 20 h':'cuatrimestral · 60 h'}</span>`):effect({id:pid,c:{c:nc}})}</span></button>`}).join('');
  const nc=cur.filter((_,i)=>i!==j);
  const sac=`<button class="alt" data-alt=""><span class="xx">−</span><span><b>Sacarla sin reemplazo</b>${effect({id:pid,c:{c:nc}})}</span></button>`;
  openSh(`<h3 id="sht">${esc(nm(id))}</h3><p class="a">${esc(why2)}</p>${(id==='EO1'||id==='EO2'?'<p class="npt">Elegir horario: pendiente si elegís Diseño de la Información o Diseño de Interfases Digitales (hoy no tienen cátedra).</p>':'')}<p class="why"><b>${id==='OPT'?'Elegí la optativa':'Cambiarla por'}</b></p>${oL&&!AUW?sac:''}${rows||`<p class="empty">${AUW?'No hay otra materia igual de eficiente para este período.':'No hay otra opción disponible para este período.'}</p>`}${oL||AUW?'':sac}`)}
@@ -1199,7 +1270,7 @@ document.addEventListener('click',ev=>{const t=ev.target;
  const cbb=t.closest('[data-cbig]');if(cbb){calOpen(cbb.dataset.cbig);return}
  if(t.closest('[data-csmall]')){calClose();return}
  const cs=t.closest('[data-cs]');if(cs&&CALBIG){CSEL=CSEL===cs.dataset.cs?null:cs.dataset.cs;calFill();return}
- const cp=t.closest('[data-cp]');if(cp&&CALBIG){const [id,i]=cp.dataset.cp.split('|'),c=P.pl[CALBIG]||{},s0=PS[CALBIG],q=s0.e.k==='c1'?'1':'2',ids=[...(s0.cont||[]),...s0.cur],old=c.sl||{},f=fit(ids,q,old),A={};(f.asg||[]).forEach(([x,sl])=>A[x]=sl);const fr={};ids.forEach(x=>{const op=slotsOf(x,q)||[];const sl=A[x]||(old[x]!=null&&op[old[x]])||op[0];const k=sl?op.findIndex(o=>o.join()===sl.join()):-1;if(k>=0)fr[x]=k});P.pl[CALBIG]={...c,sl:{...fr,[id]:+i}};save();all();const sm=document.querySelector(`[data-calw="${CALBIG}"]`);if(sm)sm.style.visibility='hidden';calFill();return}
+ const cp=t.closest('[data-cp]');if(cp&&CALBIG){const [id,i]=cp.dataset.cp.split('|'),c=P.pl[CALBIG]||{},s0=PS[CALBIG],q=s0.e.k==='c1'?'1':'2',ids=[...(s0.cont||[]),...s0.cur],old=c.sl||{},f=s0.fit||{},A={};(f.asg||[]).forEach(([x,sl])=>A[x]=sl);const fr={};ids.forEach(x=>{const op=slotsOf(x,q)||[];const O=optsOf(x,q)||[],sl=A[x]||(O.find(o=>o.k===old[x])||{})[q]||op[0],k=sl?O.find(o=>o.k===old[x]&&o[q].join()===sl.join())||O.find(o=>o[q].join()===sl.join()):null;if(k)fr[x]=k.k});P.pl[CALBIG]={...c,sl:{...fr,[id]:optsOf(id,q)[+i].k}};{const N=P.pl[CALBIG],solo={[id]:N.sl[id]};if(!s0.ft(ids,N.sl).ok){if(s0.ft(ids,solo).ok){Object.keys(fr).forEach(x=>{if(x!==id&&s0.ft(ids,{...solo,[x]:fr[x]}).ok)solo[x]=fr[x]});const g=s0.ft(ids,solo);N.sl=solo;g.asg.forEach(([x,s])=>{const o=(optsOf(x,q)||[]).find(o=>o[q].join()===s.join());if(o&&x!==id)N.sl[x]=o.k})}}}{const sb=s0.e.y+(q==='1'?'c2':'c1'),o=P.pl[sb];if(o&&o.sl)ids.forEach(x=>{if(isAn(x)&&o.sl[x]!=null)o.sl[x]=P.pl[CALBIG].sl[x]})}save();all();const sm=document.querySelector(`[data-calw="${CALBIG}"]`);if(sm)sm.style.visibility='hidden';calFill();return}
  const fxb=t.closest('[data-fx]');if(fxb){FXO=!FXO;fxb.closest('.fx').classList.toggle('open',FXO);fxb.setAttribute('aria-expanded',FXO);return}
  const cht=t.closest('[data-cht]');if(cht){CHO=!CHO;const lc=cht.closest('.lc');lc.classList.toggle('open',CHO);cht.setAttribute('aria-expanded',CHO);hideTip();return}
  const pi=t.closest('[data-pi]');if(pi){flipOpen(+pi.dataset.pi);return}
@@ -1226,7 +1297,7 @@ if(!P.src)$('av').open=true;
 if(MAPHREF){const b=$('back');b.href=MAPHREF;b.hidden=false;$('av').remove()}
 all();
 // Si solo vino a recalcular después de una actualización, sigue al menú, donde está el aviso.
-if(window.__redo){try{if(window.__redo===true)sessionStorage.setItem('arq-fwd','1')}catch(e){}if(window.__redo===true)save();location.replace(MAPHREF)}
+if(window.__redo)ready(()=>{try{if(window.__redo===true)sessionStorage.setItem('arq-fwd','1')}catch(e){}if(window.__redo===true)save();location.replace(MAPHREF)});
 }
 </script>
 <script>window.__home='dg.html'</script><script>
