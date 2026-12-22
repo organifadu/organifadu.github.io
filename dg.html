@@ -140,7 +140,7 @@ document.querySelectorAll('a.go').forEach(a=>a.addEventListener('click',e=>{e.pr
 addEventListener('pageshow',e=>{if(e.persisted){const m=document.querySelector('main');m.style.transition='none';m.style.transform='';m.style.opacity=''}});
 try{if(!window.__VTIN&&sessionStorage.getItem('arq-back')){sessionStorage.removeItem('arq-back');const mm=document.querySelector('main');mm.style.opacity='0';const fr0=f=>{try{Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,150))]).then(f)}catch(_){f()}};fr0(()=>{if(window.__VTIN)return;mm.style.opacity='';mm.classList.add('inl')})}}catch(e){}
 try{const rj=k=>JSON.parse(localStorage.getItem('dg-'+k)||'null'),m=window.__emap(rj('plan-v1'),rj('correl-sync'),rj('correl-v3'));if(m&&m.st){const v=Object.entries(m.st).filter(([k])=>!k.startsWith('o_')).map(([,x])=>x);const f=v.filter(x=>x===2).length,c=v.filter(x=>x===1).length;if(f||c)document.getElementById('ms').textContent=f+' aprobadas'+(c?' · '+c+' cursadas':'')}}catch(e){}
-try{const p=JSON.parse(localStorage.getItem('dg-plan-v1')||'null');if(p&&p.plans&&p.plans.length){const a=p.plans[p.act|0]||p.plans[0];document.getElementById('ps').textContent=p.plans.length===1?a.n:p.plans.length+' planes · activo: '+a.n}}catch(e){}
+try{const p=JSON.parse(localStorage.getItem('dg-plan-v1')||'null');if(p&&p.plans&&p.plans.length){const a=p.plans[p.act|0];if(a&&(a.closed||[]).length)document.getElementById('ps').textContent='Activo: '+a.n}}catch(e){}
 </script>
 <script>
 // Avisos debajo de los botones: el plan cambió después de una actualización, o falta elegir una optativa.
