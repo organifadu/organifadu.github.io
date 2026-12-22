@@ -9,7 +9,7 @@ window.__VT=false;try{if(sessionStorage.getItem('arq-fwd'))document.documentElem
 </script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Foro de cátedras</title>
+<title>Reseñas de cátedras</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -96,12 +96,17 @@ const fecha=d=>d.toLocaleDateString('es-AR',{day:'numeric',month:'short',year:'n
 let D=null,EXT={},DB=null,MOD=false;
 const hayDB=(async()=>{DB=await window.claude.use('foro');if(!DB)throw Error('sin foro');return DB})();hayDB.catch(()=>{});
 
-// ---------- dónde estás: [nivel, materia, turno, cátedra, 'resena'] ----------
+// ---------- dónde estás: [nivel, turno, materia, cátedra, 'resena'] ----------
+// Con TURNO_ANTES=false se elige primero la materia y después el turno.
+const TURNO_ANTES=true,iT=TURNO_ANTES?1:2,iM=TURNO_ANTES?2:1;
 let R=location.hash.slice(1).split('/').slice(1).map(decodeURIComponent);
-const nivel=()=>D.niv.find(n=>n.y===R[0]),mat=()=>nivel()&&nivel().m.find(m=>m[0]===R[1]);
-const cats=()=>Object.entries(D.cat).filter(([,c])=>!c.x&&c.m===R[1]);
+const nivel=()=>D.niv.find(n=>n.y===R[0]),mat=()=>nivel()&&nivel().m.find(m=>m[0]===R[iM]);
+// Cátedras del nivel que cumplen con lo elegido hasta ahora (turno, materia o los dos).
+const cats=()=>Object.entries(D.cat).filter(([,c])=>!c.x&&nivel().m.some(m=>m[0]===c.m)&&(!R[iM]||c.m===R[iM])&&(!R[iT]||c.t===R[iT]));
 const turnos=()=>Object.keys(TUR).filter(t=>cats().some(([,c])=>c.t===t));
-const valida=()=>{if(R[0]&&!nivel())R=[];if(R[1]&&!mat())R.length=1;if(R[2]&&!turnos().includes(R[2]))R.length=2;if(R[3]&&!(D.cat[R[3]]&&!D.cat[R[3]].x&&D.cat[R[3]].m===R[1]))R.length=3};
+const materias=()=>{const h=new Set(cats().map(([,c])=>c.m));return nivel().m.filter(m=>h.has(m[0]))};
+// Si la dirección guardada ya no existe (cambió el año o el orden de los pasos), se queda en el último paso válido.
+const valida=()=>{const Q=R;R=[];for(const [i,v] of Q.entries()){const hay=i===0?D.niv.some(n=>n.y===v):i===iT?turnos().includes(v):i===iM?materias().some(m=>m[0]===v):i===3?cats().some(([k])=>k===v):v==='resena';if(!hay)break;R=[...R,v]}};
 const guardaRuta=()=>{try{history.replaceState(null,'','#'+[CAR,...R].map(encodeURIComponent).join('/'))}catch(e){}};
 const quieto=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const EZ='cubic-bezier(0,0,.2,1)',SCR=[];
@@ -124,13 +129,15 @@ const tur=t=>t==='online'?'Online':'Turno '+TUR[t][0].toLowerCase();
 let vez=0;
 function pinta(){
  const V=++vez,vigente=()=>V===vez;
- if(!R.length){MAIN.innerHTML=cabeza(D.carrera,'Foro de cátedras','Elegí el nivel')+`<div class="ls">${D.niv.map(n=>fila(n.y,n.n,n.m.length===1?'1 materia':n.m.length+' materias')).join('')}</div>`;return}
- const N=nivel();
- if(R.length===1){MAIN.innerHTML=cabeza('Foro de cátedras',N.n,'Elegí la materia')+(N.m.length>12?'<input class="bus" type="search" placeholder="Buscar materia" aria-label="Buscar materia" autocomplete="off">':'')+`<div class="ls">${N.m.map(m=>fila(m[0],m[1],m[2])).join('')}</div>`;return}
- const M=mat();
- if(R.length===2){MAIN.innerHTML=cabeza(N.n,M[1],'Elegí el turno')+`<div class="ls">${turnos().map(t=>{const n=cats().filter(([,c])=>c.t===t).length;return fila(t,TUR[t][0],(TUR[t][1]?TUR[t][1]+' · ':'')+(n===1?'1 cátedra':n+' cátedras'))}).join('')}</div>`;return}
- if(R.length===3){const L=cats().filter(([,c])=>c.t===R[2]).sort((a,b)=>a[1].n.localeCompare(b[1].n,'es'));
-  MAIN.innerHTML=cabeza(M[1],tur(R[2]),M[1]+' · Elegí la cátedra')+`<div class="ls">${L.map(([k,c])=>fila(k,c.n,c.s?'Sede '+c.s:'',`<span class="pt no" data-p="${k}"></span>`)).join('')}</div>`;
+ if(!R.length){MAIN.innerHTML=cabeza(D.carrera,'Reseñas de cátedras','Elegí el nivel')+`<div class="ls">${D.niv.map(n=>fila(n.y,n.n,n.m.length===1?'1 materia':n.m.length+' materias')).join('')}</div>`;return}
+ const N=nivel(),M=mat(),T=R[iT];
+ if(R.length<3){
+  const antes=R.length===1?'Reseñas de cátedras':N.n,titulo=R.length===1?N.n:M?M[1]:tur(T);
+  if(R.length===iT)MAIN.innerHTML=cabeza(antes,titulo,'Elegí el turno')+`<div class="ls">${turnos().map(t=>{const L=cats().filter(([,c])=>c.t===t),n=M?L.length:new Set(L.map(([,c])=>c.m)).size,q=M?'cátedra':'materia';return fila(t,TUR[t][0],(TUR[t][1]?TUR[t][1]+' · ':'')+n+' '+q+(n===1?'':'s'))}).join('')}</div>`;
+  else{const L=materias();MAIN.innerHTML=cabeza(antes,titulo,(T?N.n+' · ':'')+'Elegí la materia')+(L.length>12?'<input class="bus" type="search" placeholder="Buscar materia" aria-label="Buscar materia" autocomplete="off">':'')+`<div class="ls">${L.map(m=>fila(m[0],m[1],m[2])).join('')}</div>`}
+  return}
+ if(R.length===3){const L=cats().sort((a,b)=>a[1].n.localeCompare(b[1].n,'es'));
+  MAIN.innerHTML=cabeza(TURNO_ANTES?tur(T):M[1],M[1],tur(T)+' · Elegí la cátedra')+`<div class="ls">${L.map(([k,c])=>fila(k,c.n,c.s?'Sede '+c.s:'',`<span class="pt no" data-p="${k}"></span>`)).join('')}</div>`;
   L.forEach(async([k])=>{try{const r=await(await hayDB).resumen(k);if(!vigente())return;const e=MAIN.querySelector(`[data-p="${k}"]`);if(r.n){e.className='pt';e.innerHTML=`<b>${num(r.prom)}</b><small>${cuantas(r.n)}</small>`}else e.textContent='Sin reseñas'}catch(e){}});return}
  if(R[4])formulario(vigente);else catedra(vigente)}
 
@@ -138,7 +145,7 @@ function pinta(){
 let MIA=null;
 const puntajes=(n,prom,C)=>`<div class="gr${n?'':' no'}"><b>${n?num(prom):'–'}</b><span>${n?cuantas(n):'sin reseñas'}</span></div><div class="cs">${CATS.map(([k,t])=>`<div class="ca"><span>${t}</span><b>${n?num(C[k]):'–'}</b><i style="--w:${n?C[k]*10:0}%"></i></div>`).join('')}</div>`;
 // Reseñas de otros sitios (foro/externas.json): se muestran con su crédito y el link al original. No tienen puntaje por categoría, así que no entran en el promedio.
-const externa=x=>{let u='';try{const l=new URL(x.url);if(/^https?:$/.test(l.protocol))u=l.href}catch(e){}return `<article class="rs"><div class="rh"><div><b>Reseña de ${esc(x.sitio)}</b><small>${esc([x.autor,x.f&&fecha(new Date(x.f+'T12:00'))].filter(Boolean).join(' · '))}</small></div></div>${x.texto?`<p class="tx">${esc(x.texto)}</p>`:''}${u?`<div class="ra"><a class="ln" style="display:inline-flex;align-items:center" href="${esc(u)}" target="_blank" rel="noopener">Ver en el foro original</a></div>`:''}</article>`};
+const externa=x=>{let u='';try{const l=new URL(x.url);if(/^https?:$/.test(l.protocol))u=l.href}catch(e){}return `<article class="rs"><div class="rh"><div><b>Reseña de ${esc(x.sitio)}</b><small>${esc([x.autor,x.f&&fecha(new Date(x.f+'T12:00'))].filter(Boolean).join(' · '))}</small></div></div>${x.texto?`<p class="tx">${esc(x.texto)}</p>`:''}${u?`<div class="ra"><a class="ln" style="display:inline-flex;align-items:center" href="${esc(u)}" target="_blank" rel="noopener">Ver en el sitio original</a></div>`:''}</article>`};
 const cuerpo=r=>`<div class="rc">${CATS.map(([k,t])=>`<span>${t} <b>${r[k]}</b></span>`).join('')}</div>${r.texto?`<p class="tx">${esc(r.texto)}</p>`:''}`;
 function resena(r){const mia=MIA&&MIA.id===r.id,oculta=r.d>=3&&!mia&&!MOD;
  return `<article class="rs" data-r="${esc(r.id)}"><div class="rh"><div><b>${esc(r.nombre||'Anónimo')}</b><small>${mia?'Tu reseña · ':''}${fecha(r.f)}${r.ed?' · editada':''}${MOD&&r.d?` · ${r.d===1?'1 denuncia':r.d+' denuncias'}`:''}</small></div><span class="t">${num(r.s/4)}</span></div>
@@ -146,7 +153,7 @@ function resena(r){const mia=MIA&&MIA.id===r.id,oculta=r.d>=3&&!mia&&!MOD;
  <div class="ra">${mia?'<button class="ln" data-editar>Editar</button><button class="ln g" data-borrar>Borrar</button>':`<button class="ln g" data-den>Denunciar</button>${MOD?'<button class="ln g" data-quitar>Quitar</button>':''}`}</div></article>`}
 async function catedra(vigente){
  const id=R[3],c=D.cat[id],M=mat(),X=(EXT[id]||[]).slice().sort((a,b)=>(b.f||'').localeCompare(a.f||''));MIA=null;
- MAIN.innerHTML=cabeza(tur(c.t),c.n,`${M[1]} · ${tur(c.t)}${c.s?' · Sede '+c.s:''}`)+(c.an?`<p class="ruta">Antes: ${esc(c.an.join(', '))}</p>`:'')
+ MAIN.innerHTML=cabeza(M[1],c.n,`${M[1]} · ${tur(c.t)}${c.s?' · Sede '+c.s:''}`)+(c.an?`<p class="ruta">Antes: ${esc(c.an.join(', '))}</p>`:'')
   +`<div class="pun" id="pu" aria-live="polite" style="opacity:0">${puntajes(0)}</div><button class="ok" data-dejar disabled>Dejar reseña</button><div id="rs"></div>`;
  try{const db=await hayDB,[r,pg,mia,mod]=await Promise.all([db.resumen(id),db.pagina(id),db.mia(id),db.modera()]),C=r.n?await db.categorias(id):null;
   if(!vigente())return;MIA=mia;MOD=mod;
@@ -195,8 +202,8 @@ MAIN.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b
  if('quitar' in d)hacer('¿Quitarla para todos?',db=>db.quitar(id,rid),pinta);
  if('den' in d)hacer('¿Denunciarla?',db=>db.denunciar(id,rid),()=>{b.textContent='Denunciada';b.style.color=''})});
 
-(async()=>{try{const j=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(u);return r.json()});[D,EXT]=await Promise.all([j('foro/'+CAR+'.json'),j('foro/externas.json').catch(()=>({}))]);valida();document.title='Foro · '+D.carrera;pinta()}
- catch(e){MAIN.innerHTML=cabeza('Menú','Foro de cátedras')+'<p class="av">No se pudo abrir el foro. Revisá la conexión y volvé a entrar.</p>'}})();
+(async()=>{try{const j=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(u);return r.json()});[D,EXT]=await Promise.all([j('foro/'+CAR+'.json'),j('foro/externas.json').catch(()=>({}))]);valida();document.title='Reseñas · '+D.carrera;pinta()}
+ catch(e){MAIN.innerHTML=cabeza('Menú','Reseñas de cátedras')+'<p class="av">No se pudieron abrir las reseñas. Revisá la conexión y volvé a entrar.</p>'}})();
 </script>
 <script>
 // Volver a la pantalla anterior deslizando desde el borde izquierdo: la pantalla sigue al dedo y sale a la derecha;

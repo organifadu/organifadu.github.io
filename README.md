@@ -9,9 +9,9 @@ App para organizar la carrera en FADU (UBA): correlatividades, mapa de materias 
 - `cuenta.js` + `boot.js`: inicio de sesión con Firebase y guardado del avance en Firestore
   (reemplazan `window.claude` del artefacto). `fb.js` es Firebase 13.5 empaquetado con esbuild.
 - Las reglas de seguridad de la base están en `firestore.rules` y se pegan en Firebase > Firestore > Reglas.
-- Foro de cátedras: `foro.html` (no sale del artefacto, se edita acá) + `foro-db.js` + `foro/<carrera>.json`.
+- Reseñas de cátedras: `foro.html` (no sale del artefacto, se edita acá) + `foro-db.js` + `foro/<carrera>.json`.
   Cada año, con los horarios nuevos: `node herramientas/foro-catedras.js CARPETA_HORARIOS AÑO`. Las reseñas siguen
   a la cátedra aunque cambie de nombre (ver los comentarios del script).
-- Después de correr `armar.py`, correr `python3 herramientas/p_foro.py .` para volver a poner el botón del foro en los menús.
+- Después de correr `armar.py`, correr `python3 herramientas/p_foro.py .` para volver a poner el botón de las reseñas en los menús.
 - `foro/externas.json`: reseñas de otros sitios, `{"id de cátedra": [{"sitio", "url", "f": "AAAA-MM-DD", "autor", "texto"}]}`. Hoy está vacío.
 - `fb.js` se arma con `herramientas/fb-entrada.js`.
