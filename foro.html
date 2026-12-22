@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es" data-foro data-theme="dark">
+<head>
+<script src="cuenta.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png?v=2"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Organifadu"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#0a0a0a">
+<meta name="color-scheme" content="dark"><style>html.fwdin body{opacity:0}html{background:#0a0a0a}</style>
+<script>
+// Esta página no sale del artefacto: se edita acá. foro.html#arq abre el foro de esa carrera.
+window.__VT=false;try{if(sessionStorage.getItem('arq-fwd'))document.documentElement.classList.add('fwdin')}catch(e){}
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Reseñas de cátedras</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0a0a;--ink:#f2f2f0;--mut:#a5a5a1;--con:#3d3d3a;--con2:#1a1a19;--card:#171716;--bl:#3b7ce4;--blt:#7fa9f0;--or:#d97757}
+*{box-sizing:border-box}
+html{background:var(--bg);overscroll-behavior-x:none;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Hanken Grotesk',system-ui,sans-serif;font-size:16px;line-height:1.4}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--blt);outline-offset:2px}
+main{min-height:100dvh;max-width:560px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 20px calc(40px + env(safe-area-inset-bottom))}
+.vol{display:inline-flex;align-items:center;min-height:44px;margin:0 0 6px -8px;padding:0 8px;background:none;border:0;color:var(--mut);font-size:15px}
+h1{font-size:28px;font-weight:600;letter-spacing:-.01em;line-height:1.15;margin:0;overflow-wrap:anywhere}
+.ruta{color:var(--mut);font-size:15px;margin:6px 0 0}
+.ls{display:flex;flex-direction:column;gap:10px;margin-top:24px}
+.it{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:12px 18px;text-align:left;background:var(--card);border:1.5px solid var(--con);border-radius:22px;transition:transform .15s,border-color .2s}
+.it:active{transform:scale(.985)}
+@media(hover:hover){.it:hover{border-color:var(--bl)}}
+.it>span:first-child{flex:1;min-width:0}
+.it b{display:block;font-size:17px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.it small{display:block;color:var(--mut);font-size:14px;margin-top:2px}
+.pt{flex:none;text-align:right;min-width:52px}
+.pt b{font-size:20px;font-variant-numeric:tabular-nums}
+.pt.no{color:var(--mut);font-size:13.5px;max-width:74px;line-height:1.2}
+.bus{width:100%;height:50px;margin-top:20px;padding:0 18px;border-radius:999px;border:1.5px solid var(--con);background:var(--bg);font-size:16px}
+.bus::placeholder,textarea::placeholder,.nom::placeholder{color:var(--mut)}
+.bus+.ls{margin-top:14px}
+.pun{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;margin:26px 0 20px}
+.gr{display:flex;flex-direction:column;align-items:center;justify-content:center;width:124px;height:124px;border-radius:50%;border:3px solid var(--bl)}
+.gr b{font-size:42px;font-weight:600;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.gr span{color:var(--mut);font-size:13.5px;margin-top:5px}
+.gr.no{border:1.5px dotted var(--mut)}.gr.no b{color:var(--mut)}
+.cs{display:flex;flex-direction:column;gap:9px;min-width:0}
+.ca{display:grid;grid-template-columns:1fr auto;gap:0 10px;font-size:14px}
+.ca b{font-weight:600;font-variant-numeric:tabular-nums}
+.ca i{grid-column:1/-1;height:4px;margin-top:4px;border-radius:4px;background:var(--con)}
+.ca i::before{content:"";display:block;height:100%;width:var(--w);border-radius:4px;background:var(--bl)}
+.ok{display:block;width:100%;min-height:56px;padding:0 20px;border:0;border-radius:999px;background:var(--bl);color:#fff;font-size:17px;font-weight:600}
+.ok:disabled{opacity:.5}
+.ln{min-height:44px;padding:0 10px;background:none;border:0;color:var(--blt);font-size:15px}
+.ln.g{color:var(--mut)}
+h2{font-size:18px;font-weight:600;margin:32px 0 4px}
+.rs{border-top:1px solid var(--con);padding:18px 0 10px}
+.rs:first-child{border-top:0}
+.rh{display:flex;align-items:flex-start;gap:12px}
+.rh>div{flex:1;min-width:0}
+.rh b{font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.rh small{display:block;color:var(--mut);font-size:13.5px}
+.rh .t{flex:none;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.rc{display:flex;flex-wrap:wrap;gap:2px 14px;margin:8px 0 0;color:var(--mut);font-size:13.5px}
+.rc b{color:var(--ink);font-weight:600}
+.rs h3{font-size:17px;font-weight:600;line-height:1.3;margin:12px 0 0;overflow-wrap:anywhere}.rs h3+.tx{margin-top:4px}
+.tx{margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+.ra{display:flex;justify-content:flex-end;gap:4px;margin:2px -10px 0}
+.va{color:var(--mut);margin:14px 0 0}
+.av{margin:24px 0 0;padding:16px 18px;border:1.5px solid var(--con);border-radius:22px;color:var(--mut)}
+.nom{width:100%;height:54px;padding:0 18px;border-radius:16px;border:1.5px solid var(--con);background:var(--card);font-size:16px}
+label,.lb{display:block;font-size:17px;font-weight:600;margin:0 0 4px}
+.hp{color:var(--mut);font-size:14.5px;margin:0 0 10px}
+.pa{margin-top:28px;animation:ap .35s cubic-bezier(0,0,.2,1)}
+@keyframes ap{from{opacity:0;transform:translateY(14px)}}
+.nu{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.nu button{display:flex;align-items:center;justify-content:center;height:48px;padding:0;background:none;border:0}
+.nu span{display:flex;align-items:center;justify-content:center;width:100%;max-width:38px;aspect-ratio:1;border-radius:50%;border:1.5px solid var(--con);font-size:15px;font-weight:500;font-variant-numeric:tabular-nums;transition:background .15s,border-color .15s}
+.nu [aria-checked=true] span{background:var(--bl);border-color:var(--bl);color:#fff;font-weight:600}
+textarea{display:block;width:100%;min-height:150px;padding:14px 18px;border-radius:16px;border:1.5px solid var(--con);background:var(--card);font-size:16px;line-height:1.45;resize:vertical}
+.pr{display:flex;align-items:baseline;justify-content:space-between;margin:22px 0 14px;color:var(--mut)}
+.pr b{color:var(--ink);font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
+.er{color:#ff8a7a;font-size:15px;margin:12px 0 0;text-align:center}.er:empty{display:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main id="m" tabindex="-1" style="outline:none"></main>
+<script>
+const $=i=>document.getElementById(i),MAIN=$('m');
+const CAR=['arq','dg','di','in','tx','is','dp'].includes(location.hash.slice(1).split('/')[0])?location.hash.slice(1).split('/')[0]:'arq';
+window.__home=CAR+'.html';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const plano=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const TUR={m:['Mañana','8:30 a 12:30'],t:['Tarde','14 a 18'],tn:['Tarde y noche','17 a 21'],n:['Noche','19 a 23'],online:['Online','']};
+const CATS=[['org','Organización'],['pun','Puntualidad'],['doc','Equipo docente'],['exp','Experiencia de cursada']];
+const num=x=>x.toFixed(1).replace('.',','),cuantas=n=>n===1?'1 reseña':n+' reseñas',nom=c=>c.c||c.n;
+const fecha=d=>d.toLocaleDateString('es-AR',{day:'numeric',month:'short',year:'numeric'}).replace(/ de /g,' ').replace('.','');
+let D=null,EXT={},DB=null,MOD=false;
+const hayDB=(async()=>{DB=await window.claude.use('foro');if(!DB)throw Error('sin foro');return DB})();hayDB.catch(()=>{});
+
+// ---------- dónde estás: [nivel, turno, materia, cátedra, 'resena'] ----------
+// Con TURNO_ANTES=false se elige primero la materia y después el turno.
+const TURNO_ANTES=true,iT=TURNO_ANTES?1:2,iM=TURNO_ANTES?2:1;
+let R=location.hash.slice(1).split('/').slice(1).map(decodeURIComponent);
+const nivel=()=>D.niv.find(n=>n.y===R[0]),mat=()=>nivel()&&nivel().m.find(m=>m[0]===R[iM]);
+// Cátedras del nivel que cumplen con lo elegido hasta ahora (turno, materia o los dos).
+const cats=()=>Object.entries(D.cat).filter(([,c])=>!c.x&&nivel().m.some(m=>m[0]===c.m)&&(!R[iM]||c.m===R[iM])&&(!R[iT]||c.t===R[iT]));
+const turnos=()=>Object.keys(TUR).filter(t=>cats().some(([,c])=>c.t===t));
+const materias=()=>{const h=new Set(cats().map(([,c])=>c.m));return nivel().m.filter(m=>h.has(m[0]))};
+// Si la dirección guardada ya no existe (cambió el año o el orden de los pasos), se queda en el último paso válido.
+const valida=()=>{const Q=R;R=[];for(const [i,v] of Q.entries()){const hay=i===0?D.niv.some(n=>n.y===v):i===iT?turnos().includes(v):i===iM?materias().some(m=>m[0]===v):i===3?cats().some(([k])=>k===v):v==='resena';if(!hay)break;R=[...R,v]}};
+const guardaRuta=()=>{try{history.replaceState(null,'','#'+[CAR,...R].map(encodeURIComponent).join('/'))}catch(e){}};
+const quieto=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const EZ='cubic-bezier(0,0,.2,1)',SCR=[];
+// La pantalla que sale se corre 36 px con un fundido y la nueva entra del otro lado, como en el resto de la app.
+function ir(nueva,dir=1){
+ if(dir>0)SCR[R.length]=scrollY;R=nueva;guardaRuta();
+ const pone=()=>{pinta();scrollTo(0,dir<0?SCR[R.length]||0:0);MAIN.focus({preventScroll:true})};
+ if(quieto()){MAIN.style.cssText='outline:none';pone();return}
+ MAIN.style.transition='transform .11s cubic-bezier(.4,0,1,1),opacity .11s';MAIN.style.transform=`translateX(${-dir*36}px)`;MAIN.style.opacity='0';
+ setTimeout(()=>{pone();MAIN.style.transition='none';MAIN.style.transform=`translateX(${dir*36}px)`;void MAIN.offsetWidth;
+  MAIN.style.transition=`transform .26s ${EZ},opacity .26s`;MAIN.style.transform='';MAIN.style.opacity=''},110)}
+window.__back=()=>{if(!R.length)return false;ir(R.slice(0,-1),-1);return true};
+window.__OVL=(el,f)=>f();
+const salir=()=>{try{sessionStorage.setItem('arq-back','1')}catch(e){}if(quieto()){location.replace(window.__home);return}
+ MAIN.style.transition='transform .24s cubic-bezier(.4,0,1,1),opacity .24s';MAIN.style.transform='translateX(36px)';MAIN.style.opacity='0';setTimeout(()=>location.replace(window.__home),110)};
+
+const cabeza=(volver,titulo,ruta)=>`<button class="vol" data-vol>‹ ${esc(volver)}</button><h1>${esc(titulo)}</h1>${ruta?`<p class="ruta">${esc(ruta)}</p>`:''}`;
+const fila=(v,t,s,der)=>`<button class="it" data-ir="${esc(v)}" data-s="${esc(plano(t))}"><span><b>${esc(t)}</b>${s?`<small>${esc(s)}</small>`:''}</span>${der||''}</button>`;
+const tur=t=>t==='online'?'Online':'Turno '+TUR[t][0].toLowerCase();
+let vez=0;
+function pinta(){
+ const V=++vez,vigente=()=>V===vez;
+ if(!R.length){MAIN.innerHTML=cabeza(D.carrera,'Reseñas de cátedras','Elegí el nivel')+`<div class="ls">${D.niv.map(n=>fila(n.y,n.n,n.m.length===1?'1 materia':n.m.length+' materias')).join('')}</div>`;return}
+ const N=nivel(),M=mat(),T=R[iT];
+ if(R.length<3){
+  const antes=R.length===1?'Reseñas de cátedras':N.n,titulo=R.length===1?N.n:M?M[1]:tur(T);
+  if(R.length===iT)MAIN.innerHTML=cabeza(antes,titulo,'Elegí el turno')+`<div class="ls">${turnos().map(t=>{const L=cats().filter(([,c])=>c.t===t),n=M?L.length:new Set(L.map(([,c])=>c.m)).size,q=M?'cátedra':'materia';return fila(t,TUR[t][0],(TUR[t][1]?TUR[t][1]+' · ':'')+n+' '+q+(n===1?'':'s'))}).join('')}</div>`;
+  else{const L=materias();MAIN.innerHTML=cabeza(antes,titulo,(T?N.n+' · ':'')+'Elegí la materia')+(L.length>12?'<input class="bus" type="search" placeholder="Buscar materia" aria-label="Buscar materia" autocomplete="off">':'')+`<div class="ls">${L.map(m=>fila(m[0],m[1],m[2])).join('')}</div>`}
+  return}
+ if(R.length===3){const L=cats().sort((a,b)=>nom(a[1]).localeCompare(nom(b[1]),'es'));
+  MAIN.innerHTML=cabeza(TURNO_ANTES?tur(T):M[1],M[1],tur(T)+' · Elegí la cátedra')+`<div class="ls">${L.map(([k,c])=>fila(k,nom(c),'',`<span class="pt no" data-p="${k}"></span>`)).join('')}</div>`;
+  L.forEach(async([k])=>{try{const r=await(await hayDB).resumen(k);if(!vigente())return;const e=MAIN.querySelector(`[data-p="${k}"]`);if(r.n){e.className='pt';e.innerHTML=`<b>${num(r.prom)}</b><small>${cuantas(r.n)}</small>`}else e.textContent='Sin reseñas'}catch(e){}});return}
+ if(R[4])formulario(vigente);else catedra(vigente)}
+
+// ---------- la cátedra: puntaje, botón y reseñas de la más nueva a la más vieja ----------
+let MIA=null;
+const puntajes=(n,prom,C)=>`<div class="gr${n?'':' no'}"><b>${n?num(prom):'–'}</b><span>${n?cuantas(n):'sin reseñas'}</span></div><div class="cs">${CATS.map(([k,t])=>`<div class="ca"><span>${t}</span><b>${n?num(C[k]):'–'}</b><i style="--w:${n?C[k]*10:0}%"></i></div>`).join('')}</div>`;
+// Reseñas de otros sitios (foro/externas.json): se muestran con su crédito y el link al original. No tienen puntaje por categoría, así que no entran en el promedio.
+const externa=x=>{let u='';try{const l=new URL(x.url);if(/^https?:$/.test(l.protocol))u=l.href}catch(e){}return `<article class="rs"><div class="rh"><div><b>Reseña de ${esc(x.sitio)}</b><small>${esc([x.autor,x.f&&fecha(new Date(x.f+'T12:00'))].filter(Boolean).join(' · '))}</small></div></div>${x.texto?`<p class="tx">${esc(x.texto)}</p>`:''}${u?`<div class="ra"><a class="ln" style="display:inline-flex;align-items:center" href="${esc(u)}" target="_blank" rel="noopener">Ver en el sitio original</a></div>`:''}</article>`};
+const cuerpo=r=>`<div class="rc">${CATS.map(([k,t])=>`<span>${t} <b>${r[k]}</b></span>`).join('')}</div>${r.titulo?`<h3>${esc(r.titulo)}</h3>`:''}${r.texto?`<p class="tx">${esc(r.texto)}</p>`:''}`;
+function resena(r){const mia=MIA&&MIA.id===r.id,oculta=r.d>=3&&!mia&&!MOD;
+ return `<article class="rs" data-r="${esc(r.id)}"><div class="rh"><div><b>${esc(r.nombre||'Anónimo')}</b><small>${mia?'Tu reseña · ':''}${fecha(r.f)}${r.ed?' · editada':''}${MOD&&r.d?` · ${r.d===1?'1 denuncia':r.d+' denuncias'}`:''}</small></div><span class="t">${num(r.s/4)}</span></div>
+ ${oculta?`<div data-oc><p class="va">Oculta porque varias personas la denunciaron.</p><button class="ln" data-ver style="margin-left:-10px">Mostrar igual</button></div><div hidden>${cuerpo(r)}</div>`:cuerpo(r)}
+ <div class="ra">${mia?'<button class="ln" data-editar>Editar</button><button class="ln g" data-borrar>Borrar</button>':`<button class="ln g" data-den>Denunciar</button>${MOD?'<button class="ln g" data-quitar>Quitar</button>':''}`}</div></article>`}
+async function catedra(vigente){
+ const id=R[3],c=D.cat[id],M=mat(),X=(EXT[id]||[]).slice().sort((a,b)=>(b.f||'').localeCompare(a.f||''));MIA=null;
+ MAIN.innerHTML=cabeza(M[1],nom(c),`${M[1]} · ${tur(c.t)}`)
+  +`<div class="pun" id="pu" aria-live="polite" style="opacity:0">${puntajes(0)}</div><button class="ok" data-dejar disabled>Dejar reseña</button><div id="rs"></div>`;
+ try{const db=await hayDB,[r,pg,mia,mod]=await Promise.all([db.resumen(id),db.pagina(id),db.mia(id),db.modera()]),C=r.n?await db.categorias(id):null;
+  if(!vigente())return;MIA=mia;MOD=mod;
+  $('pu').innerHTML=puntajes(r.n,r.prom,C);$('pu').style.cssText='transition:opacity .3s';
+  const b=MAIN.querySelector('[data-dejar]');b.disabled=false;b.textContent=mia?'Editar tu reseña':'Dejar reseña';
+  // Las de afuera se intercalan por fecha con las propias.
+  const mezcla=(L,sigue)=>{let h='';const hasta=L.length&&sigue?L[L.length-1].f:null;L.forEach(x=>{while(X.length&&new Date((X[0].f||0))>x.f)h+=externa(X.shift());h+=resena(x)});if(!hasta)while(X.length)h+=externa(X.shift());return h};
+  const hay=pg.lista.length||X.length;
+  $('rs').innerHTML=hay?`<h2>Reseñas</h2><div id="li">${mezcla(pg.lista,pg.sigue)}</div>`:'<p class="va" style="text-align:center">Todavía nadie dejó una reseña de esta cátedra.</p>';
+  let sig=pg.sigue;const mas=()=>{if(!sig)return;const m=document.createElement('button');m.className='ln';m.textContent='Ver más reseñas';m.onclick=async()=>{m.disabled=true;try{const p=await db.pagina(id,sig);sig=p.sigue;m.remove();$('li').insertAdjacentHTML('beforeend',mezcla(p.lista,p.sigue));mas()}catch(e){m.disabled=false;m.textContent='No se pudo. Tocá para probar de nuevo'}};$('rs').append(m)};mas();
+ }catch(e){if(vigente()){$('pu').remove();$('rs').innerHTML='<p class="av">No se pudieron cargar las reseñas. Revisá la conexión y <button class="ln" data-otra style="padding:0;min-height:0">probá de nuevo</button>.</p>'}}}
+
+// ---------- dejar o editar la reseña: el nombre, las categorías de a una y el texto ----------
+let F=null;
+async function formulario(vigente){
+ const id=R[3],c=D.cat[id];
+ if(!F||F.id!==id){MAIN.innerHTML=cabeza(nom(c),'Tu reseña');
+  try{const m=await(await hayDB).mia(id);if(!vigente())return;F=m?{id,ed:1,nombre:m.nombre,titulo:m.titulo,texto:m.texto,org:m.org,pun:m.pun,doc:m.doc,exp:m.exp}:{id,nombre:'',titulo:'',texto:''}}catch(e){if(vigente()){R.length=4;guardaRuta();pinta()}return}}
+ MAIN.innerHTML=cabeza(nom(c),F.ed?'Editar tu reseña':'Dejar reseña',`${nom(c)} · ${mat()[1]}`)
+  +`<div style="margin-top:28px"><label for="nom">Nombre</label><p class="hp">Opcional. Si lo dejás vacío, sale como Anónimo.</p><input class="nom" id="nom" maxlength="40" autocomplete="off" value="${esc(F.nombre)}"></div><div id="pas"></div>`;
+ $('nom').oninput=e=>{F.nombre=e.target.value};pasos()}
+function pasos(){const P=$('pas');
+ for(const [i,[k,t]] of CATS.entries()){
+  if(!P.children[i]){const d=document.createElement('div');d.className='pa';d.innerHTML=`<div class="lb" id="l-${k}">${t}</div><div class="nu" role="radiogroup" aria-labelledby="l-${k}">${Array.from({length:10},(_,n)=>`<button type="button" role="radio" aria-checked="${F[k]===n+1}" data-n="${n+1}" data-k="${k}"><span>${n+1}</span></button>`).join('')}</div>`;P.append(d)}
+  if(!F[k])return}
+ if(!$('txt')){const d=document.createElement('div');d.className='pa';d.innerHTML=`<label for="tit">Título</label><p class="hp">Opcional.</p><input class="nom" id="tit" maxlength="80" autocomplete="off" value="${esc(F.titulo)}"><label for="txt" style="margin-top:28px">Reseña</label><p class="hp">Opcional. Dejá tu reseña sin insultos ni agresiones. No se permiten datos personales.</p><textarea id="txt" maxlength="3000">${esc(F.texto)}</textarea><div class="pr"><span>Tu puntaje</span><b id="pro"></b></div><button class="ok" data-pub>${F.ed?'Guardar cambios':'Publicar reseña'}</button><p class="er" id="er" role="alert"></p>`;P.append(d);$('tit').oninput=e=>{F.titulo=e.target.value};$('txt').oninput=e=>{F.texto=e.target.value}}
+ $('pro').textContent=num(CATS.reduce((s,[k])=>s+F[k],0)/4)}
+
+const falla=e=>e&&e.code==='permission-denied'?'No se pudo guardar. Cerrá la app, volvé a abrirla y probá de nuevo.':'No hay conexión. Lo que escribiste sigue acá: probá de nuevo.';
+// Las acciones que no se pueden deshacer piden un segundo toque.
+const seguro=(b,t)=>{if(b.dataset.si)return true;b.dataset.si=1;const v=b.textContent;b.textContent=t;b.style.color='#ff8a7a';setTimeout(()=>{if(b.isConnected&&!b.disabled){delete b.dataset.si;b.textContent=v;b.style.color=''}},4000);return false};
+MAIN.addEventListener('input',e=>{if(e.target.matches('.bus')){const q=plano(e.target.value.trim());MAIN.querySelectorAll('.it').forEach(b=>{b.hidden=!b.dataset.s.includes(q);b.style.display=b.hidden?'none':''})}});
+MAIN.addEventListener('keydown',e=>{const b=e.target.closest('[data-n]'),d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(!b||!d)return;e.preventDefault();const o=b.parentNode.children[(+b.dataset.n-1+d+10)%10];o.focus();o.click()});
+MAIN.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const id=R[3],d=b.dataset;
+ if('vol' in d){if(!window.__back())salir();return}
+ if(d.ir){ir([...R,d.ir]);return}
+ if('dejar' in d||'editar' in d){F=null;ir([...R.slice(0,4),'resena']);return}
+ if('otra' in d){pinta();return}
+ if(d.n){F[d.k]=+d.n;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x===b));const n=$('pas').children.length;pasos();const u=$('pas').lastElementChild;if($('pas').children.length>n)u.scrollIntoView({block:'nearest',behavior:quieto()?'auto':'smooth'});return}
+ if('pub' in d){b.disabled=true;$('er').textContent='';const {id:_,ed,...x}=F;
+  try{await(await hayDB).guardar(id,{...x,nombre:x.nombre.trim().replace(/\s+/g,' '),titulo:x.titulo.trim().replace(/\s+/g,' '),texto:x.texto.trim()});F=null;SCR[4]=0;if(R[4]&&R[3]===id)ir(R.slice(0,4),-1)}catch(er){if(b.isConnected){b.disabled=false;$('er').textContent=falla(er)}}return}
+ const r=b.closest('[data-r]');if(!r)return;const rid=r.dataset.r;
+ if('ver' in d){const o=r.querySelector('[data-oc]');o.nextElementSibling.hidden=false;o.remove();return}
+ const hacer=async(t,f,fin)=>{if(!seguro(b,t))return;b.disabled=true;try{await f(await hayDB);fin()}catch(er){b.disabled=false;delete b.dataset.si;b.textContent='No se pudo. Probá de nuevo'}};
+ if('borrar' in d)hacer('¿Borrar tu reseña?',db=>db.borrar(id,rid),pinta);
+ if('quitar' in d)hacer('¿Quitarla para todos?',db=>db.quitar(id,rid),pinta);
+ if('den' in d)hacer('¿Denunciarla?',db=>db.denunciar(id,rid),()=>{b.textContent='Denunciada';b.style.color=''})});
+
+(async()=>{try{const j=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(u);return r.json()});[D,EXT]=await Promise.all([j('foro/'+CAR+'.json'),j('foro/externas.json').catch(()=>({}))]);valida();document.title='Reseñas · '+D.carrera;pinta()}
+ catch(e){MAIN.innerHTML=cabeza('Menú','Reseñas de cátedras')+'<p class="av">No se pudieron abrir las reseñas. Revisá la conexión y volvé a entrar.</p>'}})();
+</script>
+<script>
+// Volver a la pantalla anterior deslizando desde el borde izquierdo: la pantalla sigue al dedo y sale a la derecha;
+// la anterior entra desde la izquierda (mismo movimiento que el "Guardar" de las etapas, .26s).
+(()=>{let x0=null,y0=0,t0=0,dx=0,el=null,cu=false;const EZ='transform .26s cubic-bezier(0,0,.2,1),opacity .26s',EZO='transform .24s cubic-bezier(.4,0,1,1),opacity .24s';
+ const T=()=>document.querySelector('main')||document.body;
+ const rm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const set=(x,tr)=>{el.style.transition=tr?(tr==='o'?EZO:EZ):'none';el.style.transform=x?`translateX(${Math.min(36,x*.15)}px)`:'';el.style.opacity=x?String(Math.max(0,1-x/(innerWidth*.6))):''};
+ addEventListener('touchstart',e=>{const t=e.touches[0];if(e.touches.length===1&&t.clientX<22){x0=t.clientX;y0=t.clientY;t0=Date.now();dx=0;el=T();cu=!!(window.__customOK&&window.__customOK());e.stopPropagation()}else x0=null},{capture:true,passive:true});
+ addEventListener('touchmove',e=>{if(x0===null)return;e.stopPropagation();const t=e.touches[0];if(!dx&&Math.abs(t.clientY-y0)>Math.abs(t.clientX-x0)+8){x0=null;set(0,true);return}dx=Math.max(0,t.clientX-x0);if(!rm()&&!cu)set(dx,false)},{capture:true,passive:true});
+ addEventListener('touchend',e=>{if(x0===null)return;e.stopPropagation();x0=null;const fast=dx>40&&Date.now()-t0<250;
+  if(!(dx>innerWidth*.28||fast)){if(!cu)set(0,true);return}
+  if(rm()){if(!(window.__back&&window.__back()))location.replace((window.__home||'index.html'));set(0,false);return}
+  if(cu&&window.__backCustom&&window.__backCustom())return;
+  if(window.__back&&window.__OVL){let h=false;window.__OVL(el,()=>{h=!!window.__back();return h?el:null},-1);if(h)return}
+  if(window.__VT){try{sessionStorage.setItem('arq-back','1')}catch(_){}location.replace((window.__home||'index.html'));return}
+  set(innerWidth*1.1,'o');
+  setTimeout(()=>{try{sessionStorage.setItem('arq-back','1')}catch(_){}location.replace((window.__home||'index.html'))},110)},{capture:true});
+ // Al llegar desde el menú: entra desde la derecha.
+ if(!window.__VTIN&&document.documentElement.classList.contains('fwdin')){try{sessionStorage.removeItem('arq-fwd')}catch(_){}el=T();if(rm()){document.documentElement.classList.remove('fwdin')}else{el.style.transition='none';el.style.transform='translateX(36px)';el.style.opacity='0';const fr0=f=>{try{Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,150))]).then(f)}catch(_){f()}};fr0(()=>{if(window.__VTIN)return;document.documentElement.classList.remove('fwdin');requestAnimationFrame(()=>requestAnimationFrame(()=>set(0,true)))})}}
+})();
+</script>
+<script type="module" src="boot.js"></script>
+</body>
+</html>
