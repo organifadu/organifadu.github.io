@@ -101,18 +101,6 @@ window.__pend=(P,C,all)=>{const st=(C&&C.st)||{},S=i=>st[i.startsWith('o:')?'o_'
  const due=g=>g.end+(g.k==='f'?7:1)*DAY<=+d;return ag.filter(g=>due(g)&&(g.k==='f'||!ag.some(f=>f.k==='f'&&f.end<=g.end&&!due(f))))};
 // Período con una optativa sin elegir, desde dos semanas antes de su inscripción.
 window.__opg=P=>{const n=Date.now();return ((P&&P.ag)||[]).find(g=>!(P.upd||{})[g.key]&&g.is-14*864e5<=n&&g.it.some(x=>x.id.startsWith('OPT')))};
-// PRUEBA TEMPORAL (sacar): en Indumentaria, hoy cuenta como cierre de cursada y de finales. Se activa sola con el plan armado el 21/12 a la noche;
-// con cualquier otro plan, solo tocando "Probar la actualización" en el menú. Vence sola el 27/12.
-{const real=window.__pend,F={"TPIN1":{"n":"Técnicas de Producción e Industria Nacional 1","l":"TPN1"},"TPIN2":{"n":"Técnicas de Producción e Industria Nacional 2","l":"TPN2"},"HDIT1":{"n":"Historia del Diseño de Indumentaria y Textil 1","l":"HD1"},"ADIT1":{"n":"Análisis del Diseño de Indumentaria y Textil 1","l":"AD1"},"TPI1":{"n":"Técnicas de Producción de Indumentaria 1","l":"TPI1"},"TPI2":{"n":"Técnicas de Producción de Indumentaria 2","l":"TPI2"},"HDIT2":{"n":"Historia del Diseño de Indumentaria y Textil 2","l":"HD2"},"ADIT2":{"n":"Análisis del Diseño de Indumentaria y Textil 2","l":"AD2"},"TPI3":{"n":"Técnicas de Producción de Indumentaria 3","l":"TPI3"},"TPI4":{"n":"Técnicas de Producción de Indumentaria 4","l":"TPI4"},"CYM1":{"n":"Comercialización y Mercado 1","l":"CyM1"},"CYM2":{"n":"Comercialización y Mercado 2","l":"CyM2"},"SOC":{"n":"Sociología","l":"SOC"},"CC":{"n":"Comunicación y Crítica","l":"CyC"},"EP":{"n":"Ética Profesional","l":"EP"}},K='in-prueba',lg=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
- const closed=P=>P&&((P.closed||[]).length||(P.plans||[]).some(x=>(x.closed||[]).length));
- window.__pruebaOK=()=>Date.now()<Date.UTC(2026,11,27,3);
- // Períodos de la prueba: el verano (si hay) y el primer cuatrimestre con sus anuales. Quedan fijos al activarla, para que no siga con los demás.
- window.__pruebaOn=P=>{const g=(P.ag||[]).filter(g=>g.k!=='f'&&!(P.upd||{})[g.key]),c=g.find(x=>x.k!=='v'),v=g.find(x=>x.k==='v'),e=c&&c.key.replace(/a$/,'');localStorage.setItem(K,JSON.stringify([v&&(!c||v.end<c.end)?v.key:null,e,e&&e+'a'].filter(Boolean)))};
- window.__pend=(P,C,all)=>{const IN=location.pathname.includes('actualizacion')?/^#in\b/.test(location.hash):true;if(all||!IN||!closed(P)||!window.__pruebaOK())return real(P,C,all);
-  const t=+lg('arq-sync-t:in-plan-v1')||0;if(!lg(K)&&(P.ag||[]).length&&t>Date.UTC(2026,11,22,1,20)&&t<Date.UTC(2026,11,22,2,0))window.__pruebaOn(P);
-  if(!lg(K))return real(P,C,all);const ks=JSON.parse(lg(K)),T=new Date().setHours(0,0,0,0),D=864e5,st=(C&&C.st)||{},fi=Object.keys(F).filter(i=>st[i]===1);
-  const ag=(P.ag||[]).map(g=>ks.includes(g.key)?{...g,end:T-(g.k==='v'?3:2)*D}:g);if(fi.length)ag.unshift({key:'prueba-finales',k:'f',t:'Prueba · finales pendientes',is:0,ie:0,end:T-9*D,it:fi.map(i=>({id:i,...F[i]}))});
-  return real({...P,ag},C)}}
 </script>
 <script>
 // Actualización de finales y de cursadas. Se abre sola (ver el bloque de "actualización pendiente" en cada página) cuando terminó
@@ -214,8 +202,7 @@ function apply(){const P=rd(PK);if(!P)return;const mal=[],fin=[];const C=rd(CK),
  const ks=GS.map(g=>g.key);P.ag=(P.ag||[]).filter(g=>!ks.includes(g.key));if(rd2){P.redo=Math.max(P.redo||0,rd2);
   const o=P.av||{},k=Math.max(o.k||0,rd2);P.av={k,n:[...(o.k===k?o.n:[]),...(rd2===k?(k===2?mal:fin):[])]}} // aviso en el menú
  const c2=put(C&&C.st?C:M&&M.st?JSON.parse(JSON.stringify(M)):{}),m2=M&&M.st?put(M):c2;
- localStorage.setItem(CK,JSON.stringify(c2));localStorage.setItem(MK,JSON.stringify(m2));if(CAR==='in'&&localStorage.getItem('in-prueba'))[P,(P.plans||[])[P.act|0]].forEach(x=>GS.forEach(g=>{const c=x&&x.pl&&x.pl[g.key.replace(/a$/,'')];if(c)delete c.c}));
- localStorage.setItem(PK,JSON.stringify(P));localStorage.removeItem(DK)}
+ localStorage.setItem(CK,JSON.stringify(c2));localStorage.setItem(MK,JSON.stringify(m2));localStorage.setItem(PK,JSON.stringify(P));localStorage.removeItem(DK)}
 async function guardar(){if(BUSY)return;BUSY=true;$('gd').disabled=true;
  if(!TEST){const k=keyOf(GS);await Promise.race([window.__syncP||0,new Promise(r=>setTimeout(r,3000))]); // primero termina de bajar lo de la cuenta
   if(keyOf(nextGroups())!==k){BUSY=false;restart();return}
