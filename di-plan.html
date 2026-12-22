@@ -36,6 +36,12 @@ window.__pend=(P,C,all)=>{const st=(C&&C.st)||{},S=i=>st[i.startsWith('o:')?'o_'
  const ag=((P&&P.ag)||[]).filter(g=>all||!(P.upd||{})[g.key]).map(g=>all?g:{...g,it:g.it.filter(x=>can(g,x))}).filter(g=>g.it.length).sort((a,b)=>a.end-b.end);if(all)return ag;
  const due=g=>g.end+(g.k==='f'?7:1)*DAY<=+d;return ag.filter(g=>due(g)&&(g.k==='f'||!ag.some(f=>f.k==='f'&&f.end<=g.end&&!due(f))))};
 // Período con una optativa sin elegir, desde dos semanas antes de su inscripción.
+// El mapa que se ve: si todavía no se guardó con la regla nueva (ind) y hay un plan, es la copia sincronizada, como se veía hasta ahora.
+window.__emap=(P,C,M)=>P&&((P.closed||[]).length||(P.plans||[]).some(p=>(p.closed||[]).length))&&C&&C.st&&Object.keys(C.st).length&&!(M&&M.ind)?C:M;
+window.__csame=(a,b)=>{const c=v=>v&&typeof v==='object'?(Array.isArray(v)?'['+v.map(c)+']':'{'+Object.keys(v).sort().map(k=>k+':'+c(v[k]))+'}'):JSON.stringify(v),n=o=>c({st:(o&&o.st)||{},nt:(o&&o.nt)||{},op:(o&&o.op)||[]});return n(a)===n(b)};
+// Cambia el avance del plan activo. Con fol, el mapa lo sigue solo si estaba sincronizado; si lo cambiaste por tu cuenta, no se toca.
+window.__prog=(K,N,fol)=>{const rd=k=>JSON.parse(localStorage.getItem(K+k)||'null'),C=rd('-correl-sync'),M=rd('-correl-v3'),E=window.__emap(rd('-plan-v1'),C,M);N=JSON.parse(JSON.stringify(N));
+ const m=fol&&(!E||!C||window.__csame(E,C))?N:M&&M.ind?null:E;if(m)localStorage.setItem(K+'-correl-v3',JSON.stringify({...(M||{}),...m,ind:1}));localStorage.setItem(K+'-correl-sync',JSON.stringify(N))};
 window.__opg=P=>{const n=Date.now();return ((P&&P.ag)||[]).find(g=>!(P.upd||{})[g.key]&&g.is-14*864e5<=n&&g.it.some(x=>x.id.startsWith('OPT')))};
 // Después de una actualización, esta página se abre oculta solo para recalcular el plan y sigue al menú.
 try{if(sessionStorage.getItem('arq-redo')){sessionStorage.removeItem('arq-redo');window.__redo=sessionStorage.getItem('arq-redo-ev')?2:true;sessionStorage.removeItem('arq-redo-ev');document.documentElement.style.visibility='hidden';setTimeout(()=>location.replace('di.html'),4000)}}catch(e){}
@@ -533,7 +539,12 @@ const MAPHREF='di.html';
 const PK='di-plan-v1',MK='di-correl-v3';
 let P={st:{},coh:'new',opt:0,skip:[],pl:{},src:''};
 const opW=id=>{const o=OPT_EX.find(x=>x.id===id);return o?(o.a?2:1):0};
-const fromMap=()=>{try{const s=JSON.parse(localStorage.getItem('di-correl-sync')||localStorage.getItem(MK)||'null');if(!s||!s.st)return null;const st={};let o=0;
+const CK='di-correl-sync',lsj=k=>JSON.parse(localStorage.getItem(k)||'null');
+// Cada plan tiene su propio avance: el del activo está en CK y el de los demás en p.pr. Antes del primer plan guardado se usa el mapa.
+const anyCl=()=>(P.closed||[]).length>0||(P.plans||[]).some(p=>(p.closed||[]).length>0);
+const PRG=i=>{const C=lsj(CK),M=lsj(MK),p=(P.plans||[])[i];if(!anyCl())return M||C;return i!==(P.act|0)&&p&&p.pr||C||M};
+const snapP=o=>o&&o.st?JSON.parse(JSON.stringify({st:o.st,nt:o.nt||{},op:o.op||[],coh:o.coh||'new'})):undefined;
+const fromMap=(i=P.pi)=>{try{const s=PRG(i);if(!s||!s.st)return null;const st={};let o=0;
   Object.keys(s.st).forEach(k=>{if(by[k]&&k!=='MO')st[k]=s.st[k];else if(k.startsWith('o_')&&s.st[k]===2)o+=opW(k.slice(2))});
   if(s.opn)Object.keys(s.opn).forEach(id=>{const x=s.opn[id];if((x.d||x.n>=4)&&!(s.st['o_'+id]===2))o+=opW(id)});
   return {st,coh:s.coh||'new',opt:o}}catch(e){return null}};
@@ -546,13 +557,21 @@ if(!(P.closed||[]).length&&!P.plans.some(p=>(p.closed||[]).length)){P.plans=[{n:
 {if(!P.plans[P.pi|0])P.pi=0;const c=p=>(p.closed||[]).length;P.plans[P.pi|0]&&(P.plans[P.pi|0].closed=P.closed);if(P.plans.some(c)&&P.plans.some(p=>!c(p))){const keep=P.plans.filter(c),cur=P.plans[P.pi|0],act=P.plans[P.act|0];P.plans=keep;P.act=Math.max(0,keep.indexOf(act));P.pi=keep.includes(cur)?keep.indexOf(cur):P.act;const p=P.plans[P.pi];P.pl=p.pl||{};P.fn=p.fn||{};P.closed=p.closed||[]}}
 const stash=()=>{const p=P.plans[P.pi];p.pl=P.pl;p.fn=P.fn;p.closed=P.closed};
 // Un plan nuevo sin ninguna etapa guardada se descarta al salir del armado.
-const dropEmpty=()=>{if(VIEW==='wiz'&&P.plans[P.pi].pe){stash();fixEnd(P.plans[P.pi]);save();return false}if(VIEW!=='wiz'||P.plans.length<2||(P.closed||[]).length)return false;const i=P.pi;P.plans.splice(i,1);if((P.act|0)>i)P.act--;else if((P.act|0)===i)P.act=0;const j=Math.min(P.act|0,P.plans.length-1);P.pi=j;const p=P.plans[j];P.pl=p.pl||{};P.fn=p.fn||{};P.closed=p.closed||[];save();return true};
+const dropEmpty=()=>{if(VIEW==='wiz'&&P.plans[P.pi].pe){stash();fixEnd(P.plans[P.pi]);save();return false}if(VIEW!=='wiz'||P.plans.length<2||(P.closed||[]).length)return false;const i=P.pi;P.plans.splice(i,1);if((P.act|0)>i)P.act--;else if((P.act|0)===i)P.act=0;const j=Math.min(P.act|0,P.plans.length-1);P.pi=j;const p=P.plans[j];P.pl=p.pl||{};P.fn=p.fn||{};P.closed=p.closed||[];save();useProg();return true};
 // Plan cortado: p.end es su último año. Mientras se le suma otro, el corte anterior queda en p.pe; si no se guardó nada nuevo, vuelve.
 const fixEnd=p=>{if(!p||!p.pe)return;const c=p.closed||[];if(c.some(k=>+k.slice(0,4)>p.pe))return;if(c.includes(p.pe+'c2'))p.end=p.pe;delete p.pe};
 P.plans.forEach(fixEnd);
-const loadPlan=i=>{stash();P.pi=i;const p=P.plans[i];P.pl=p.pl||{};P.fn=p.fn||{};P.closed=p.closed||[]};
+const loadPlan=i=>{stash();P.pi=i;const p=P.plans[i];P.pl=p.pl||{};P.fn=p.fn||{};P.closed=p.closed||[];useProg()};
+function useProg(i){const m=fromMap(i);if(m)Object.assign(P,m)}
+const withP=(i,f)=>{const o=[P.st,P.coh,P.opt];useProg(i);try{return f()}finally{[P.st,P.coh,P.opt]=o}};
+// Al guardar: el primer plan toma el mapa como está, y al cambiar de plan activo cada uno conserva su avance. El mapa no se toca.
+let HADP=anyCl(),AP=P.plans[P.act|0];
+function progFix(){const n=P.plans[P.act|0],cl=anyCl();
+ if(!cl){if(HADP){HADP=false;const E=window.__emap(lsj(PK),lsj(CK),lsj(MK));if(E)window.__prog('di',E)}AP=n;return}
+ if(!HADP){HADP=true;const m=lsj(MK)||lsj(CK);if(m&&m.st)window.__prog('di',m)}
+ if(n!==AP){const C=lsj(CK);P.plans.forEach(p=>{if(p!==n&&!p.pr)p.pr=snapP(C)});if(n.pr){window.__prog('di',n.pr);delete n.pr}AP=n}}
 {const m=fromMap();if(m){Object.assign(P,m);P.src='mapa'}else if(P.src==='mapa')P.src='manual'}
-const save=()=>{try{if(P.plans){const p=P.plans[P.pi];p.pl=P.pl;p.fn=P.fn;p.closed=P.closed}localStorage.setItem(PK,JSON.stringify(P))}catch(e){}};
+const save=()=>{try{if(P.plans){const p=P.plans[P.pi];p.pl=P.pl;p.fn=P.fn;p.closed=P.closed;progFix()}localStorage.setItem(PK,JSON.stringify(P))}catch(e){}};
 let today=new Date();today.setHours(0,0,0,0);let fixed=false;
 const need=()=>2;
 const vz=m=>!(m.coh&&P.coh==='old');
@@ -715,7 +734,7 @@ const circ=(id,cls,r=27,np)=>{const an=isAn(id),s1=cls.includes('s1');const rr=s
 let MAIN=null;
 function run(){MAIN=sim()}
 const allDone=()=>CORE.every(m=>!vz(m)||S(P.st,m.id)===2)&&P.opt>=need();
-const gradTxt=r=>r.end?'hasta fin de '+r.end:r.grad?my(r.grad):(allDone()?'¡Listo!':'+10 años');
+const gradTxt=r=>r.end?'hasta fin de '+r.end:r.grad?my(r.grad):((r.all!=null?r.all:allDone())?'¡Listo!':'+10 años');
 const recTxt=r=>r.end?gradTxt(r):'te recibís '+gradTxt(r);
 // Primer año que se le puede sumar a un plan cortado.
 const sigY=end=>Math.max(end+1,(events(today.getFullYear()-1).find(e=>e.k!=='f'&&e.insc[1]>=today)||{}).y||0);
@@ -759,15 +778,15 @@ function chartPlans(inf,only){if(only==null&&P.plans.length<2)return '';TIPS.len
  const tg=one?'':`<div class="chm" role="group" aria-label="Agrupar por"><button data-chm="c" aria-pressed="${cm}">Cuatrimestre</button><button data-chm="y" aria-pressed="${!cm}">Año</button></div>`;
  return `<div class="lc${CHO?' open':''}"><div class="lch"><button class="ct" data-cht aria-expanded="${CHO}" aria-label="${cm?'Materias a la vez':'Materias por año'}"><svg class="chev" width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l8 6 8-6"/></svg></button>${tg}</div><div class="chc"><div>${cm?`<div class="blg"><span><i class="bv"></i>Verano</span><span><i class="bc1"></i>1º cuatri</span><span><i class="bc2"></i>2º cuatri</span></div>`:''}<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${cm?'Materias que cursás a la vez en cada etapa':'Materias por año'}">${bands}${grid}${xl}${lines}</svg>${only==null?`<div class="lg2">${P.plans.map((p,k)=>`<span><i style="background:${PCOL[k%PCOL.length]}"></i>${esc(p.n)} · ${gradTxt(inf[k].r)}</span>`).join('')}</div>`:''}</div></div></div>`}
 function plans(){$('plans').innerHTML=''}
-// Optativas elegidas en el plan activo → aparecen como elegidas en el mapa (solo las especificadas, no las genéricas).
+// Optativas elegidas en el plan activo → quedan en su avance (y en el mapa, si está sincronizado) (solo las especificadas, no las genéricas).
 function syncOpts(){try{const A=Math.min(P.act|0,P.plans.length-1),r=simPlan(A),ids=[...new Set([...agOps(),...r.steps.flatMap(s=>s.e.k==='f'?[]:s.cur)].filter(x=>x.startsWith('o:')).map(x=>x.slice(2)))];
- const raw=localStorage.getItem(MK);if(!raw)return;const m=JSON.parse(raw);if(!m||!m.st)return;const op=Array.isArray(m.op)?[...m.op]:[];const mine=P.opMap||[];
+ const raw=localStorage.getItem(CK)||localStorage.getItem(MK);if(!raw)return;const m=JSON.parse(raw);if(!m||!m.st)return;const op=Array.isArray(m.op)?[...m.op]:[];const mine=P.opMap||[];
  const done=id=>m.st['o_'+id]===2||(m.nt&&m.nt['o_'+id]&&m.nt['o_'+id].n);let ch=false;
  mine.forEach(id=>{if(!ids.includes(id)&&!done(id)){const i=op.indexOf(id);if(i>=0){op.splice(i,1);ch=true}}});
  const w=id=>(OPT_EX.find(o=>o.id===id)||{}).a?2:1,used=()=>op.reduce((a,id)=>a+w(id),0);
  ids.forEach(id=>{const o=OPT_EX.find(x=>x.id===id);if(o&&!op.includes(id)&&used()+w(id)<=need()&&!opBad(o,op,need()-used())){op.push(id);ch=true}});
  const nm2=ids.filter(id=>op.includes(id));if(JSON.stringify(nm2)!==JSON.stringify(mine)){P.opMap=nm2;save()}
- if(ch){m.op=op;localStorage.setItem(MK,JSON.stringify(m));const k=JSON.parse(localStorage.getItem('di-correl-sync')||'null');if(k){k.op=[...op];localStorage.setItem('di-correl-sync',JSON.stringify(k))}}}catch(e){}}
+ if(ch){m.op=op;window.__prog('di',m,true)}}catch(e){}}
 let CALIN=null,CALSW=false,EDIT=null,ANIM='',CHO=false,FXO=false,CALO=false,SNAP=null,CONF=false,CSEL=null,CALBIG=null;
 const TRN={m:'Mañana',t:'Tarde',n:'Noche'},DCOL=['lu','ma','mi','ju','vi','sa'],DAB={lu:'Lu',ma:'Ma',mi:'Mi',ju:'Ju',vi:'Vi',sa:'Sá'},VDL={L:'lu',M:'ma',X:'mi',J:'ju',V:'vi'};
 // Cuadrito de días y horarios del período, con lo que hay cargado hasta ahora.
@@ -849,7 +868,7 @@ function wins(f,ro){if(!f||!f.length)return '';
   return ch||v?`<div class="win"><div class="wt">Finales de ${e.t.replace('Finales de ','')} <span>${frE(e,...e.r)}</span></div>${ch?`<div class="chips">${ch}</div>`:''}${v}</div>`:''}).join('');return inner?`<div class="wins">${inner}</div>`:''}
 const fitTxt=f=>!f.ok?(f.pr.length?'se superponen: '+f.pr.map(p=>nm(p[0])+' y '+nm(p[1])).join(', ')+' van el mismo día y turno en todas sus cátedras':'se superponen: no hay combinación de cátedras sin choque de días y turnos'):'doble turno: vas a tener que cursar dos turnos el '+f.dd.map(d=>DAYN[d]).join(' y el ');
 const short=id=>id==='OPT'?'cuatri · elegí cuál':id==='OPTA'?'anual · elegí cuál':id.startsWith('o:')?(isAnO(id)?'optativa anual':'optativa'):AN.has(id)?'anual':'';
-const simPlan=i=>{if(i===P.pi)return MAIN;stash();const p=P.plans[i],o=[P.pl,P.fn,P.closed];P.pl=p.pl||{};P.fn=p.fn||{};P.closed=p.closed||[];SPI=i;const r=sim();SPI=-1;[P.pl,P.fn,P.closed]=o;return r};
+const simPlan=i=>{if(i===P.pi)return MAIN;stash();const p=P.plans[i],o=[P.pl,P.fn,P.closed];P.pl=p.pl||{};P.fn=p.fn||{};P.closed=p.closed||[];SPI=i;const r=withP(i,()=>{const r=sim();r.all=allDone();return r});SPI=-1;[P.pl,P.fn,P.closed]=o;return r};
 function next(){
  const A=Math.min(P.act|0,P.plans.length-1),r=simPlan(A),s=r.steps.find(x=>x.cur.length||x.ren.length);
  $('today').textContent=(fixed?'Simulando el ':'')+String(today.getDate()).padStart(2,'0')+'/'+String(today.getMonth()+1).padStart(2,'0')+'/'+today.getFullYear();
@@ -868,7 +887,7 @@ function av(){if(!$("av"))return;
  const st=P.st,core=CORE.filter(vz);
  $('avs').textContent=core.filter(m=>S(st,m.id)===2).length+' de '+core.length+'';
  const fm=P.src==='mapa';
- $('avsrc').innerHTML=fm?'Viene de tu mapa de correlatividades y se actualiza solo. Para cambiarlo, editalo en el mapa.':'No encontré tu mapa en esta página. Para usar tus datos, abrí el plan desde el inicio. Si no, cargalo acá.';
+ $('avsrc').innerHTML=fm?'Es el avance que tenía tu mapa de correlatividades cuando creaste el plan.':'No encontré tu mapa en esta página. Para usar tus datos, abrí el plan desde el inicio. Si no, cargalo acá.';
  $('avg').innerHTML=Y.map(([y,t])=>`<div class="arow"><div class="h">${t}</div><div class="chips">${mem(y).map(m=>{const v=S(st,m.id),c=v===2?'s2':v===1?'s1':canC(st,m)?'':'lk';return fm?`<span class="ch">${circ(m.id,c,23)}</span>`:`<button class="ch" data-a="${m.id}" aria-label="${esc(NM[m.id])}">${circ(m.id,c,23)}</button>`}).join('')}</div></div>`).join('')+
  (fm?`<p class="sub" style="margin-top:12px">Optativas aprobadas: ${Math.min(P.opt,need())} de ${need()}.</p>`:`<div class="ophint"><div class="stp">Optativas aprobadas <button data-o="-1" aria-label="Menos" ${P.opt<=0?'disabled':''}>−</button><b>${Math.min(P.opt,need())}</b><button data-o="1" aria-label="Más" ${P.opt>=need()?'disabled':''}>+</button></div><span class="sub" style="margin:0">de ${need()} (una anual cuenta 2)</span></div>`);
  $('avt').innerHTML=(fm&&MAPHREF?`<a class="pill lk2" href="di-mapa.html">Ir al mapa</a>`:fm?'':'<button class="pill" id="clr">Vaciar</button>')+(Object.keys(P.pl).length||Object.keys(P.fn).length?'<button class="pill" id="rst">Volver a las sugerencias</button>':'');
@@ -876,7 +895,7 @@ function av(){if(!$("av"))return;
 const evSig=P=>{const p=(P.plans||[])[P.act|0]||{};return (p.closed||[]).length?JSON.stringify([P.act|0,p.pl,p.fn,p.closed,p.end,P.upd,P.lib,P.promo]):'sin plan'};
 function evCache(){if(fixed)return;try{const A=Math.min(P.act|0,P.plans.length-1);stash();const cl=P.plans[A].closed||[];
  const e=cl.length?simPlan(A).steps.filter(x=>(x.cur.length||x.ren.length)&&x.e.insc[0]-today<730*864e5).map(x=>({d:+x.e.insc[0],u:+x.e.insc[1],...(x.e.est?{est:1}:{}),t:x.e.t,w:evTxt(x)})):events(today.getFullYear()-1).filter(x=>x.insc[1]>=today&&x.insc[0]-today<365*864e5).map(x=>({d:+x.insc[0],u:+x.insc[1],...(x.est?{est:1}:{}),t:x.t,w:evTxt({e:x,cur:x.k==='f'?[]:[0,0],ren:[0,0]})}));localStorage.setItem(PK.replace('-v1','-ev'),JSON.stringify({s:evSig(P),e}))}catch(_){}}
-function all(){ST.length=0;run();plan();document.body.classList.toggle('ntoff',!(VIEW!=='wiz'&&OPEN<0&&!EDIT&&YEAR===null));{const ba=$('bact');if(ba.innerHTML!==BACT)ba.innerHTML=BACT;const d=$('dock');if(d.innerHTML!==DOCK)d.innerHTML=DOCK;document.body.classList.toggle('hasdock',!!DOCK)}plans();next();av();if(MAPHREF&&window.__redo!==2)syncOpts();agSnap();evCache()}
+function all(){ST.length=0;run();plan();document.body.classList.toggle('ntoff',!(VIEW!=='wiz'&&OPEN<0&&!EDIT&&YEAR===null));{const ba=$('bact');if(ba.innerHTML!==BACT)ba.innerHTML=BACT;const d=$('dock');if(d.innerHTML!==DOCK)d.innerHTML=DOCK;document.body.classList.toggle('hasdock',!!DOCK)}plans();next();av();withP(P.act|0,()=>{if(MAPHREF&&window.__redo!==2&&anyCl())syncOpts();agSnap()});evCache()}
 // ---------- agenda para la pantalla de actualización ----------
 // P.ag guarda, del plan activo, qué se cursa o rinde en cada período. Lo que ya pasó la inscripción queda fijo; lo futuro se rehace con cada cambio.
 const agCur=()=>(P.ag||[]).filter(g=>g.ie<+today&&!(P.upd||{})[g.key]);
@@ -913,7 +932,7 @@ function agSnap(){if(fixed)return;const A=Math.min(P.act|0,P.plans.length-1);sta
 let AGOK=window.__redo===true,AGD=false;(window.__syncP||Promise.resolve(true)).then(ok=>{if(ok){AGOK=true;if(AGD)save()}});
 // Después de una actualización que no salió como estaba planeada, lo que sigue se recalcula según el modo de cada etapa.
 function redo(){if(!P.redo)return;const A=Math.min(P.act|0,P.plans.length-1);stash();const p=P.plans[A],ev=events(today.getFullYear()-1),fut=k=>ev.some(e=>e.id===k&&e.insc[1]>=today);
- if(P.redo===2){if(!p.orig){p.orig=1;P.plans.push(JSON.parse(JSON.stringify({n:p.n+' (original)',pl:p.pl,fn:p.fn,closed:p.closed,end:p.end,orig:1})))}Object.keys(p.pl||{}).forEach(k=>{if(fut(k)&&p.pl[k])delete p.pl[k].c})}
+ if(P.redo===2){if(!p.orig){p.orig=1;P.plans.push(JSON.parse(JSON.stringify({n:p.n+' (original)',pl:p.pl,fn:p.fn,closed:p.closed,end:p.end,orig:1,pr:snapP(lsj(CK))})))}Object.keys(p.pl||{}).forEach(k=>{if(fut(k)&&p.pl[k])delete p.pl[k].c})}
  Object.keys(p.fn||{}).forEach(k=>{if(fut(k))delete p.fn[k]});delete P.redo;AGD=true;
  // Si el plan estaba terminado, sigue terminado: las etapas que se agregan al recalcular quedan guardadas y se pueden editar.
  if(P.agd){run();const cl=p.closed=p.closed||[];groupsOf(simPlan(A)).O.forEach(s=>{if(!cl.includes(s.e.id))cl.push(s.e.id)});if(A===P.pi)P.closed=cl}}
@@ -1162,7 +1181,7 @@ document.addEventListener('click',ev=>{const t=ev.target;
  const cht=t.closest('[data-cht]');if(cht){CHO=!CHO;const lc=cht.closest('.lc');lc.classList.toggle('open',CHO);cht.setAttribute('aria-expanded',CHO);hideTip();return}
  const pi=t.closest('[data-pi]');if(pi){flipOpen(+pi.dataset.pi);return}
  if(t.closest('[data-plback]')){flipClose();return}
- if(t.closest('#npl')){go(()=>{stash();P.plans.push({n:'Plan '+(P.plans.length+1)});loadPlan(P.plans.length-1);VIEW='wiz';OPEN=-1;save()},1);return}
+ if(t.closest('#npl')){go(()=>{stash();P.plans.push({n:'Plan '+(P.plans.length+1),pr:snapP(window.__emap(P,lsj(CK),lsj(MK))||lsj(CK))});loadPlan(P.plans.length-1);VIEW='wiz';OPEN=-1;save()},1);return}
  if(t.closest('[data-cont]')){go(()=>{VIEW='wiz';save()},1);return}
  if(t.closest('[data-tolist]')){go(()=>{const d=dropEmpty();VIEW='list';OPEN=d?-1:P.pi},-1);return}
  // Activar otro plan cambia los avisos y la actualización: se confirma antes.
@@ -1170,7 +1189,7 @@ document.addEventListener('click',ev=>{const t=ev.target;
  if(t.closest('[data-apn]')){all();return}
  if(t.closest('[data-apy]')){P.act=P.pi;save();all();return}
  const dp=t.closest('[data-dpl]');if(dp){if(!dp.dataset.sure){dp.dataset.sure=1;dp.textContent='Tocá de nuevo para borrar';return}
-   const i=P.pi;P.plans.splice(i,1);if(!P.plans.length)P.plans=[{n:'Plan 1'}];const a=P.act|0;P.act=a===i?0:a>i?a-1:a;P.pi=-1;P.pi=0;const p=P.plans[0];P.pl=p.pl||{};P.fn=p.fn||{};P.closed=p.closed||[];OPEN=-1;VIEW=null;save();all();return}
+   const i=P.pi;P.plans.splice(i,1);if(!P.plans.length)P.plans=[{n:'Plan 1'}];const a=P.act|0;P.act=a===i?0:a>i?a-1:a;P.pi=-1;P.pi=0;const p=P.plans[0];P.pl=p.pl||{};P.fn=p.fn||{};P.closed=p.closed||[];OPEN=-1;VIEW=null;save();useProg();all();return}
  if(t.id==='mnb'){menuSheet();return}
  if(t.id==='hoy'){today=new Date();today.setHours(0,0,0,0);fixed=false;closeSh();all();return}
  const tr=t.closest('[data-trn]');if(tr){P.trn=tr.dataset.trn;for(const k in FITC)delete FITC[k];save();all();menuSheet();return}

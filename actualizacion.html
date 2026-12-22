@@ -100,6 +100,12 @@ window.__pend=(P,C,all)=>{const st=(C&&C.st)||{},S=i=>st[i.startsWith('o:')?'o_'
  const ag=((P&&P.ag)||[]).filter(g=>all||!(P.upd||{})[g.key]).map(g=>all?g:{...g,it:g.it.filter(x=>can(g,x))}).filter(g=>g.it.length).sort((a,b)=>a.end-b.end);if(all)return ag;
  const due=g=>g.end+(g.k==='f'?7:1)*DAY<=+d;return ag.filter(g=>due(g)&&(g.k==='f'||!ag.some(f=>f.k==='f'&&f.end<=g.end&&!due(f))))};
 // Período con una optativa sin elegir, desde dos semanas antes de su inscripción.
+// El mapa que se ve: si todavía no se guardó con la regla nueva (ind) y hay un plan, es la copia sincronizada, como se veía hasta ahora.
+window.__emap=(P,C,M)=>P&&((P.closed||[]).length||(P.plans||[]).some(p=>(p.closed||[]).length))&&C&&C.st&&Object.keys(C.st).length&&!(M&&M.ind)?C:M;
+window.__csame=(a,b)=>{const c=v=>v&&typeof v==='object'?(Array.isArray(v)?'['+v.map(c)+']':'{'+Object.keys(v).sort().map(k=>k+':'+c(v[k]))+'}'):JSON.stringify(v),n=o=>c({st:(o&&o.st)||{},nt:(o&&o.nt)||{},op:(o&&o.op)||[]});return n(a)===n(b)};
+// Cambia el avance del plan activo. Con fol, el mapa lo sigue solo si estaba sincronizado; si lo cambiaste por tu cuenta, no se toca.
+window.__prog=(K,N,fol)=>{const rd=k=>JSON.parse(localStorage.getItem(K+k)||'null'),C=rd('-correl-sync'),M=rd('-correl-v3'),E=window.__emap(rd('-plan-v1'),C,M);N=JSON.parse(JSON.stringify(N));
+ const m=fol&&(!E||!C||window.__csame(E,C))?N:M&&M.ind?null:E;if(m)localStorage.setItem(K+'-correl-v3',JSON.stringify({...(M||{}),...m,ind:1}));localStorage.setItem(K+'-correl-sync',JSON.stringify(N))};
 window.__opg=P=>{const n=Date.now();return ((P&&P.ag)||[]).find(g=>!(P.upd||{})[g.key]&&g.is-14*864e5<=n&&g.it.some(x=>x.id.startsWith('OPT')))};
 </script>
 <script>
@@ -201,8 +207,8 @@ function apply(){const P=rd(PK);if(!P)return;const mal=[],fin=[],mv=[];const C=r
   if(x.r!=='ok'&&x.r!=='pro'){rd2=2;mal.push(m.n);mv.push({id:m.id,k:MODE==='f'?'f':'c'});if(P.ok)delete P.ok[m.id];if(MODE==='c'&&x.r==='des')(P.lib=P.lib||{})[m.id]=sig(g)}else if(x.r==='ok'&&m.pj){fin.push(m.n);mv.push({id:m.id,k:'f'});if(!rd2)rd2=1}})});
  const ks=GS.map(g=>g.key);P.ag=(P.ag||[]).filter(g=>!ks.includes(g.key));if(rd2){P.redo=Math.max(P.redo||0,rd2);
   const o=P.av||{},k=Math.max(o.k||0,rd2);P.av={k,n:[...(o.k===k?o.n:[]),...(rd2===k?(k===2?mal:fin):[])],i:[...(o.i||[]).filter(x=>!mv.some(y=>y.id===x.id)),...mv]}} // aviso en el menú
- const c2=put(C&&C.st?C:M&&M.st?JSON.parse(JSON.stringify(M)):{}),m2=M&&M.st?put(M):c2;
- localStorage.setItem(CK,JSON.stringify(c2));localStorage.setItem(MK,JSON.stringify(m2));localStorage.setItem(PK,JSON.stringify(P));localStorage.removeItem(DK)}
+ const c2=put(C&&C.st?C:M&&M.st?M:{});(P.plans||[]).forEach(p=>{if(p.pr)put(p.pr)}); // lo que pasó de verdad vale para todos los planes
+ window.__prog(CAR,c2,true);localStorage.setItem(PK,JSON.stringify(P));localStorage.removeItem(DK)}
 async function guardar(){if(BUSY)return;BUSY=true;$('gd').disabled=true;
  if(!TEST){const k=keyOf(GS);await Promise.race([window.__syncP||0,new Promise(r=>setTimeout(r,3000))]); // primero termina de bajar lo de la cuenta
   if(keyOf(nextGroups())!==k){BUSY=false;restart();return}
