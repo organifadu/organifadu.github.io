@@ -17,3 +17,5 @@ App para organizar la carrera en FADU (UBA): correlatividades, mapa de materias 
 - Servicios para estudiantes: `servicios.html` (tampoco sale del artefacto) + `servicios-db.js`. Las categorías están en `CATS`, en `servicios.html`.
   El botón de los menús se vuelve a poner con `python3 herramientas/p_servicios.py .`, después de `p_foro.py`.
 - `fb.js` se arma con `herramientas/fb-entrada.js`.
+- Versión para computadora: `pc.css` y `pc.js`, que carga `cuenta.js` solo si hay mouse o touchpad y la ventana mide 900 px o más. En el teléfono no se carga nada.
+  Los mapas y los planes necesitan unos ganchos chicos: después de `armar.py`, `p_foro.py` y `p_servicios.py`, correr `python3 herramientas/p_pc.py .`.

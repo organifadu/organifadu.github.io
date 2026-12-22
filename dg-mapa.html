@@ -714,23 +714,24 @@ FC.addEventListener('click',e=>{
 paint();
 gw.scrollTop=0;gw.scrollLeft=0;
 let Z=1,PIN=false;const W0=+svg.getAttribute('width'),H0=+svg.getAttribute('height');
-const zMin=()=>Math.max(.25,Math.min(1,(gw.clientWidth-2)/W0));
+const PCM=()=>!!(window.__pc&&window.__pc.on);let ENT=true;
+const zMin=()=>PCM()?Math.max(.25,Math.min(1.5,(gw.clientWidth-22)/W0,(gw.clientHeight-26)/H0)):Math.max(.25,Math.min(1,(gw.clientWidth-2)/W0));
 const placeStg=()=>{};
 gw.addEventListener('scroll',()=>requestAnimationFrame(placeStg),{passive:true});addEventListener('resize',()=>requestAnimationFrame(placeStg));
 const setZ=(nz,px,py)=>{const r=gw.getBoundingClientRect();px=px==null?gw.clientWidth/2:px-r.left;py=py==null?gw.clientHeight/2:py-r.top;
   const cx=(gw.scrollLeft+px)/Z,cy=(gw.scrollTop+py)/Z;
-  Z=Math.max(zMin(),Math.min(2,+nz.toFixed(3)));requestAnimationFrame(placeStg);svg.setAttribute('width',W0*Z);svg.setAttribute('height',H0*Z);{const c=GZ.querySelector('svg[data-k]');if(c){if(PIN&&c.dataset.z){c.style.transformOrigin='0 0';c.style.transform=`scale(${Z/ +c.dataset.z})`}else{c.setAttribute('width',W0*Z);c.setAttribute('height',H0*Z);c.style.transform='';c.dataset.z=Z}}}GL.style.setProperty('--gbz',(7*Z).toFixed(2)+'px');
+  Z=Math.max(zMin(),Math.min(PCM()?2.5:2,+nz.toFixed(3)));ENT=Z<=zMin()+.002;requestAnimationFrame(placeStg);svg.setAttribute('width',W0*Z);svg.setAttribute('height',H0*Z);{const c=GZ.querySelector('svg[data-k]');if(c){if(PIN&&c.dataset.z){c.style.transformOrigin='0 0';c.style.transform=`scale(${Z/ +c.dataset.z})`}else{c.setAttribute('width',W0*Z);c.setAttribute('height',H0*Z);c.style.transform='';c.dataset.z=Z}}}GL.style.setProperty('--gbz',(7*Z).toFixed(2)+'px');
   gw.scrollLeft=cx*Z-px;gw.scrollTop=cy*Z-py};
 {let p0=null;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY),mid=t=>[(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2];
  gw.addEventListener('touchstart',e=>{if(e.touches.length===2){stop();PIN=true;p0={d:dist(e.touches),z:Z};e.preventDefault()}},{passive:false});
  let zq=null,zr=0;gw.addEventListener('touchmove',e=>{if(p0&&e.touches.length===2){e.preventDefault();const m=mid(e.touches);zq=[p0.z*dist(e.touches)/p0.d,m[0],m[1]];if(!zr)zr=requestAnimationFrame(()=>{zr=0;if(zq)setZ(...zq);zq=null})}},{passive:false});
  gw.addEventListener('touchend',e=>{if(e.touches.length<2&&p0){p0=null;requestAnimationFrame(()=>{PIN=false;setZ(Z)})}});
  ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
- gw.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();setZ(Z*Math.exp(-e.deltaY/200),e.clientX,e.clientY)}},{passive:false});
- let rt=null;const refit=()=>{clearTimeout(rt);rt=setTimeout(()=>{setZ(Math.max(Z,zMin()))},120)};
+ gw.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();setZ(Z*Math.exp(-e.deltaY/200),e.clientX,e.clientY)}else if(PCM()&&!e.deltaX&&(e.deltaMode||Math.abs(e.deltaY)>=50)){e.preventDefault();setZ(Z*Math.exp(-Math.sign(e.deltaY)*.18),e.clientX,e.clientY)}},{passive:false});
+ let rt=null;const refit=()=>{clearTimeout(rt);rt=setTimeout(()=>{setZ(PCM()&&ENT?zMin():Math.max(Z,zMin()))},120)};
  window.addEventListener('resize',refit);window.addEventListener('orientationchange',refit);}
 const fsOn=auto=>{document.body.classList.add('fs');if(auto!==true)try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}
-  setTimeout(()=>{setZ(Z===1?Math.min(1,Math.max(zMin(),(gw.clientHeight-70)/H0)):Z);gw.scrollTop=0;gw.scrollLeft=0},30)};
+  setTimeout(()=>{setZ(PCM()?zMin():Z===1?Math.min(1,Math.max(zMin(),(gw.clientHeight-70)/H0)):Z);gw.scrollTop=0;gw.scrollLeft=0},30)};
 {const fi=document.getElementById('fsinfo');fi.addEventListener('click',e=>{if(e.target.closest('.nb')){openF(sel,svg.querySelector(`.nd[data-id="${sel}"]`));return}fi.classList.toggle('open')});
 }
 document.getElementById('mnb').addEventListener('click',()=>{document.body.classList.add('menu');document.querySelector('header.band').scrollTop=0});
@@ -835,7 +836,7 @@ document.getElementById('mnx').addEventListener('click',()=>document.body.classL
  // paso 4: el botón Completo de un año
  const yearStep=async()=>{const Y='1',yb=()=>svg.querySelector(`.yb[data-y="${Y}"] .pill`),col=()=>U([...mem(Y).map(m=>ndR(m.id)),yb()&&yb().getBoundingClientRect()]);
   blk.classList.add('on');padOn();document.body.classList.add('tcol');gl.style.clipPath='';gl.classList.remove('on');
-  await zoomFit(col,.42,.62,innerHeight*.44,850,innerWidth*.3);
+  await zoomFit(col,.42,.62,innerHeight*(PCM()?.5:.44),850,innerWidth*.3);
   const tp=document.getElementById('gtop'),nd=document.getElementById('nds'),yu=document.getElementById('yui');
   mem(Y).forEach(m=>{const g=nd.querySelector(`.nd[data-id="${m.id}"]`);if(g)tp.appendChild(g)});const yg=yu&&yu.querySelector(`.yb[data-y="${Y}"]`);if(yg)tp.appendChild(yg);
   glassAnim(true);await wt(450);blk.classList.remove('on');
@@ -894,6 +895,8 @@ function edgeBack(el,isOpen,close){let x0=null,y0=0,dx=0,act=false;
 edgeBack(FC,()=>!FC.hidden&&!FBUSY&&!FANIM,()=>{FID=null;FC.hidden=true;FC.classList.remove('bg','show')});
 edgeBack(document.querySelector('header.band'),()=>document.body.classList.contains('menu'),()=>document.body.classList.remove('menu'));
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!FC.hidden){closeF();return}if(document.body.classList.contains('menu')){document.body.classList.remove('menu')}});
+// Para pc.js: acercar, ver entero y volver un paso (ficha, menú o materia seleccionada).
+window.__mapa={zoom:k=>setZ(Z*k),entero:()=>setZ(zMin()),volver:()=>{if(!FC.hidden){closeF();return true}if(document.body.classList.contains('menu')){document.body.classList.remove('menu');return true}if(!window.__TUT&&svg.classList.contains('hs')){unsel();return true}return false}};
 fsOn(true);
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.body.classList.remove('fs')});
 document.getElementById('syb').addEventListener('click',e=>{e.stopPropagation();const b=e.currentTarget;if(!b.classList.contains('dirty'))return;if(!b.classList.contains('open')){b.classList.add('open');return}

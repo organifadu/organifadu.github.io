@@ -73,3 +73,15 @@
   // La sincronización avisa cuando termina. Si trajo cambios, la página se recarga y la que sigue es la que termina.
   window.__sincro = function (recarga) { setTimeout(function () { lista = true; }, recarga ? 2500 : 0); };
 })();
+// Versión para computadora (ventana ancha y mouse o touchpad): pc.css y pc.js. En el teléfono no se carga nada de esto.
+(function () {
+  if (!window.matchMedia || !matchMedia('(any-pointer: fine)').matches) return;
+  var q = matchMedia('(min-width: 900px) and (pointer: fine)'), H = document.documentElement;
+  var pc = window.__pc = { on: q.matches };
+  H.classList.toggle('pc', pc.on);
+  q.addEventListener('change', function () {
+    pc.on = q.matches; H.classList.toggle('pc', pc.on);
+    dispatchEvent(new Event('resize'));
+  });
+  document.write('<link rel="stylesheet" href="pc.css"><script src="pc.js" defer><\/script>');
+})();
