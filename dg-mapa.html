@@ -27,10 +27,10 @@ try{const H=document.documentElement,f=sessionStorage.getItem('arq-fwd'),b=sessi
  addEventListener('pagehide',()=>Object.keys(tm).forEach(k=>{clearTimeout(tm[k]);const v=lg(k);if(REF&&v!=null)REF(k).set({v,t:+lg(TK(k))||Date.now()}).catch(()=>{})}));
  (async()=>{try{const c=window.claude;if(!c||!c.use)return;const db=await c.use('db'),u=await c.use('user');if(!db||!u)return;const id=await u.id();if(!id)return;
   const ref=k=>db.doc('data/users/'+id+'/'+KS[k]);let ch=false;
-  for(const k of Object.keys(KS)){const sn=await ref(k).get(),r=sn.exists?sn.data():null,lv=lg(k),lt=+lg(TK(k))||0;
+  const GT={};Object.keys(KS).forEach(k=>{GT[k]=ref(k).get();GT[k].catch(()=>{})});for(const k of Object.keys(KS)){const sn=await GT[k],r=sn.exists?sn.data():null,lv=lg(k),lt=+lg(TK(k))||0;
    if(r&&typeof r.v==='string'&&r.v!==lv&&(lv==null||(r.t||0)>lt)){ls(k,r.v);ls(TK(k),String(r.t||Date.now()));ch=true}
    else if(lv!=null&&((!r&&!(sn.metadata&&sn.metadata.fromCache))||(r&&lt>(r.t||0)&&r.v!==lv)))await ref(k).set({v:lv,t:lt||Date.now()})}
-  REF=ref;Object.keys(tm).forEach(push);
+  REF=ref;Object.keys(tm).forEach(push);if(window.__sincro)__sincro(ch);
   if(ch){let g=0;try{g=+sessionStorage.getItem('arq-sync-rl')||0}catch(e){}if(Date.now()-g>15000){try{sessionStorage.setItem('arq-sync-rl',String(Date.now()))}catch(e){}if(window.__TUT){window.__SYNCPEND=1}else{RL=true;location.reload()}}}
  }catch(e){}finally{if(!RL)SYR()}})();}
 </script><script>
