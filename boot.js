@@ -258,11 +258,13 @@ async function arrancar(user) {
   const foro = document.documentElement.dataset.foro === undefined ? null : await import('./foro-db.js').then(m => m.crearForo(fs, user.uid)).catch(() => null);
   const servicios = document.documentElement.dataset.servicios === undefined ? null : await import('./servicios-db.js').then(m => m.crearServicios(fs, user.uid)).catch(() => null);
   window.__cuentaLista({ db: DB, user: { id: async () => user.uid }, foro, servicios });
+  // Las demás páginas avisan al terminar de sincronizar (ver armar.py); estas no sincronizan el avance.
+  if (foro || servicios) window.__sincro();
   botonSalir(user);
 }
 
 onAuthStateChanged(auth, user => {
   if (user) { if (!arrancada) arrancar(user); }
   else if (arrancada) location.reload();
-  else { mostrarLogin(); document.documentElement.classList.remove('fb-espera'); }
+  else { mostrarLogin(); document.documentElement.classList.remove('fb-espera'); window.__sincro(); }
 });

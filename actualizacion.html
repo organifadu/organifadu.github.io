@@ -24,7 +24,7 @@ try{const H=document.documentElement,f=sessionStorage.getItem('arq-fwd'),b=sessi
   for(const k of Object.keys(KS)){const sn=await ref(k).get();if(sn.metadata&&sn.metadata.fromCache)fc=true;const r=sn.exists?sn.data():null,lv=lg(k),lt=+lg(TK(k))||0;
    if(r&&typeof r.v==='string'&&r.v!==lv&&(lv==null||(r.t||0)>lt)){ls(k,r.v);ls(TK(k),String(r.t||Date.now()));ch=true}
    else if(lv!=null&&((!r&&!(sn.metadata&&sn.metadata.fromCache))||(r&&lt>(r.t||0)&&r.v!==lv)))await ref(k).set({v:lv,t:lt||Date.now()})}
-  REF=ref;Object.keys(tm).forEach(push);OKS=!ch&&!fc;
+  REF=ref;Object.keys(tm).forEach(push);if(window.__sincro)__sincro(ch);OKS=!ch&&!fc;
   if(ch&&window.__resync)window.__resync();
  }catch(e){}finally{SYR(OKS)}})();}
 </script>

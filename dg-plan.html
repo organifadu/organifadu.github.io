@@ -23,7 +23,7 @@ try{const H=document.documentElement,f=sessionStorage.getItem('arq-fwd'),b=sessi
   for(const k of Object.keys(KS)){const sn=await ref(k).get();if(sn.metadata&&sn.metadata.fromCache)fc=true;const r=sn.exists?sn.data():null,lv=lg(k),lt=+lg(TK(k))||0;
    if(r&&typeof r.v==='string'&&r.v!==lv&&(lv==null||(r.t||0)>lt)){ls(k,r.v);ls(TK(k),String(r.t||Date.now()));ch=true}
    else if(lv!=null&&((!r&&!(sn.metadata&&sn.metadata.fromCache))||(r&&lt>(r.t||0)&&r.v!==lv)))await ref(k).set({v:lv,t:lt||Date.now()})}
-  REF=ref;Object.keys(tm).forEach(push);OKS=!ch&&!fc;
+  REF=ref;Object.keys(tm).forEach(push);if(window.__sincro)__sincro(ch);OKS=!ch&&!fc;
   if(ch){let g=0;try{g=+sessionStorage.getItem('arq-sync-rl')||0}catch(e){}if(Date.now()-g>15000){try{sessionStorage.setItem('arq-sync-rl',String(Date.now()))}catch(e){}location.reload()}}
  }catch(e){}finally{SYR(OKS)}})();}
 </script><script>
@@ -304,6 +304,7 @@ body.wiz #next,body.wiz #plans,body.wiz #av,body.wiz #grad,body.wiz h1,body.wiz 
 .cgt{margin:0;font-size:20px;font-weight:600;color:var(--ink)}.cgs{margin:6px 0 0;font-size:15px;color:var(--mut);text-align:center}
 @media(prefers-reduced-motion:reduce){#carga *,#carga.sv{transition:none}}
 .per.ys .ph .t{display:inline-block}.mdt{font-size:15px;color:var(--mut);margin-left:8px}
+.chn{margin:2px 4px 8px;font-size:12.5px;color:var(--mut)}.chn i{display:inline-block;width:9px;height:9px;border-radius:50%;border:1.8px solid var(--mut);box-sizing:border-box}
 .done0{color:var(--mut);font-size:15px;margin:16px 0 8px}
 .cols{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}.cols::-webkit-scrollbar{display:none}
 .col{flex:0 0 142px;display:flex;flex-direction:column;gap:8px}
@@ -694,6 +695,7 @@ function sim(over){const AU=(P.plans[SPI<0?P.pi:SPI]||{}).auto;PSD=AU!=null?P.pl
  agCur().forEach(g=>{const at=(all.find(e=>+e.insc[0]>g.end)||all[0]||{}).id,d=new Date(g.end);g.it.forEach(({id})=>{if(g.k==='f'){if(S(st,id)===1)st[id]=2}
   else if(id.startsWith('OPT')){const an=g.key.endsWith('a');if(an)prog.add('OPTA');pend.push({at,o:Math.max(...OPT_EX.filter(o=>!o.a).map(o=>opW(o.id)))*(an?2:1),d,...(an?{pid:'OPTA'}:{})})}
   else if(id.startsWith('o:')){const an=isAnO(id);taken.add(id.slice(2));if(an)prog.add(id);pend.push({at,o:opW(id.slice(2)),d,...(an?{pid:id}:{})})}else if(!S(st,id)){prog.add(id);pend.push({at,id,d})}})});
+ const fAn=e=>e.k==='c1'?(EV.find(x=>x.id===e.y+'c2')||e).r[1]:e.r[1]; // las anuales terminan con el 2º cuatrimestre
  for(const e of all){
   pend=pend.filter(x=>{if(x.at!==e.id)return true;if(x.o){opt+=x.o;if(x.pid)prog.delete(x.pid)}else{const v=x.v!=null?x.v:(by[x.id].pd||(PROMO()&&proOK(st,x.id))?2:1);st[x.id]=v;prog.delete(x.id);if(v===1)cd[x.id]=x.d}last=x.d;return false});
   if(done()&&!pend.length)break;
@@ -755,9 +757,9 @@ function sim(over){const AU=(P.plans[SPI<0?P.pi:SPI]||{}).auto;PSD=AU!=null?P.pl
    {const TT=m=>N<=2?N:N===3?[2,3,3][m]:N===4?[2,3,4][m]:N===5?[3,4,5][m]:[3,4,Math.min(7,N)][m],tot=S1.cont.length+ch.length+ch.filter(isAnO).length;
     if(S1.custom&&AU==null&&!cfg.fx&&TT(md)!==tot){let b=md,bd=1e9;[0,1,2].forEach(m=>{const d=Math.abs(TT(m)-tot)*10+Math.abs(m-md);if(d<bd){bd=d;b=m}});S1.md=b}}
    lastK=[3,2,1][S1.md];{const pool=[...L];ch.forEach(c=>{let i=pool.indexOf(c);if(i<0&&(c.startsWith('o:')||c==='OPTA'))i=pool.indexOf('OPT');if(i>=0&&isAnO(c)){pool.splice(i,1);i=pool.indexOf('OPT')}if(i>=0)pool.splice(i,1)});S1.rest=[...new Set(pool)]}
-   ch.forEach(id=>{S1.cur.push(id);if(id==='OPTA'||id.startsWith('o:')){if(id!=='OPTA')taken.add(id.slice(2));if(isAnO(id)){prog.add(id);pend.push({at:e.y+'f12',o:2,pid:id,d:e.r[1]})}else pend.push({at:e.k==='c1'?e.y+'f7':e.y+'f12',o:opW(id.slice(2)),d:e.k==='c1'?D(e.y,7,3):e.r[1]});return}
+   ch.forEach(id=>{S1.cur.push(id);if(id==='OPTA'||id.startsWith('o:')){if(id!=='OPTA')taken.add(id.slice(2));if(isAnO(id)){prog.add(id);pend.push({at:e.y+'f12',o:2,pid:id,d:fAn(e)})}else pend.push({at:e.k==='c1'?e.y+'f7':e.y+'f12',o:opW(id.slice(2)),d:e.k==='c1'?D(e.y,7,3):e.r[1]});return}
     if(id==='OPT'){pend.push({at:e.k==='c1'?e.y+'f7':e.y+'f12',o:3,d:e.k==='c1'?D(e.y,7,3):e.r[1]});return}
-    const m=by[id],an=AN.has(id);prog.add(id);pend.push({at:an||e.k==='c2'?e.y+'f12':e.y+'f7',id,d:an||e.k==='c2'?e.r[1]:D(e.y,7,3)})});
+    const m=by[id],an=AN.has(id);prog.add(id);pend.push({at:an||e.k==='c2'?e.y+'f12':e.y+'f7',id,d:an?fAn(e):e.k==='c2'?e.r[1]:D(e.y,7,3)})});
   }
   if(!QK&&e.k!=='f'&&!S1.cur.length){const cnt={};CORE.forEach(m=>{if(!vz(m)||S(st,m.id)||prog.has(m.id))return;m.f.forEach(i=>{if(S(st,i)!==2)cnt[i]=(cnt[i]||0)+1});if(m.cb)CORE.forEach(x=>{if(x.y===m.cb&&S(st,x.id)!==2)cnt[x.id]=(cnt[x.id]||0)+1})});S1.blk=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).slice(0,3);S1.cbc=Object.keys(cnt).some(i=>by[i]&&by[i].y==='1')}
   if(e.k!=='f'&&e.k!=='v'){const q=e.k==='c1'?'1':'2',ids=[...S1.cont,...S1.cur],nx=q==='1'&&fitC(ids,q,S1.pool,null,null,true)?{ids,pool:S1.pool,pins:null}:null;
@@ -806,20 +808,24 @@ let CHM='c';const TIPS=[];
 const KO={v:0,c1:1,c2:2},KL={v:'V',c1:'1º',c2:'2º'};
 function chartPlans(inf,only){if(only==null&&P.plans.length<2)return '';TIPS.length=0;const ks=only==null?inf.map((_,k)=>k):[only],one=new Set(ks.flatMap(k=>inf[k].O.map(s=>s.e.y))).size<2,cm=one||CHM==='c';
  const it0=inf.map(()=>({}));const per0=inf.map((x,q)=>{const m={};x.O.forEach(s=>{const key=cm?s.e.y*3+KO[s.e.k]:s.e.y;m[key]=(m[key]||0)+s.cur.length+(cm?(s.cont||[]).length:0);const L=it0[q][key]=it0[q][key]||[];if(cm)(s.cont||[]).forEach(id=>L.push(nm(id)+' (sigue)'));s.cur.forEach(id=>L.push(nm(id)))});return m}),per=ks.map(k=>per0[k]);
- const ys=[...new Set(per.flatMap(m=>Object.keys(m).map(Number)))].sort((a,b)=>a-b);if(ys.length<2)return '';
+ // Egreso: en qué franja cae y en qué parte. Con cuatrimestres, al final del período; con años, según el mes.
+ const gr=ks.map(k=>{const d=inf[k].r.grad&&new Date(inf[k].r.grad);if(!d)return null;const y=d.getFullYear(),m=d.getMonth();return cm?{k:y*3+(m<3?0:m<8?1:2),f:.92}:{k:y,f:(m+.5)/12}});
+ const ys=[...new Set([...per.flatMap(m=>Object.keys(m).map(Number)),...gr.filter(Boolean).map(g=>g.k)])].sort((a,b)=>a-b);if(ys.length<2)return '';
  const mx=Math.max(1,...per.flatMap(m=>Object.values(m)));const W=340,H=cm?182:170,l=28,r=12,t=14,bt=cm?40:26;
- const X=i=>l+(W-l-r)*i/(ys.length-1),Y=v=>t+(H-t-bt)*(1-v/mx);
- const upTo=(k,m)=>{const u=Math.max(...Object.keys(m).filter(y=>m[y]>0).map(Number)),i=ys.indexOf(u);return ys.slice(0,i+(inf[k].r.end?1:2))};
- const path=(m,ys)=>{const p=ys.map((y,i)=>[X(i),Y(m[y]||0)]);if(!p.length)return '';let d=`M${p[0][0]},${p[0][1]}`;for(let i=0;i<p.length-1;i++){const p0=p[i-1]||p[i],p1=p[i],p2=p[i+1],p3=p[i+2]||p2;const lo=Math.min(p1[1],p2[1]),hi=Math.max(p1[1],p2[1]),c=v=>Math.max(lo,Math.min(hi,v));d+=` C${p1[0]+(p2[0]-p0[0])/6},${c(p1[1]+(p2[1]-p0[1])/6)} ${p2[0]-(p3[0]-p1[0])/6},${c(p2[1]-(p3[1]-p1[1])/6)} ${p2[0]},${p2[1]}`}return d};
+ const X=i=>l+(W-l-r)*(i+.5)/ys.length,Y=v=>t+(H-t-bt)*(1-v/mx);
+ const ptsOf=(q,m)=>{const g=gr[q],u=Math.max(...Object.keys(m).filter(y=>m[y]>0).map(Number)),i=ys.indexOf(u),L=ys.slice(0,i+(g||inf[ks[q]].r.end?1:2)).map((y,i)=>({y,x:X(i),v:m[y]||0}));if(!g)return L;const w=(W-l-r)/ys.length,gi=ys.indexOf(g.k),x0=l+w*gi;
+  // si te recibís a principio o mitad de año, lo que cursás ese año va antes de esa fecha
+  if(L.length&&L[L.length-1].y===g.k&&g.f<.75)L[L.length-1].x=x0+w*g.f/2;L.push({y:g.k,x:x0+w*g.f,v:0,g:1});return L};
+ const path=L=>{const p=L.map(o=>[o.x,Y(o.v)]);if(!p.length)return '';let d=`M${p[0][0]},${p[0][1]}`;for(let i=0;i<p.length-1;i++){const p0=p[i-1]||p[i],p1=p[i],p2=p[i+1],p3=p[i+2]||p2;const lo=Math.min(p1[1],p2[1]),hi=Math.max(p1[1],p2[1]),c=v=>Math.max(lo,Math.min(hi,v));d+=` C${p1[0]+(p2[0]-p0[0])/6},${c(p1[1]+(p2[1]-p0[1])/6)} ${p2[0]-(p3[0]-p1[0])/6},${c(p2[1]-(p3[1]-p1[1])/6)} ${p2[0]},${p2[1]}`}return d};
  const lab=y=>cm?Math.floor(y/3)+' '+['verano','1º cuatri','2º cuatri'][y%3]:y;
  const grid=[0,Math.round(mx/2),mx].filter((v,i,a)=>a.indexOf(v)===i).map(v=>`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/><text x="${l-6}" y="${Y(v)+4}" class="ax" text-anchor="end">${v}</text>`).join('');
  const YLI=new Set();if(cm){const by2={};ys.forEach((y,i)=>{const yy=Math.floor(y/3);if(!(yy in by2)||y%3===1)by2[yy]=i});Object.values(by2).forEach(i=>YLI.add(i))}
  const bx=i=>i<=0?l:i>=ys.length?W-r:(X(i-1)+X(i))/2;
  const bands=cm?ys.map((y,i)=>`<rect x="${bx(i)}" y="${t-6}" width="${bx(i+1)-bx(i)}" height="${H-bt-t+6+(bt-22)}" class="${y%3===0?'bv':'bc'+(y%3)}"/>`).join('')+ys.map((y,i)=>i>0&&Math.floor(y/3)!==Math.floor(ys[i-1]/3)?`<line x1="${bx(i)}" x2="${bx(i)}" y1="${t-6}" y2="${H-4}" class="yd"/>`:'').join(''):ys.map((y,i)=>i>0?`<line x1="${bx(i)}" x2="${bx(i)}" y1="${t-6}" y2="${H-bt+4}" class="yd"/>`:'').join('');
- const xl=cm?ys.map((y,i)=>`<text x="${X(i)}" y="${H-bt+14}" class="ax" text-anchor="middle">${['V','1º','2º'][y%3]}</text>`+(YLI.has(i)?`<text x="${X(i)}" y="${H-6}" class="ax yl" text-anchor="middle">${Math.floor(y/3)}</text>`:'')).join(''):ys.map((y,i)=>`<text x="${X(i)}" y="${H-6}" class="ax" text-anchor="middle">${y}</text>`).join('');
- const lines=per.map((m,q)=>{const k=ks[q],yk=upTo(k,m);return `<path d="${path(m,yk)}" fill="none" stroke="${PCOL[k%PCOL.length]}" stroke-width="${only!=null||k===(P.act|0)?3:2}" stroke-linecap="round" opacity="${only!=null||k===(P.act|0)?1:.75}"/>`+yk.map((y,i)=>{const ti=TIPS.push({h:(ks.length>1?P.plans[k].n+' · ':'')+lab(y),n:m[y]||0,l:it0[k][y]||[],c:PCOL[k%PCOL.length]})-1;return `<circle cx="${X(i)}" cy="${Y(m[y]||0)}" r="${only!=null||k===(P.act|0)?3.5:2.5}" fill="${PCOL[k%PCOL.length]}"/>`}).join('')}).join('');
+ const xl=cm?ys.map((y,i)=>`<text x="${X(i)}" y="${H-bt+14}" class="ax" text-anchor="middle">${['V','1º','2º'][y%3]}</text>`+(YLI.has(i)?`<text x="${X(i)}" y="${H-6}" class="ax yl" text-anchor="middle">${(W-l-r)/ys.length<26&&ys.filter(z=>Math.floor(z/3)===Math.floor(y/3)).length<2?'’'+String(Math.floor(y/3)).slice(2):Math.floor(y/3)}</text>`:'')).join(''):ys.map((y,i)=>`<text x="${X(i)}" y="${H-6}" class="ax" text-anchor="middle">${y}</text>`).join('');
+ const lines=per.map((m,q)=>{const k=ks[q],yk=ptsOf(q,m);return `<path d="${path(yk)}" fill="none" stroke="${PCOL[k%PCOL.length]}" stroke-width="${only!=null||k===(P.act|0)?3:2}" stroke-linecap="round" opacity="${only!=null||k===(P.act|0)?1:.75}"/>`+yk.map(o=>{const y=o.y;return o.g?`<circle cx="${o.x}" cy="${Y(0)}" r="4.5" fill="var(--bg)" stroke="${PCOL[k%PCOL.length]}" stroke-width="2"/>`:`<circle cx="${o.x}" cy="${Y(o.v)}" r="${only!=null||k===(P.act|0)?3.5:2.5}" fill="${PCOL[k%PCOL.length]}"/>`}).join('')}).join('');
  const tg=one?'':`<div class="chm" role="group" aria-label="Agrupar por"><button data-chm="c" aria-pressed="${cm}">Cuatrimestre</button><button data-chm="y" aria-pressed="${!cm}">Año</button></div>`;
- return `<div class="lc${CHO?' open':''}"><div class="lch"><button class="ct" data-cht aria-expanded="${CHO}" aria-label="${cm?'Materias a la vez':'Materias por año'}"><svg class="chev" width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l8 6 8-6"/></svg></button>${tg}</div><div class="chc"><div>${cm?`<div class="blg"><span><i class="bv"></i>Verano</span><span><i class="bc1"></i>1º cuatri</span><span><i class="bc2"></i>2º cuatri</span></div>`:''}<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${cm?'Materias que cursás a la vez en cada etapa':'Materias por año'}">${bands}${grid}${xl}${lines}</svg>${only==null?`<div class="lg2">${P.plans.map((p,k)=>`<span><i style="background:${PCOL[k%PCOL.length]}"></i>${esc(p.n)} · ${gradTxt(inf[k].r)}</span>`).join('')}</div>`:''}</div></div></div>`}
+ return `<div class="lc${CHO?' open':''}"><div class="lch"><button class="ct" data-cht aria-expanded="${CHO}" aria-label="${cm?'Materias a la vez':'Materias por año'}"><svg class="chev" width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l8 6 8-6"/></svg></button>${tg}</div><div class="chc"><div><p class="chn">${cm?'Materias que cursás a la vez':'Materias de todo el año, sumando los cuatrimestres'}${gr.some(Boolean)?' · <i></i> te recibís':''}</p>${cm?`<div class="blg"><span><i class="bv"></i>Verano</span><span><i class="bc1"></i>1º cuatri</span><span><i class="bc2"></i>2º cuatri</span></div>`:''}<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${cm?'Materias que cursás a la vez en cada etapa':'Materias por año'}">${bands}${grid}${xl}${lines}</svg>${only==null?`<div class="lg2">${P.plans.map((p,k)=>`<span><i style="background:${PCOL[k%PCOL.length]}"></i>${esc(p.n)} · ${gradTxt(inf[k].r)}</span>`).join('')}</div>`:''}</div></div></div>`}
 function plans(){$('plans').innerHTML=''}
 // Optativas elegidas en el plan activo → quedan en su avance (y en el mapa, si está sincronizado) (solo las especificadas, no las genéricas).
 function syncOpts(){try{const A=Math.min(P.act|0,P.plans.length-1),r=simPlan(A),ids=[...new Set([...agOps(),...r.steps.flatMap(s=>s.e.k==='f'?[]:s.cur)].filter(x=>x.startsWith('o:')).map(x=>x.slice(2)))];
@@ -949,7 +955,7 @@ let QK=false,EVQ=null; // búsqueda rápida: sin opciones ni textos
 const gT=r=>r.grad?+r.grad:r.all?0:9e15,sumT=r=>r.steps.reduce((a,s)=>a+s.cur.length*(+s.e.r[0]/864e5),0),NSD=100;
 const h32=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)};
 const NS=[1000,100,100];
-const autoSig=i=>withP(i,()=>h32(JSON.stringify([6,Object.keys(P.st).sort().filter(k=>P.st[k]).map(k=>k+P.st[k]),P.coh,P.opt,P.ok,P.promo,P.lib,(events(today.getFullYear()-1).find(e=>e.insc[1]>=today)||{}).id,agCur().map(g=>[g.key,g.it.map(x=>x.id)])])));
+const autoSig=i=>withP(i,()=>h32(JSON.stringify([7,Object.keys(P.st).sort().filter(k=>P.st[k]).map(k=>k+P.st[k]),P.coh,P.opt,P.ok,P.promo,P.lib,(events(today.getFullYear()-1).find(e=>e.insc[1]>=today)||{}).id,agCur().map(g=>[g.key,g.it.map(x=>x.id)])])));
 const autoStale=()=>P.plans.map((p,i)=>i).filter(i=>isAu(P.plans[i])&&P.plans[i].bg!==autoSig(i));
 // Búsqueda de a tramos (generador): la semilla anterior queda salvo que otra reciba antes, así el plan no cambia sin motivo.
 function* autoCalc(i,N){const p=P.plans[i],sg=autoSig(i),s0=p.sd|0,first=p.sd0==null;
@@ -1028,12 +1034,18 @@ function redo(){if(!P.redo)return;const A=Math.min(P.act|0,P.plans.length-1);if(
  if(P.redo===2){if(!p.orig){p.orig=1;P.plans.push(JSON.parse(JSON.stringify({n:p.n+' (original)',pl:p.pl,fn:p.fn,closed:p.closed,end:p.end,orig:1,pr:snapP(lsj(CK))})))}Object.keys(p.pl||{}).forEach(k=>{if(fut(k)&&p.pl[k])delete p.pl[k].c})}
  Object.keys(p.fn||{}).forEach(k=>{if(fut(k))delete p.fn[k]});delete P.redo;AGD=true;
  // Si el plan estaba terminado, sigue terminado: las etapas que se agregan al recalcular quedan guardadas y se pueden editar.
- // Un período agregado toma el modo del último período del mismo tipo.
- if(P.agd){const cl=p.closed=p.closed||[];for(let z=0;z<60;z++){run();const O=groupsOf(simPlan(A)).O,j=O.findIndex(s=>!cl.includes(s.e.id));if(j<0)break;const n=O[j],b=O.slice(0,j).reverse().find(s=>s.e.k===n.e.k);if(b)p.pl[n.e.id]={...(p.pl[n.e.id]||{}),...modeOf(b)};cl.push(n.e.id)}if(A===P.pi)P.closed=cl}}
+ if(P.agd)cierra(A)}
+// Todo lo que queda hasta el egreso queda guardado. Un período agregado toma el modo del último del mismo tipo.
+function cierra(A){const p=P.plans[A];{const cl=p.closed=p.closed||[];for(let z=0;z<60;z++){run();const O=groupsOf(simPlan(A)).O,j=O.findIndex(s=>!cl.includes(s.e.id));if(j<0)break;const n=O[j],b=O.slice(0,j).reverse().find(s=>s.e.k===n.e.k);if(b)p.pl[n.e.id]={...(p.pl[n.e.id]||{}),...modeOf(b)};cl.push(n.e.id)}if(A===P.pi)P.closed=cl}}
 // Las cátedras fijadas antes se guardaban por número de opción de la lista vieja: se pasan a la clave del horario.
 P.plans.forEach(p=>Object.entries(p.pl||{}).forEach(([k,c])=>{if(c.sl)Object.keys(c.sl).forEach(id=>{const v=c.sl[id];if(typeof v!=='number')return;const q=k.endsWith('c2')?'2':'1',w=((HOR0[id]||{})[q]||[])[v],o=w&&(optsOf(id,q)||[]).find(o=>o[q].map(x=>tk(x).d+tk(x).h).sort().join()===w);if(o)c.sl[id]=o.k;else delete c.sl[id]})}));
 // Planes guardados antes de registrar el modo: queda el que se veía en cada período.
 P.plans.forEach((p,i)=>{if(isAu(p)||p.mk)return;p.mk=1;const cl=p.closed||[];if(!cl.length)return;if(i===P.pi)run();simPlan(i).steps.forEach(s=>{const k=s.e.id;if(s.e.k==='f'||!cl.includes(k)||(p.pl[k]||{}).fx)return;p.pl[k]={...(p.pl[k]||{}),...modeOf(s)}});AGD=true});
+// Antes del tope, el Intensivo sugería todas las disponibles y quedaban guardadas. Se rehacen esos períodos y lo que sigue, cada uno con su modo.
+// Si quedaba alguna sin elegir, la lista la armó la persona: no se toca. Si más adelante hay un período hecho a mano que se va a rehacer, queda una copia.
+[...P.plans].forEach((p,i)=>{if(isAu(p)||p.m7)return;p.m7=1;AGD=true;const cl=p.closed||[];if(!cl.length)return;const see=()=>{if(i===P.pi)run();return simPlan(i).steps},pl=p.pl||{},per=s=>s.e.k!=='f';let S=see(),ch=false;const mano=S.filter(s=>per(s)&&(pl[s.e.id]||{}).c&&(s.md===2?s.rest.some(x=>s.ft([...s.cont,...s.cur,x]).ok):s.custom)).map(s=>s.e.id),b4=JSON.stringify({pl:p.pl,fn:p.fn,closed:p.closed});const full=!p.end&&S.filter(per).every(s=>cl.includes(s.e.id));
+ for(let z=0;z<40;z++){const j=S.findIndex(s=>(s.e.k==='c1'||s.e.k==='c2')&&cl.includes(s.e.id)&&(pl[s.e.id]||{}).c&&s.md===2&&s.cont.length+s.cur.length>7&&!s.rest.some(x=>s.ft([...s.cont,...s.cur,x]).ok));if(j<0)break;ch=true;if(!p.cp7&&S.slice(j).some(s=>mano.includes(s.e.id))){p.cp7=1;const o=JSON.parse(b4);P.plans.push({...JSON.parse(JSON.stringify(p)),...o,n:p.n+' (original)',orig:1,m7:1})}S.slice(j).forEach(s=>{if(!per(s))delete (p.fn||{})[s.e.id];else if(pl[s.e.id]){delete pl[s.e.id].c;delete pl[s.e.id].sl}});S=see()}
+ if(ch&&full)cierra(i)});
 redo();
 // Al abrir el plan ya se vio el cambio: se saca el aviso del menú. Si se vino desde el aviso, se abre directo el plan activo.
 let AVP=null;try{const v=sessionStorage.getItem('arq-plan-open')||'',m=P.av&&P.av.m&&/^m\d+$/.test(v)&&P.av.m[+v.slice(1)];if(/^p\d/.test(v))AVP=v.slice(1);if(m){AVP=m.p;P.av.i=P.av.i.filter(x=>!m.ids.includes(x.id));AGD=true}else if(P.av&&!window.__redo){delete P.av;AGD=true}}catch(e){}

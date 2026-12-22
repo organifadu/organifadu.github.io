@@ -29,6 +29,13 @@ for f in sorted(src.glob('*.html')):
                    ("${dir*110}%", "${dir*36}px"), ("${-dir*110}%", "${-dir*36}px"),
                    ("${dir>0?-110:110}%", "${dir>0?-36:36}px"), ("${dir>0?110:-110}%", "${dir>0?36:-36}px")):
         t = t.replace(a2, b2)
+    # La pantalla de carga de cuenta.js espera a que termine la sincronización, y para que sea corta
+    # los documentos de la cuenta se piden todos juntos en vez de uno por uno.
+    a = "REF=ref;Object.keys(tm).forEach(push);"
+    if t.count(a) != 1: sys.exit(f'{f.name}: cambió el código de la sincronización, revisar armar.py')
+    t = t.replace(a, a + "if(window.__sincro)__sincro(ch);")
+    a = "for(const k of Object.keys(KS)){const sn=await ref(k).get(),"
+    if a in t: t = t.replace(a, "const GT={};Object.keys(KS).forEach(k=>{GT[k]=ref(k).get();GT[k].catch(()=>{})});for(const k of Object.keys(KS)){const sn=await GT[k],")
     t = t.replace('<head>', '<head>\n' + CABEZA, 1)
     t = t.replace('</body>', PIE + '</body>', 1)
     (dst / f.name).write_text(t, encoding='utf-8')
