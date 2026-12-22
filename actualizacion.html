@@ -114,7 +114,7 @@ const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const HOLD=420;
 let MODE='f',L=[],GS=[],R={},I=0,ED=null,PEND=null,BUSY=false; // GS = períodos de esta pantalla; R[id]={r,n}; PEND = 'ok'|'des' mientras pide nota
 
-function leave(bk){const m=$('mainp');try{sessionStorage.setItem(bk?'arq-back':'arq-fwd','1');sessionStorage.removeItem(bk?'arq-fwd':'arq-back')}catch(e){}m.classList.remove('on');setTimeout(()=>location.replace(CAR+'.html'),window.__VT||RM()?0:260)}
+function leave(bk){const m=$('mainp');try{sessionStorage.setItem(bk?'arq-back':'arq-fwd','1');sessionStorage.removeItem(bk?'arq-fwd':'arq-back')}catch(e){}m.classList.remove('on');const P=TEST?null:rd(PK),rp=P&&P.redo;if(rp)try{sessionStorage.setItem('arq-redo','1')}catch(e){}setTimeout(()=>location.replace(rp?(CAR==='arq'?'':CAR+'-')+'plan.html':CAR+'.html'),window.__VT||RM()?0:260)}
 // Lo que cierra el mismo día va junto (2º cuatrimestre y anuales); lo demás, de a una pantalla en orden de fecha.
 function nextGroups(){const P=rd(PK),C=rd(CK);let q=window.__pend(P,C,TEST);
  if(TEST)q=q.map(g=>({...g,it:g.it.filter(x=>!isG(x))})).filter(g=>g.it.length);if(TEST)q=[q.find(g=>g.k!=='f'),q.find(g=>g.k==='f')].filter(Boolean);
@@ -191,16 +191,16 @@ async function picked(oid){if(BUSY)return;BUSY=true;const {g:key,id,back}=PK1;aw
 // ---------- guardar ----------
 // Cuatrimestre siguiente al de una cursada desaprobada (queda libre: no se puede anotar ahí).
 const sig=g=>{const y=+g.key.slice(0,4);return g.k==='v'?y+'c1':g.key.endsWith('c1')?y+'c2':(y+1)+'c1'};
-function apply(){const P=rd(PK);if(!P)return;const mal=[],fin=[];const C=rd(CK),M=rd(MK);let rd2=0;P.upd=P.upd||{};
+function apply(){const P=rd(PK);if(!P)return;const mal=[],fin=[],mv=[];const C=rd(CK),M=rd(MK);let rd2=0;P.upd=P.upd||{};
  const put=o=>{o.st=o.st||{};o.nt=o.nt||{};L.forEach(m=>{const x=R[m.id],op=m.id.startsWith('o:')?m.id.slice(2):null,k=op?'o_'+op:m.id,n=o.nt[k]||{};
   if(MODE==='f'){if(x.r==='ok'){o.st[k]=2;o.nt[k]={...n,mo:'f',f:x.n}}else if(x.r==='des')o.nt[k]={...n,ap:[...(n.ap||[]),x.n]};return}
   if(x.r!=='ok'&&x.r!=='pro')return;
   if(m.pd){o.st[k]=2;o.nt[k]={n:x.n}}else if(x.r==='pro'){o.st[k]=2;o.nt[k]={mo:'p',c:x.n}}else{o.st[k]=1;o.nt[k]={mo:'f',c:x.n}}
   if(op){o.op=Array.isArray(o.op)?o.op:[];if(!o.op.includes(op))o.op.push(op)}});return o};
  GS.forEach(g=>{const u=P.upd[g.key]={};L.filter(m=>m.g===g.key).forEach(m=>{const x=R[m.id];u[m.id]=x.n?{r:x.r,n:x.n}:{r:x.r};
-  if(x.r!=='ok'&&x.r!=='pro'){rd2=2;mal.push(m.n);if(P.ok)delete P.ok[m.id];if(MODE==='c'&&x.r==='des')(P.lib=P.lib||{})[m.id]=sig(g)}else if(x.r==='ok'&&m.pj){fin.push(m.n);if(!rd2)rd2=1}})});
+  if(x.r!=='ok'&&x.r!=='pro'){rd2=2;mal.push(m.n);mv.push({id:m.id,k:MODE==='f'?'f':'c'});if(P.ok)delete P.ok[m.id];if(MODE==='c'&&x.r==='des')(P.lib=P.lib||{})[m.id]=sig(g)}else if(x.r==='ok'&&m.pj){fin.push(m.n);mv.push({id:m.id,k:'f'});if(!rd2)rd2=1}})});
  const ks=GS.map(g=>g.key);P.ag=(P.ag||[]).filter(g=>!ks.includes(g.key));if(rd2){P.redo=Math.max(P.redo||0,rd2);
-  const o=P.av||{},k=Math.max(o.k||0,rd2);P.av={k,n:[...(o.k===k?o.n:[]),...(rd2===k?(k===2?mal:fin):[])]}} // aviso en el menú
+  const o=P.av||{},k=Math.max(o.k||0,rd2);P.av={k,n:[...(o.k===k?o.n:[]),...(rd2===k?(k===2?mal:fin):[])],i:[...(o.i||[]).filter(x=>!mv.some(y=>y.id===x.id)),...mv]}} // aviso en el menú
  const c2=put(C&&C.st?C:M&&M.st?JSON.parse(JSON.stringify(M)):{}),m2=M&&M.st?put(M):c2;
  localStorage.setItem(CK,JSON.stringify(c2));localStorage.setItem(MK,JSON.stringify(m2));localStorage.setItem(PK,JSON.stringify(P));localStorage.removeItem(DK)}
 async function guardar(){if(BUSY)return;BUSY=true;$('gd').disabled=true;

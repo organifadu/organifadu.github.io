@@ -37,6 +37,8 @@ window.__pend=(P,C,all)=>{const st=(C&&C.st)||{},S=i=>st[i.startsWith('o:')?'o_'
  const due=g=>g.end+(g.k==='f'?7:1)*DAY<=+d;return ag.filter(g=>due(g)&&(g.k==='f'||!ag.some(f=>f.k==='f'&&f.end<=g.end&&!due(f))))};
 // Período con una optativa sin elegir, desde dos semanas antes de su inscripción.
 window.__opg=P=>{const n=Date.now();return ((P&&P.ag)||[]).find(g=>!(P.upd||{})[g.key]&&g.is-14*864e5<=n&&g.it.some(x=>x.id.startsWith('OPT')))};
+// Después de una actualización, esta página se abre oculta solo para recalcular el plan y sigue al menú.
+try{if(sessionStorage.getItem('arq-redo')){sessionStorage.removeItem('arq-redo');window.__redo=true;document.documentElement.style.visibility='hidden';setTimeout(()=>location.replace('dp.html'),4000)}}catch(e){}
 // Si hay una actualización pendiente, aparece antes que nada (y cada vez que se abre, hasta completarla).
 (()=>{const PK='dp-plan-v1',CK='dp-correl-sync',rd=k=>JSON.parse(localStorage.getItem(k)||'null');
  const go=()=>{try{if(sessionStorage.getItem('arq-act-skip')||!window.__pend(rd(PK),rd(CK)).length)return;document.documentElement.style.visibility='hidden';location.replace('actualizacion.html#'+PK.split('-')[0])}catch(e){}};
@@ -280,6 +282,8 @@ body.wiz #next,body.wiz #plans,body.wiz #av,body.wiz #grad,body.wiz h1,body.wiz 
 #stage.out-l{transform:translateX(-36px);opacity:0}#stage.out-r{transform:translateX(36px);opacity:0}
 #stage.in-r{transform:translateX(36px);opacity:0;transition:none}#stage.in-l{transform:translateX(-36px);opacity:0;transition:none}
 .yt0{font-size:15px;color:var(--mut);font-weight:700;margin:0 0 6px 4px}
+.pill.yc{flex:1;min-height:52px;padding:0 10px;font-weight:700;border-color:var(--bl)}
+.yrs+.pill.big{margin-top:14px}
 .pill.big{width:100%;min-height:52px;font-size:17px;font-weight:700}
 .back2{display:block;margin:6px auto 0;border:0;background:transparent;color:var(--mut);min-height:44px;font-size:15px}
 .done0{color:var(--mut);font-size:15px;margin:16px 0 8px}
@@ -538,7 +542,10 @@ if(!(P.closed||[]).length&&!P.plans.some(p=>(p.closed||[]).length)){P.plans=[{n:
 {if(!P.plans[P.pi|0])P.pi=0;const c=p=>(p.closed||[]).length;P.plans[P.pi|0]&&(P.plans[P.pi|0].closed=P.closed);if(P.plans.some(c)&&P.plans.some(p=>!c(p))){const keep=P.plans.filter(c),cur=P.plans[P.pi|0],act=P.plans[P.act|0];P.plans=keep;P.act=Math.max(0,keep.indexOf(act));P.pi=keep.includes(cur)?keep.indexOf(cur):P.act;const p=P.plans[P.pi];P.pl=p.pl||{};P.fn=p.fn||{};P.closed=p.closed||[]}}
 const stash=()=>{const p=P.plans[P.pi];p.pl=P.pl;p.fn=P.fn;p.closed=P.closed};
 // Un plan nuevo sin ninguna etapa guardada se descarta al salir del armado.
-const dropEmpty=()=>{if(VIEW!=='wiz'||P.plans.length<2||(P.closed||[]).length)return false;const i=P.pi;P.plans.splice(i,1);if((P.act|0)>i)P.act--;else if((P.act|0)===i)P.act=0;const j=Math.min(P.act|0,P.plans.length-1);P.pi=j;const p=P.plans[j];P.pl=p.pl||{};P.fn=p.fn||{};P.closed=p.closed||[];save();return true};
+const dropEmpty=()=>{if(VIEW==='wiz'&&P.plans[P.pi].pe){stash();fixEnd(P.plans[P.pi]);save();return false}if(VIEW!=='wiz'||P.plans.length<2||(P.closed||[]).length)return false;const i=P.pi;P.plans.splice(i,1);if((P.act|0)>i)P.act--;else if((P.act|0)===i)P.act=0;const j=Math.min(P.act|0,P.plans.length-1);P.pi=j;const p=P.plans[j];P.pl=p.pl||{};P.fn=p.fn||{};P.closed=p.closed||[];save();return true};
+// Plan cortado: p.end es su último año. Mientras se le suma otro, el corte anterior queda en p.pe; si no se guardó nada nuevo, vuelve.
+const fixEnd=p=>{if(!p||!p.pe)return;const c=p.closed||[];if(c.some(k=>+k.slice(0,4)>p.pe))return;if(c.includes(p.pe+'c2'))p.end=p.pe;delete p.pe};
+P.plans.forEach(fixEnd);
 const loadPlan=i=>{stash();P.pi=i;const p=P.plans[i];P.pl=p.pl||{};P.fn=p.fn||{};P.closed=p.closed||[]};
 {const m=fromMap();if(m){Object.assign(P,m);P.src='mapa'}else if(P.src==='mapa')P.src='manual'}
 const save=()=>{try{if(P.plans){const p=P.plans[P.pi];p.pl=P.pl;p.fn=P.fn;p.closed=P.closed}localStorage.setItem(PK,JSON.stringify(P))}catch(e){}};
@@ -617,7 +624,8 @@ const hsh=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%9973;return h/99
 const pri=(st,id,pid)=>{if(id==='OPT')return 5+hsh(pid+id);if(id.startsWith('o:'))return 4+hsh(pid+id);
  const u=unlocks(st,id,by[id].pd?2:1);return imp(id)+u.reduce((a,x)=>a+(x==='MO'?5:H(x))*8,0)+(C1O.has(id)||C2O.has(id)?30:0)+(TALLER.has(id)?60:0)+hsh(pid+id)*3};
 const DIS=(a,b)=>a.d.some(x=>b.d.some(y=>![...x].some(c=>y.includes(c))));
-function sim(over){
+let SPI=-1; // plan que se está simulando, si no es el abierto
+function sim(over){const END=(P.plans[SPI<0?P.pi:SPI]||{}).end||0;
  const skip=new Set(P.skip);let st=baseSt(),opt=P.opt,prog=new Set(),pend=[],steps=[],last=null,taken=new Set(),lastK=2;const cd={};
  const done=()=>CORE.every(m=>!vz(m)||S(st,m.id)===2)&&opt>=need();
  const all=events(today.getFullYear()-1).filter(e=>e.insc[1]>=today);
@@ -629,6 +637,7 @@ function sim(over){
  for(const e of all){
   pend=pend.filter(x=>{if(x.at!==e.id)return true;if(x.o){opt+=x.o;if(x.pid)prog.delete(x.pid)}else{const v=x.v!=null?x.v:(by[x.id].pd||(PROMO()&&proOK(st,x.id))?2:1);st[x.id]=v;prog.delete(x.id);if(v===1)cd[x.id]=x.d}last=x.d;return false});
   if(done()&&!pend.length)break;
+  if(END&&e.y>END)break;
   if(steps.length>90)break;
   const cfg=Object.assign({},P.pl[e.id]||{},over&&over.id===e.id?over.c:{});
   const stB={...st},S1={e,cur:[],ren:[],stB,opts:[],cands:[],cont:[]};
@@ -691,7 +700,7 @@ function sim(over){
   steps.push(S1);
  }
  steps.forEach((S,i)=>{S.after=S.e.k==='f'?[]:steps.slice(i+1).filter(x=>x.e.k==='f'&&x.e.r[0]<new Date(S.e.y,11,1))});
- return {steps,grad:done()&&!pend.length?last:null,nowE};
+ const fin=done()&&!pend.length;return {steps,grad:fin?last:null,nowE,end:fin?0:END};
 }
 // ---------- dibujo ----------
 const $=i=>document.getElementById(i);
@@ -702,7 +711,10 @@ const circ=(id,cls,r=27,np)=>{const an=isAn(id),s1=cls.includes('s1');const rr=s
 let MAIN=null;
 function run(){MAIN=sim()}
 const allDone=()=>CORE.every(m=>!vz(m)||S(P.st,m.id)===2)&&P.opt>=need();
-const gradTxt=r=>r.grad?my(r.grad):(allDone()?'¡Listo!':'+10 años');
+const gradTxt=r=>r.end?'hasta fin de '+r.end:r.grad?my(r.grad):(allDone()?'¡Listo!':'+10 años');
+const recTxt=r=>r.end?gradTxt(r):'te recibís '+gradTxt(r);
+// Primer año que se le puede sumar a un plan cortado.
+const sigY=end=>Math.max(end+1,(events(today.getFullYear()-1).find(e=>e.k!=='f'&&e.insc[1]>=today)||{}).y||0);
 const mdiff=(a,b)=>!a||!b?99:(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth();
 const whenTxt=e=>{const pre=e.est?'Inscripción en ':'Inscripción ',ins=frE(e,...e.insc);return e.k==='f'?`${pre}${ins} · exámenes ${e.est?'en ':''}${frE(e,...e.r)}`:e.k==='v'?`${pre}${ins}`:`${pre}${ins} · clases desde ${e.est?MESL[e.r[0].getMonth()]:'el '+fd(e.r[0])}`};
 const ST=[];
@@ -711,25 +723,26 @@ const PN={v:'Verano',c1:'1º cuatrimestre',c2:'2º cuatrimestre'};
 let curY=null,ACT=null,jumpAct=true;const FW={},PS={};
 let VIEW=null,OPEN=-1,YEAR=null;
 window.__customOK=()=>!!CALBIG||!!EDIT||(YEAR===null&&OPEN>=0&&VIEW!=='wiz'&&typeof flipClose==='function');window.__backCustom=()=>{if(CALBIG){calClose();return true}if(EDIT){edClose(()=>{undoEdit();EDIT=null;CONF=false});return true}if(window.__customOK()){flipClose();return true}return false};
-window.__back=()=>{if(EDIT){undoEdit();EDIT=null;CONF=false;all();scrollTo(0,0);return true}if(YEAR!==null){YEAR=null;all();scrollTo(0,0);return true}if(OPEN>=0&&VIEW!=='wiz'){OPEN=-1;all();scrollTo(0,0);return true}if(VIEW==='wiz'&&P.plans.length>1){const d=dropEmpty();VIEW='list';OPEN=d?-1:P.pi;all();return true}return false};
+window.__back=()=>{if(EDIT){undoEdit();EDIT=null;CONF=false;all();scrollTo(0,0);return true}if(YEAR!==null){YEAR=null;all();scrollTo(0,0);return true}if(OPEN>=0&&VIEW!=='wiz'){OPEN=-1;all();scrollTo(0,0);return true}if(VIEW==='wiz'&&(P.plans.length>1||P.plans[P.pi].pe)){const d=dropEmpty();VIEW='list';OPEN=d?-1:P.pi;all();return true}return false};
 const PCOL=['var(--bl)','var(--or)','#3fb68b','#a78bfa','#e5c07b','#e06c9f'];
-function planInfo(i){const r=simPlan(i),{O}=groupsOf(r),cl=i===P.pi?P.closed:(P.plans[i].closed||[]);return {r,O,done:O.length>0&&O.every(s=>cl.includes(s.e.id))}}
+function planInfo(i){const r=simPlan(i),{O}=groupsOf(r),cl=i===P.pi?P.closed:(P.plans[i].closed||[]);return {r,O,done:(O.length>0||!!r.end)&&O.every(s=>cl.includes(s.e.id))}}
 let CHM='c';const TIPS=[];
 const KO={v:0,c1:1,c2:2},KL={v:'V',c1:'1º',c2:'2º'};
-function chartPlans(inf,only){if(only==null&&P.plans.length<2)return '';TIPS.length=0;const ks=only==null?inf.map((_,k)=>k):[only],cm=CHM==='c';
+function chartPlans(inf,only){if(only==null&&P.plans.length<2)return '';TIPS.length=0;const ks=only==null?inf.map((_,k)=>k):[only],one=new Set(ks.flatMap(k=>inf[k].O.map(s=>s.e.y))).size<2,cm=one||CHM==='c';
  const it0=inf.map(()=>({}));const per0=inf.map((x,q)=>{const m={};x.O.forEach(s=>{const key=cm?s.e.y*3+KO[s.e.k]:s.e.y;m[key]=(m[key]||0)+s.cur.length+(cm?(s.cont||[]).length:0);const L=it0[q][key]=it0[q][key]||[];if(cm)(s.cont||[]).forEach(id=>L.push(nm(id)+' (sigue)'));s.cur.forEach(id=>L.push(nm(id)))});return m}),per=ks.map(k=>per0[k]);
  const ys=[...new Set(per.flatMap(m=>Object.keys(m).map(Number)))].sort((a,b)=>a-b);if(ys.length<2)return '';
  const mx=Math.max(1,...per.flatMap(m=>Object.values(m)));const W=340,H=cm?182:170,l=28,r=12,t=14,bt=cm?40:26;
  const X=i=>l+(W-l-r)*i/(ys.length-1),Y=v=>t+(H-t-bt)*(1-v/mx);
- const path=m=>{const p=ys.map((y,i)=>[X(i),Y(m[y]||0)]);let d=`M${p[0][0]},${p[0][1]}`;for(let i=0;i<p.length-1;i++){const p0=p[i-1]||p[i],p1=p[i],p2=p[i+1],p3=p[i+2]||p2;const lo=Math.min(p1[1],p2[1]),hi=Math.max(p1[1],p2[1]),c=v=>Math.max(lo,Math.min(hi,v));d+=` C${p1[0]+(p2[0]-p0[0])/6},${c(p1[1]+(p2[1]-p0[1])/6)} ${p2[0]-(p3[0]-p1[0])/6},${c(p2[1]-(p3[1]-p1[1])/6)} ${p2[0]},${p2[1]}`}return d};
+ const upTo=(k,m)=>inf[k].r.end?ys.filter(y=>y<=Math.max(...Object.keys(m).map(Number))):ys;
+ const path=(m,ys)=>{const p=ys.map((y,i)=>[X(i),Y(m[y]||0)]);if(!p.length)return '';let d=`M${p[0][0]},${p[0][1]}`;for(let i=0;i<p.length-1;i++){const p0=p[i-1]||p[i],p1=p[i],p2=p[i+1],p3=p[i+2]||p2;const lo=Math.min(p1[1],p2[1]),hi=Math.max(p1[1],p2[1]),c=v=>Math.max(lo,Math.min(hi,v));d+=` C${p1[0]+(p2[0]-p0[0])/6},${c(p1[1]+(p2[1]-p0[1])/6)} ${p2[0]-(p3[0]-p1[0])/6},${c(p2[1]-(p3[1]-p1[1])/6)} ${p2[0]},${p2[1]}`}return d};
  const lab=y=>cm?Math.floor(y/3)+' '+['verano','1º cuatri','2º cuatri'][y%3]:y;
  const grid=[0,Math.round(mx/2),mx].filter((v,i,a)=>a.indexOf(v)===i).map(v=>`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/><text x="${l-6}" y="${Y(v)+4}" class="ax" text-anchor="end">${v}</text>`).join('');
  const YLI=new Set();if(cm){const by2={};ys.forEach((y,i)=>{const yy=Math.floor(y/3);if(!(yy in by2)||y%3===1)by2[yy]=i});Object.values(by2).forEach(i=>YLI.add(i))}
  const bx=i=>i<=0?l:i>=ys.length?W-r:(X(i-1)+X(i))/2;
  const bands=cm?ys.map((y,i)=>`<rect x="${bx(i)}" y="${t-6}" width="${bx(i+1)-bx(i)}" height="${H-bt-t+6+(bt-22)}" class="${y%3===0?'bv':'bc'+(y%3)}"/>`).join('')+ys.map((y,i)=>i>0&&Math.floor(y/3)!==Math.floor(ys[i-1]/3)?`<line x1="${bx(i)}" x2="${bx(i)}" y1="${t-6}" y2="${H-4}" class="yd"/>`:'').join(''):ys.map((y,i)=>i>0?`<line x1="${bx(i)}" x2="${bx(i)}" y1="${t-6}" y2="${H-bt+4}" class="yd"/>`:'').join('');
  const xl=cm?ys.map((y,i)=>`<text x="${X(i)}" y="${H-bt+14}" class="ax" text-anchor="middle">${['V','1º','2º'][y%3]}</text>`+(YLI.has(i)?`<text x="${X(i)}" y="${H-6}" class="ax yl" text-anchor="middle">${Math.floor(y/3)}</text>`:'')).join(''):ys.map((y,i)=>`<text x="${X(i)}" y="${H-6}" class="ax" text-anchor="middle">${y}</text>`).join('');
- const lines=per.map((m,q)=>{const k=ks[q];return `<path d="${path(m)}" fill="none" stroke="${PCOL[k%PCOL.length]}" stroke-width="${only!=null||k===(P.act|0)?3:2}" stroke-linecap="round" opacity="${only!=null||k===(P.act|0)?1:.75}"/>`+ys.map((y,i)=>{const ti=TIPS.push({h:(ks.length>1?P.plans[k].n+' · ':'')+lab(y),n:m[y]||0,l:it0[k][y]||[],c:PCOL[k%PCOL.length]})-1;return `<circle cx="${X(i)}" cy="${Y(m[y]||0)}" r="${only!=null||k===(P.act|0)?3.5:2.5}" fill="${PCOL[k%PCOL.length]}"/>`}).join('')}).join('');
- const tg=`<div class="chm" role="group" aria-label="Agrupar por"><button data-chm="c" aria-pressed="${cm}">Cuatrimestre</button><button data-chm="y" aria-pressed="${!cm}">Año</button></div>`;
+ const lines=per.map((m,q)=>{const k=ks[q],yk=upTo(k,m);return `<path d="${path(m,yk)}" fill="none" stroke="${PCOL[k%PCOL.length]}" stroke-width="${only!=null||k===(P.act|0)?3:2}" stroke-linecap="round" opacity="${only!=null||k===(P.act|0)?1:.75}"/>`+yk.map((y,i)=>{const ti=TIPS.push({h:(ks.length>1?P.plans[k].n+' · ':'')+lab(y),n:m[y]||0,l:it0[k][y]||[],c:PCOL[k%PCOL.length]})-1;return `<circle cx="${X(i)}" cy="${Y(m[y]||0)}" r="${only!=null||k===(P.act|0)?3.5:2.5}" fill="${PCOL[k%PCOL.length]}"/>`}).join('')}).join('');
+ const tg=one?'':`<div class="chm" role="group" aria-label="Agrupar por"><button data-chm="c" aria-pressed="${cm}">Cuatrimestre</button><button data-chm="y" aria-pressed="${!cm}">Año</button></div>`;
  return `<div class="lc${CHO?' open':''}"><div class="lch"><button class="ct" data-cht aria-expanded="${CHO}" aria-label="${cm?'Materias a la vez':'Materias por año'}"><svg class="chev" width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l8 6 8-6"/></svg></button>${tg}</div><div class="chc"><div>${cm?`<div class="blg"><span><i class="bv"></i>Verano</span><span><i class="bc1"></i>1º cuatri</span><span><i class="bc2"></i>2º cuatri</span></div>`:''}<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${cm?'Materias que cursás a la vez en cada etapa':'Materias por año'}">${bands}${grid}${xl}${lines}</svg>${only==null?`<div class="lg2">${P.plans.map((p,k)=>`<span><i style="background:${PCOL[k%PCOL.length]}"></i>${esc(p.n)} · ${gradTxt(inf[k].r)}</span>`).join('')}</div>`:''}</div></div></div>`}
 function plans(){$('plans').innerHTML=''}
 // Optativas elegidas en el plan activo → aparecen como elegidas en el mapa (solo las especificadas, no las genéricas).
@@ -766,7 +779,7 @@ let DOCK='';const EVS=[];const evTxt=x=>{const fin=!x.cur.length,ids=fin?x.ren:x
  if(!ACT&&VIEW==='wiz'){VIEW='list';OPEN=P.pi}
  if(ACT&&VIEW==='wiz'){document.body.classList.add('wiz');
   const st=O.find(s=>s.e.id===ACT),i=O.indexOf(st);
-  $('plan').innerHTML=`${P.plans.length>1?'<button class="back2 tl" data-tolist>‹ Mis planes</button>':''}<div class="wh0"><b>${esc(P.plans[P.pi].n)}</b><span>Etapa ${i+1} de ${O.length} · te recibís ${gradTxt(r)}</span></div><div class="dots" aria-hidden="true">${O.map((x,k)=>`<i class="${k<i?'d':k===i?'c':''}"></i>`).join('')}</div>
+  $('plan').innerHTML=`${P.plans.length>1||P.plans[P.pi].pe?'<button class="back2 tl" data-tolist>‹ Mis planes</button>':''}<div class="wh0"><b>${esc(P.plans[P.pi].n)}</b><span>Etapa ${i+1} de ${O.length} · te recibís ${gradTxt(r)}</span></div><div class="dots" aria-hidden="true">${O.map((x,k)=>`<i class="${k<i?'d':k===i?'c':''}"></i>`).join('')}</div>
   <div id="stage" class="${ANIM}"><div class="yt0">${st.e.y}</div>${per(st,G[ACT],'act')}</div>${i>0?`<button class="back2" data-reopen="${O[i-1].e.id}">‹ Etapa anterior</button>`:''}`;
   if(ANIM){const k=ANIM;requestAnimationFrame(()=>requestAnimationFrame(()=>{const g=$('stage');if(g)g.classList.remove(k)}));ANIM=''}
   return}
@@ -783,17 +796,17 @@ let DOCK='';const EVS=[];const evTxt=x=>{const fin=!x.cur.length,ids=fin?x.ren:x
   $('plan').innerHTML=`<div class="yrv"><button class="back2 tl" data-yback>‹ ${esc(P.plans[P.pi].n)}</button><div class="wh0"><b>${YEAR}</b><span>${ss.reduce((a,s)=>a+s.cur.length,0)} materias · ${fins(YEAR)} finales</span></div>${ss.map(s=>per(s,G[s.e.id],'ys')).join('')}</div>`;
   document.body.classList.add('yrm');return}
  document.body.classList.remove('yrm');YEAR=null;
- const yb=ys.map(y=>{const ss=O.filter(s=>s.e.y===y);return `<button class="yb" data-yr="${y}"><b>${y}</b><span class="mini">${ss.map(s=>`<span class="ms">${[...(s.cont||[]).map(id=>`<i class="${isAn(id)?'a':''} sg"></i>`),...s.cur.map(id=>`<i class="${isAn(id)?'a':''}"></i>`)].join('')||'<em>—</em>'}</span>`).join('')}</span><span class="nn">${ss.reduce((a,s)=>a+s.cur.length,0)} materias</span><svg class="chev" width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l8 6 8-6"/></svg></button>`}).join('');
+ const yb=ys.filter(y=>O.every(s=>s.e.y!==y||P.closed.includes(s.e.id))).map(y=>{const ss=O.filter(s=>s.e.y===y);return `<button class="yb" data-yr="${y}"><b>${y}</b><span class="mini">${ss.map(s=>`<span class="ms">${[...(s.cont||[]).map(id=>`<i class="${isAn(id)?'a':''} sg"></i>`),...s.cur.map(id=>`<i class="${isAn(id)?'a':''}"></i>`)].join('')||'<em>—</em>'}</span>`).join('')}</span><span class="nn">${ss.reduce((a,s)=>a+s.cur.length,0)} materias</span><svg class="chev" width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l8 6 8-6"/></svg></button>`}).join('');
  const inf=P.plans.map((_,i)=>planInfo(i));
  if(OPEN===P.pi){const dn=inf[P.pi].done,p=P.plans[P.pi];document.body.classList.add('yrm');
-  $('plan').innerHTML=`<div class="yrv"><button class="back2 tl" data-plback>‹ Mis planes</button><div class="plc plh hd${P.pi===(P.act|0)?' act':''}"><span class="pt2"><b>${esc(p.n)}</b></span><span class="pd">${dn?'te recibís ':'sin terminar · '}${gradTxt(r)}</span><svg class="chev" width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l8 6 8-6"/></svg></div>${dn?`<div class="yrs">${yb}</div>${(DOCK=chartPlans(inf,P.pi),'')}`:`<button class="pill on big" data-cont>Seguir armando</button>`}<div class="pla">${P.pi===(P.act|0)?'':'<button class="pill" data-apl>Usar como activo</button>'}</div></div>`;BACT='<button class="pill" data-dpl>Borrar</button>';
+  $('plan').innerHTML=`<div class="yrv"><button class="back2 tl" data-plback>‹ Mis planes</button><div class="plc plh hd${P.pi===(P.act|0)?' act':''}"><span class="pt2"><b>${esc(p.n)}</b></span><span class="pd">${dn?recTxt(r):'sin terminar · '+gradTxt(r)}</span><svg class="chev" width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l8 6 8-6"/></svg></div>${yb?`<div class="yrs">${yb}</div>`:r.end&&dn?`<div class="yrs"><p class="done0">${r.steps.some(s=>s.ren.length)?'Ya empezaron todos los períodos de este plan. Te quedan estos finales:':'Ya empezaron todos los períodos de este plan.'}</p>${wins(r.steps.filter(s=>s.e.k==='f'),true)}</div>`:''}${dn?`${r.end?`<button class="pill big" data-ext>Agregar ${sigY(r.end)}</button>`:''}${(DOCK=chartPlans(inf,P.pi),'')}`:`<button class="pill on big" data-cont>Seguir armando</button>`}<div class="pla">${P.pi===(P.act|0)?'':'<button class="pill" data-apl>Usar como activo</button>'}</div></div>`;BACT='<button class="pill" data-dpl>Borrar</button>';
   return}
  document.body.classList.remove('yrm');
- const card=(p,i)=>`<button class="plc plh${i===(P.act|0)?' act':''}" data-pi="${i}" aria-label="${esc(p.n)}${i===(P.act|0)?', plan activo':''}"><span class="pt2"><b>${esc(p.n)}</b></span><span class="pd">${inf[i].done?'te recibís '+gradTxt(inf[i].r):'sin terminar · '+gradTxt(inf[i].r)}</span><svg class="chev" width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l8 6 8-6"/></svg></button>`;
+ const card=(p,i)=>`<button class="plc plh${i===(P.act|0)?' act':''}" data-pi="${i}" aria-label="${esc(p.n)}${i===(P.act|0)?', plan activo':''}"><span class="pt2"><b>${esc(p.n)}</b></span><span class="pd">${inf[i].done?recTxt(inf[i].r):'sin terminar · '+gradTxt(inf[i].r)}</span><svg class="chev" width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l8 6 8-6"/></svg></button>`;
  $('plan').innerHTML=`<div class="pls">${P.plans.map(card).join('')}<button class="plnew" id="npl" aria-label="Armar otro plan"><svg width="48" height="48" viewBox="-24 -24 48 48" aria-hidden="true"><circle r="21" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 4"/><path d="M-7 0H7M0 -7V7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>`;DOCK=chartPlans(inf);
 }
 const plus=(attr,lab)=>`<button class="ch" ${attr} aria-label="${lab}"><svg width="52" height="52" viewBox="-26 -26 52 52" aria-hidden="true"><circle class="pl" r="22"/><text class="pt">+</text></svg><span class="l">&nbsp;</span></button>`;
-function per(s,f,md){const e=s.e,pid=e.id,cfg=P.pl[pid]||{};PS[pid]=s;const ro=md!=='act'&&md!=='edit';
+function per(s,f,md){const e=s.e,pid=e.id,cfg=P.pl[pid]||{};PS[pid]=s;const nx=md==='act'?(()=>{const O=groupsOf(MAIN).O,n=O[O.indexOf(s)+1];return n&&n.e.y!==e.y?n.e.y:0})():0;const ro=md!=='act'&&md!=='edit';
  if(ro){const ch=[...s.cont.map(id=>`<span class="ch">${circ(id,'',24)}<span class="l">sigue</span></span>`),...s.cur.map(id=>`<span class="ch">${circ(id,cls(id),24,npS(s,id))}<span class="l">${esc(short(id))}</span></span>`)].join('');
   return `<div class="per ${e.k} ${md}"><div class="ph"><div class="t">${PN[e.k]}${md==='ys'?'':md==='done'?' <span class="tag">cerrado</span>':' <span class="tag">proyección</span>'}</div><div class="when">${whenTxt(e)}</div></div>${ch?`<div class="chips" style="margin-top:10px">${ch}</div>`:`<div class="empty">${e.k==='v'?'Verano libre.':'Sin materias.'}</div>`}${wins(f,true)}${md==='done'?`<div class="acts"><button class="pill" data-reopen="${pid}">Reabrir</button></div>`:md==='ys'?`<div class="acts"><button class="pill" data-ed="${pid}">Editar</button></div>`:''}</div>`}
  let ctl,body='';
@@ -801,7 +814,7 @@ function per(s,f,md){const e=s.e,pid=e.id,cfg=P.pl[pid]||{};PS[pid]=s;const ro=m
  else ctl=`<div class="mds" role="group" aria-label="Carga del cuatrimestre">${CM.map((t,i)=>`<button data-md="${i}" data-p="${pid}" aria-pressed="${s.md===i}">${t}</button>`).join('')}</div>`;
  const row=(arr,i,on,tag)=>`<div class="op" ${on?'aria-current="true"':`role="button" tabindex="0" data-p="${pid}" data-o="${i}"`}>${tag?`<div class="ol">${tag}</div>`:''}<div class="chips">${s.cont.map(id=>`<span class="ch" aria-label="${esc(NM[id])}, sigue">${circ(id,'',24)}<span class="l">sigue</span></span>`).join('')}${arr.map((id,j)=>{const k=ST.push({s,id,c:'s1',j,pid})-1;return `<button class="ch" ${on?`data-sw="${k}"`:'tabindex="-1"'} aria-label="${esc(nm(id))}">${circ(id,cls(id),24,npS(s,id))}<span class="l">${esc(short(id))}</span></button>`}).join('')}${on&&e.k!=='v'&&(s.rest||[]).length?plus(`data-add="${pid}"`,'Sumar una materia'):''}</div></div>`;
  const many=s.opts.length>1,calH=`<div class="cal${CALIN===pid?'':' open'}" data-calo="${pid}"><div class="calc"><div><div class="calw" data-calw="${pid}" data-cbig="${pid}" role="button" tabindex="0" aria-label="Editar horarios">${calTab(s)}</div></div></div></div>`;let calP=false;const rowC=(a,i,on,tag)=>{const r=row(a,i,on,tag);if(on&&!calP){calP=true;return r+calH}return r};
- if(s.custom){let w='';const alt=sim({id:pid,c:{c:null}});const d=mdiff(alt.grad,MAIN.grad);if(d>0)w=`<span class="warn">atrasa ${d} ${d===1?'mes':'meses'} tu egreso</span>`;
+ if(s.custom){let w='';const alt=sim({id:pid,c:{c:null}});const d=MAIN.end?0:mdiff(alt.grad,MAIN.grad);if(d>0)w=`<span class="warn">atrasa ${d} ${d===1?'mes':'meses'} tu egreso</span>`;
   body+=rowC(s.cur,-1,true,'Tu elección '+w);s.opts.forEach((o,i)=>body+=row(o,i,false,'Opción '+(i+1)))}
  else s.opts.forEach((o,i)=>body+=rowC(o,i,i===(cfg.o|0)||(!s.opts[cfg.o|0]&&!i),many?'Opción '+(i+1):''));
  if([...s.cur,...s.opts.flat()].some(id=>npS(s,id)))body+=`<div class="npn"><i></i>no se puede promocionar: vas a tener que rendir el final</div>`;
@@ -810,7 +823,7 @@ function per(s,f,md){const e=s.e,pid=e.id,cfg=P.pl[pid]||{};PS[pid]=s;const ro=m
  if(s.fb)body+=`<div class="empty">${s.fb}</div>`;
  if(!s.opts.length&&!s.cur.length)body+=`<div class="empty">${s.cbc?'Para destrabar más te falta terminar el CBC. ':(s.blk||[]).length?'Para destrabar más te falta aprobar '+esc(list(s.blk))+'. ':''}${e.k==='v'?(s.lv?'No hay '+(s.lv===2?'anuales':'cuatrimestrales')+' de verano que puedas cursar.':'Verano libre.'):s.cont.length?'Solo seguís con las anuales.':'No hay materias disponibles para cursar.'}</div>`;
  if(!s.opts.length&&s.cont.length&&!s.cur.length)body=rowC([],0,true,'')+body;
- return `<div class="per ed ${e.k}"><div class="ph"><div class="t">${PN[e.k]}</div><span class="pd">${pdTxt(e)}</span></div><div class="ctl">${ctl}</div>${calP?'':calH}${body}${wins(f)}<div class="acts">${md==='edit'&&CONF?`<p class="conf">Esto cambia ${esc(PN[e.k].toLowerCase())} ${e.y}. Las etapas que vienen después se van a recalcular según su modo.</p><button class="pill" data-ecancel>Volver</button><button class="pill on" data-econf="${pid}">Guardar igual</button>`:`<button class="pill on big" ${md==='edit'?`data-esave="${pid}"`:`data-close="${pid}"`}>Guardar</button>`}</div></div>`;
+ return `<div class="per ed ${e.k}"><div class="ph"><div class="t">${PN[e.k]}</div><span class="pd">${pdTxt(e)}</span></div><div class="ctl">${ctl}</div>${calP?'':calH}${body}${wins(f)}<div class="acts">${md==='edit'&&CONF?`<p class="conf">Esto cambia ${esc(PN[e.k].toLowerCase())} ${e.y}. Las etapas que vienen después se van a recalcular según su modo.</p><button class="pill" data-ecancel>Volver</button><button class="pill on" data-econf="${pid}">Guardar igual</button>`:nx?`<button class="pill yc" data-cut="${pid}">Guardar hasta acá</button><button class="pill yc" data-close="${pid}">Seguir con ${nx}</button>`:`<button class="pill on big" ${md==='edit'?`data-esave="${pid}"`:`data-close="${pid}"`}>Guardar</button>`}</div></div>`;
 }
 const pdTxt=e=>{const [a,b]=e.r,M3=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];return e.est?M3[a.getMonth()]+'–'+M3[b.getMonth()]:a.getDate()+'/'+(a.getMonth()+1)+'–'+b.getDate()+'/'+(b.getMonth()+1)};
 function wins(f,ro){if(!f||!f.length)return '';
@@ -820,7 +833,7 @@ function wins(f,ro){if(!f||!f.length)return '';
   return ch||v?`<div class="win"><div class="wt">Finales de ${e.t.replace('Finales de ','')} <span>${frE(e,...e.r)}</span></div>${ch?`<div class="chips">${ch}</div>`:''}${v}</div>`:''}).join('');return inner?`<div class="wins">${inner}</div>`:''}
 const fitTxt=f=>!f.ok?(f.pr.length?'se superponen: '+f.pr.map(p=>nm(p[0])+' y '+nm(p[1])).join(', ')+' van el mismo día y turno en todas sus cátedras':'se superponen: no hay combinación de cátedras sin choque de días y turnos'):'doble turno: vas a tener que cursar dos turnos el '+f.dd.map(d=>DAYN[d]).join(' y el ');
 const short=id=>id==='OPT'?'cuatri · elegí cuál':id==='OPTA'?'anual · elegí cuál':id.startsWith('o:')?(isAnO(id)?'optativa anual':'optativa'):AN.has(id)?'anual':'';
-const simPlan=i=>{if(i===P.pi)return MAIN;stash();const p=P.plans[i],o=[P.pl,P.fn,P.closed];P.pl=p.pl||{};P.fn=p.fn||{};P.closed=p.closed||[];const r=sim();[P.pl,P.fn,P.closed]=o;return r};
+const simPlan=i=>{if(i===P.pi)return MAIN;stash();const p=P.plans[i],o=[P.pl,P.fn,P.closed];P.pl=p.pl||{};P.fn=p.fn||{};P.closed=p.closed||[];SPI=i;const r=sim();SPI=-1;[P.pl,P.fn,P.closed]=o;return r};
 function next(){
  const A=Math.min(P.act|0,P.plans.length-1),r=simPlan(A),s=r.steps.find(x=>x.cur.length||x.ren.length);
  $('today').textContent=(fixed?'Simulando el ':'')+String(today.getDate()).padStart(2,'0')+'/'+String(today.getMonth()+1).padStart(2,'0')+'/'+today.getFullYear();
@@ -851,6 +864,16 @@ const agCur=()=>(P.ag||[]).filter(g=>g.ie<+today&&!(P.upd||{})[g.key]);
 const agOps=()=>agCur().flatMap(g=>g.it.map(x=>x.id)).filter(x=>x.startsWith('o:'));
 // Desaprobada = libre: no se puede cursar el cuatrimestre siguiente.
 const libre=(id,eid)=>(P.lib||{})[id]===eid;
+// Avisos del menú: adónde fue a parar cada materia que no salió (o el final que quedó). Lo demás que se movió no se detalla.
+const avMs=(r,L)=>{const {G}=groupsOf(r),g={},y=l=>l.length>1?l.slice(0,-1).join(', ')+' y '+l[l.length-1]:l[0];
+ L.forEach(({id,k})=>{const v=S(P.st,id);if(v===2||(k==='c'&&v))return;
+  let s=r.steps.find(x=>(k==='f'?x.ren:x.cur).includes(id)),o=0;if(!s&&id.startsWith('o:')){s=r.steps.find(x=>x.cur.includes(isAnO(id)?'OPTA':'OPT'));o=1}
+  const key=k+(s?s.e.id:'')+(s&&o?'o':'');(g[key]=g[key]||{k,s,o:s?o:0,ids:[]}).ids.push(id)});
+ return Object.values(g).map(({k,s,o,ids})=>{const n=y(ids.map(lab)),m=ids.length>1,e=s&&s.e;let w='';
+  if(e){const [a,b]=e.t.replace('Finales de ','').split(' · ');w=e.k==='f'?`${a} de ${e.y}${b?' ('+b+')':''}`:e.k==='v'?`el curso de verano de ${e.y}`:`el ${e.k==='c1'?'primer':'segundo'} cuatrimestre de ${e.y}`}
+  const q=k==='f'?(m?'Los finales de ':'El final de ')+n:(m?'Las materias ':'La materia ')+n;
+  const t=!e?`${q} no ${m?'entraron':'entró'} en ${r.end?`lo que queda de tu plan, que llega hasta fin de ${r.end}`:'tu plan'}`:o?`En lugar de ${n} se configuró una optativa a elegir en ${w}`:k==='f'?`${q} se ${m?'configuraron':'configuró'} para rendirse en ${w}`:`${q} se ${m?'configuraron para ser cursadas':'configuró para ser cursada'} en ${w}`;
+  return {t:t+'. Presioná para configurar.',ids,p:!e?'':e.k==='f'?Object.keys(G).find(x=>G[x].includes(s))||'':e.id}})};
 function agSnap(){if(fixed)return;const A=Math.min(P.act|0,P.plans.length-1);stash();const p=P.plans[A],cl=p.closed||[],out=agCur();
  if(cl.length){const r=simPlan(A),{G,O}=groupsOf(r),ids=k=>mem(k).map(m=>m.id);
   const gen=x=>x==='OPT'||x==='OPTA',put=(e,key,t,end,L,s)=>{if(!L.length)return;out.push({key,k:e.k,t,is:+e.insc[0],ie:+e.insc[1],end:+end,
@@ -863,20 +886,22 @@ function agSnap(){if(fixed)return;const A=Math.min(P.act|0,P.plans.length-1);sta
    if(on){const L=s.cur;
     if(e.k==='v')put(e,e.id,'Curso de verano '+e.y,e.r[1],L,s);
     else{put(e,e.id,PN[e.k]+' '+e.y,e.k==='c1'?D(e.y,7,3):e.r[1],L.filter(x=>!isAn(x)),s);put(e,e.id+'a','Anuales '+e.y,D(e.y,11,16),L.filter(isAn),s)}}
-   G[e.id].forEach(f=>{if(on||(p.fn||{})[f.e.id])put(f.e,f.e.id,f.e.t,f.e.r[1],f.ren,f)})})}
- out.sort((a,b)=>a.end-b.end||(a.key<b.key?-1:1));const dn=cl.length>0&&planInfo(A).done;if(JSON.stringify(out)===JSON.stringify(P.ag||[])&&!!P.agd===dn)return;P.ag=out;P.agd=dn;if(AGOK)save();else AGD=true}
+   G[e.id].forEach(f=>{if(on||(p.fn||{})[f.e.id])put(f.e,f.e.id,f.e.t,f.e.r[1],f.ren,f)})});
+  if(!O.length&&r.end)r.steps.forEach(f=>put(f.e,f.e.id,f.e.t,f.e.r[1],f.ren,f))}
+ out.sort((a,b)=>a.end-b.end||(a.key<b.key?-1:1));const inA=planInfo(A),dn=cl.length>0&&inA.done,fin=dn?inA.r.end:0,av=P.av&&P.av.i?avMs(inA.r,P.av.i):null;
+ if(JSON.stringify(out)===JSON.stringify(P.ag||[])&&!!P.agd===dn&&(P.fin||0)===fin&&(!av||JSON.stringify(av)===JSON.stringify(P.av.m)))return;P.ag=out;P.agd=dn;P.fin=fin;if(av){if(av.length)P.av.m=av;else delete P.av}if(AGOK)save();else AGD=true}
 // Al abrir, solo se escribe después de comparar con la cuenta (si no, un dispositivo atrasado pisaría lo más nuevo).
-let AGOK=false,AGD=false;(window.__syncP||Promise.resolve(true)).then(ok=>{if(ok){AGOK=true;if(AGD)save()}});
+let AGOK=!!window.__redo,AGD=false;(window.__syncP||Promise.resolve(true)).then(ok=>{if(ok){AGOK=true;if(AGD)save()}});
 // Después de una actualización que no salió como estaba planeada, lo que sigue se recalcula según el modo de cada etapa.
 function redo(){if(!P.redo)return;const A=Math.min(P.act|0,P.plans.length-1);stash();const p=P.plans[A],ev=events(today.getFullYear()-1),fut=k=>ev.some(e=>e.id===k&&e.insc[1]>=today);
- if(P.redo===2){if(!p.orig){p.orig=1;P.plans.push(JSON.parse(JSON.stringify({n:p.n+' (original)',pl:p.pl,fn:p.fn,closed:p.closed,orig:1})))}Object.keys(p.pl||{}).forEach(k=>{if(fut(k)&&p.pl[k])delete p.pl[k].c})}
+ if(P.redo===2){if(!p.orig){p.orig=1;P.plans.push(JSON.parse(JSON.stringify({n:p.n+' (original)',pl:p.pl,fn:p.fn,closed:p.closed,end:p.end,orig:1})))}Object.keys(p.pl||{}).forEach(k=>{if(fut(k)&&p.pl[k])delete p.pl[k].c})}
  Object.keys(p.fn||{}).forEach(k=>{if(fut(k))delete p.fn[k]});delete P.redo;AGD=true;
  // Si el plan estaba terminado, sigue terminado: las etapas que se agregan al recalcular quedan guardadas y se pueden editar.
  if(P.agd){run();const cl=p.closed=p.closed||[];groupsOf(simPlan(A)).O.forEach(s=>{if(!cl.includes(s.e.id))cl.push(s.e.id)});if(A===P.pi)P.closed=cl}}
 redo();
 // Al abrir el plan ya se vio el cambio: se saca el aviso del menú. Si se vino desde el aviso, se abre directo el plan activo.
-if(P.av){delete P.av;AGD=true}
-try{if(sessionStorage.getItem('arq-plan-open')){sessionStorage.removeItem('arq-plan-open');loadPlan(Math.min(P.act|0,P.plans.length-1));if((P.closed||[]).length){VIEW='list';OPEN=P.pi}}}catch(e){}
+let AVP=null;try{const v=sessionStorage.getItem('arq-plan-open')||'',m=P.av&&P.av.m&&/^m\d+$/.test(v)&&P.av.m[+v.slice(1)];if(m){AVP=m.p;P.av.i=P.av.i.filter(x=>!m.ids.includes(x.id));AGD=true}else if(P.av&&!window.__redo){delete P.av;AGD=true}}catch(e){}
+try{const v=sessionStorage.getItem('arq-plan-open');if(v){sessionStorage.removeItem('arq-plan-open');loadPlan(Math.min(P.act|0,P.plans.length-1));if((P.closed||[]).length){VIEW='list';OPEN=P.pi;if(v==='ext'&&P.plans[P.pi].end)extend();else if(AVP&&P.closed.includes(AVP)){EDIT=AVP;SNAP=JSON.stringify({pl:P.pl,fn:P.fn,closed:P.closed});CONF=false}}}}catch(e){}
 
 // Calendario de fechas: círculos azules en los días con algo que hacer; al tocar uno, se corre a la izquierda, crece y al lado aparece qué hay ese día.
 function calSheet(){const DN=['Lu','Ma','Mi','Ju','Vi','Sá','Do'],ev=EVS.filter(x=>x.d>=new Date(today.getFullYear(),today.getMonth(),1)&&x.d<new Date(today.getFullYear()+1,today.getMonth()+1,1));if(!ev.length)return '<p class="calno">No hay fechas próximas.</p>';
@@ -931,7 +956,11 @@ function addSheet(k,id){AD={k,id};let rows;
   openSh(`<h3 id="sht">Sumar un final</h3><p class="a">${esc(s.e.t)} · ${fr(...s.e.r)}</p>${rows}`)}
  else{const s=PS[id];rows=s.rest.map(x=>`<button class="alt" data-pick="${esc(x)}">${circ(x,cls(x),20)}<span><b>${esc(nm(x))}</b>${effect({id,c:{c:[...s.cur,x]}})}</span></button>`).join('');
   openSh(`<h3 id="sht">Sumar una materia</h3><p class="a">${esc(PN[s.e.k])} ${s.e.y}</p>${rows}`)}}
-function effect(over){const r=sim(over),d=mdiff(MAIN.grad,r.grad);let late=[];
+function effect(over){const r=sim(over);
+ // En un plan cortado no hay egreso para comparar: dice qué materia se queda afuera o qué destraba.
+ if(MAIN.end||r.end){const s=PS[over.id],n=((over.c&&over.c.c)||[]).find(x=>by[x]&&!s.cur.includes(x)),b=firstC(r),out=Object.keys(firstC(MAIN)).filter(x=>by[x]&&!b[x]),u=n?unlocks(s.stB,n,by[n].pd?2:1):[];
+  return out.length?`<span class="warn">queda afuera de tu plan: ${esc(list(out))}</span>`:u.length?`<span class="same">destraba ${esc(list(u))}</span>`:''}
+ const d=mdiff(MAIN.grad,r.grad);let late=[];
  if(d>0){const a=firstC(MAIN),b=firstC(r);late=Object.keys(a).filter(id=>by[id]&&(!b[id]||b[id]>a[id])).sort((x,y)=>H(y)-H(x)).slice(0,3)}
  return d>0?`<span class="warn">atrasa ${d} ${d===1?'mes':'meses'} tu egreso${late.length?': se demoran '+esc(late.map(i=>NM[i]).join(', ')):''}</span>`:d<0?`<span class="good">adelanta ${-d} ${d===-1?'mes':'meses'}</span>`:'<span class="same">mismo egreso</span>'}
 function swapSheet(k){const {s,id,j,pid}=ST[k],e=s.e,cur=s.cur;let alts;
@@ -951,6 +980,7 @@ function swapSheet(k){const {s,id,j,pid}=ST[k],e=s.e,cur=s.cur;let alts;
  openSh(`<h3 id="sht">${esc(nm(id))}</h3><p class="a">${esc(why2)}</p><p class="why"><b>${id==='OPT'?'Elegí la optativa':'Cambiarla por'}</b></p>${oL?sac:''}${rows||'<p class="empty">No hay otra opción disponible para este período.</p>'}${oL?'':sac}`)}
 // ---------- eventos ----------
 const cascade=st=>{let ch=true;while(ch){ch=false;CORE.forEach(m=>{if(S(st,m.id)>0&&!canC(st,{...m,id:m.id==='MP'?'x':m.id})){st[m.id]=0;ch=true}})}};
+function extend(){const p=P.plans[P.pi];if(p.end){p.pe=p.end;delete p.end}VIEW='wiz';save()}
 const setPl=(pid,v)=>{P.pl[pid]=v;save();all()};
 // ---------- transiciones: lo nuevo entra desde la derecha; al volver, al revés ----------
 const EZ='transform .26s cubic-bezier(.4,0,.2,1),opacity .26s',FL='transform .38s cubic-bezier(.3,.7,.2,1),opacity .3s';
@@ -1071,6 +1101,8 @@ document.addEventListener('click',ev=>{const t=ev.target;
  const pk=t.closest('[data-pick]');if(pk&&AD){const id=pk.dataset.pick;if(AD.k==='f'){P.fn[AD.id]=[...FW[AD.id].ren,id]}else{const c=P.pl[AD.id]||{};P.pl[AD.id]={...c,c:[...PS[AD.id].cur,id]}}save();closeSh();all();return}
  if(t.id==='back'&&MAPHREF){ev.preventDefault();leave(MAPHREF);return}
  const cl=t.closest('[data-close]');if(cl){const pid=cl.dataset.close;fixP(pid);if(!P.closed.includes(pid))P.closed.push(pid);save();slide('out-l','in-r');return}
+ const ct=t.closest('[data-cut]');if(ct){const pid=ct.dataset.cut,y=+pid.slice(0,4);fixP(pid);P.closed=[...P.closed.filter(k=>+k.slice(0,4)<=y&&k!==pid),pid];go(()=>{const p=P.plans[P.pi];p.end=y;delete p.pe;VIEW='list';OPEN=P.pi;save()},1);return}
+ if(t.closest('[data-ext]')){go(extend,1);return}
  const ro=t.closest('[data-reopen]');if(ro){const i=P.closed.indexOf(ro.dataset.reopen);if(i>=0)P.closed=P.closed.slice(0,i);save();slide('out-r','in-l');return}
  const ed=t.closest('[data-ed]');if(ed){edOpen(ed.dataset.ed);return}
  if(t.closest('[data-ecx]')){edClose(()=>{undoEdit();EDIT=null;CONF=false});return}
@@ -1096,8 +1128,8 @@ document.addEventListener('click',ev=>{const t=ev.target;
  const a=t.closest('.ch[data-a]');if(a){const m=by[a.dataset.a],v=S(P.st,m.id);P.st[m.id]=m.pd?(v?0:2):(v+1)%3;if(P.st[m.id]<v)cascade(P.st);if(!P.src)P.src='manual';save();all();return}
  const o=t.closest('[data-o]');if(o&&o.dataset.o.length<3&&!o.classList.contains('op')){P.opt=Math.max(0,Math.min(need(),P.opt+(+o.dataset.o)));save();all();return}
  if(t.id==='imp'){const m=fromMap();if(m){Object.assign(P,m);P.src='mapa';save();all()}return}
- if(t.id==='rst'){P.pl={};P.fn={};P.closed=[];save();all();return}
- if(t.id==='clr'){if(t.dataset.sure){P.st={};P.opt=0;P.pl={};P.fn={};P.closed=[];P.src='manual';save();all()}else{t.dataset.sure=1;t.textContent='Tocá de nuevo para vaciar'}return}
+ if(t.id==='rst'){P.pl={};P.fn={};P.closed=[];delete P.plans[P.pi].end;delete P.plans[P.pi].pe;save();all();return}
+ if(t.id==='clr'){if(t.dataset.sure){P.st={};P.opt=0;P.pl={};P.fn={};P.closed=[];delete P.plans[P.pi].end;delete P.plans[P.pi].pe;P.src='manual';save();all()}else{t.dataset.sure=1;t.textContent='Tocá de nuevo para vaciar'}return}
  const cmb=t.closest('[data-chm]');if(cmb){CHM=cmb.dataset.chm;all();return}
  const tp=t.closest('[data-tp]');if(tp){showTip(tp);return}else if(!t.closest('#tip'))hideTip();
  const yr=t.closest('[data-yr]');if(yr){const y=+yr.dataset.yr;go(()=>{YEAR=y},1);return}
@@ -1128,6 +1160,8 @@ document.addEventListener('change',ev=>{if(ev.target.id==='fch'&&ev.target.value
 if(!P.src)$('av').open=true;
 if(MAPHREF){const b=$('back');b.href=MAPHREF;b.hidden=false;$('av').remove()}
 all();
+// Si solo vino a recalcular después de una actualización, sigue al menú, donde está el aviso.
+if(window.__redo){try{sessionStorage.setItem('arq-fwd','1')}catch(e){}save();location.replace(MAPHREF)}
 }
 </script>
 <script>window.__home='dp.html'</script><script>

@@ -99,8 +99,13 @@ try{const p=JSON.parse(localStorage.getItem('di-plan-v1')||'null');if(p&&p.plans
 // Avisos debajo de los botones: el plan cambió después de una actualización, o falta elegir una optativa.
 try{const P=JSON.parse(localStorage.getItem('di-plan-v1')||'null')||{},CAR='di-plan-v1'.split('-')[0],av=document.getElementById('avs'),go=h=>{const m=document.querySelector('main');try{sessionStorage.setItem('arq-fwd','1');sessionStorage.removeItem('arq-back')}catch(_){}if(window.__VT||matchMedia('(prefers-reduced-motion: reduce)').matches){location.replace(h);return}m.style.transition='transform .24s cubic-bezier(.4,0,1,1),opacity .24s';m.style.transform='translateX(-36px)';m.style.opacity='0';setTimeout(()=>location.replace(h),110)};
  const add=(t,s,fn)=>{const b=document.createElement('button'),w=document.createElement('span'),x=document.createElement('b'),y=document.createElement('span');b.className='avi';b.type='button';x.textContent=t;y.textContent=s;w.append(x,y);b.append(document.createElement('i'),w);b.onclick=fn;av.append(b)};
- if(P.av){const n=P.av.n||[],L=n.length>2?n.slice(0,2).join(', ')+' y '+(n.length-2)+' más':n.join(' y ');
-  add('Tu plan cambió',P.av.k===2?`No salió como estaba planeado: ${L}. Lo que sigue se recalculó. Tocá para verlo y editarlo.`:`Te queda el final de ${L}. Se reacomodaron los finales. Tocá para verlos y editarlos.`,()=>{try{sessionStorage.setItem('arq-plan-open','1')}catch(_){}go(document.querySelector('a.go').getAttribute('href'))})}
+ // Cada aviso dice adónde se movió una materia y abre ese período para configurarlo.
+ const pl=v=>{try{sessionStorage.setItem('arq-plan-open',v)}catch(_){}go(document.querySelector('a.go').getAttribute('href'))};
+ if(P.av&&P.av.m&&!P.redo)P.av.m.forEach((m,i)=>add('Tu plan cambió',m.t,()=>pl('m'+i)));
+ else if(P.av){const n=P.av.n||[],L=n.length>2?n.slice(0,2).join(', ')+' y '+(n.length-2)+' más':n.join(' y ');
+  add('Tu plan cambió',P.av.k===2?`No salió como estaba planeado: ${L}. Lo que sigue se recalculó. Tocá para verlo y editarlo.`:`Te queda el final de ${L}. Se reacomodaron los finales. Tocá para verlos y editarlos.`,()=>pl('1'))}
+ // Terminó el último cuatrimestre de un plan cortado: ofrece sumarle otro año.
+ if(P.fin&&Date.now()>+new Date(P.fin,10,17))add('Agregá otro año a tu plan',`Tu plan llega hasta fin de ${P.fin}. Presioná para configurar el año que sigue.`,()=>pl('ext'));
  const g=window.__opg(P);if(g)add(g.ie<Date.now()-864e5?'¿En qué optativa te anotaste?':'Elegí tu optativa',g.t,()=>go('actualizacion.html#'+CAR+'-optativa'))}catch(e){}
 </script>
 <script>window.__home='index.html'</script><script>
