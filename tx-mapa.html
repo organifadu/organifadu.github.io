@@ -419,6 +419,8 @@ let OPK=false;try{const o=(JSON.parse(localStorage.getItem(KEY)||'{}')||{}).opn|
 const MLD=()=>{const g=k=>JSON.parse(localStorage.getItem('tx-'+k)||'null'),C=g('correl-sync'),r=window.__emap(g('plan-v1'),C,g('correl-v3'));return {r,c:!!r&&r===C}};
 try{const {r,c}=MLD();if(c){st=r.st;nt=r.nt||{};OP=r.op||[];if(r.coh)coh=r.coh}}catch(e){}
 const opOk=id=>S('o_'+id)===2;
+// Optativas que no están en la lista aprobada por FADU: no se ofrecen; si ya la elegiste, queda y se avisa.
+const NOL=new Set(["aad", "ens", "eve", "int"]),opOut=m=>m.op&&NOL.has(m.op)&&S(m.id)<1?'<div class="msg">No está entre las optativas aprobadas para 2027. Si pensabas cursarla, cambiala por otra.</div>':'';
 const opW=id=>OPB(id)?(OPB(id).a?2:1):0,opNeed=()=>2,opUnits=()=>OP.reduce((a,id)=>a+opW(id),0);
 let STATS={};
 const snap=()=>JSON.stringify({st,nt,op:OP});let HC=null,UN=[],RE=[];
@@ -619,10 +621,10 @@ function reqH(m,noRow){if(m.id==='MO'&&!noRow)return opRow();let h=[CQ[m.id],CO[
 function opH(){const need=opNeed(),u=opUnits()-(CHG?opW(CHG):0);return `<div class="fn oph">Elegí ${need} cuatrimestrales o su equivalente (una anual vale 2). Llevás ${u} de ${need}.</div>`}
 let CHG=null;
 function opRow(){const free=Math.max(0,opNeed()-opUnits()+(CHG?opW(CHG):0));if(!free)return '';
-  return '<input class="opq" type="search" placeholder="Buscar" aria-label="Buscar" autocomplete="off"><div class="opl">'+OPT_EX.map(o=>{const dis=(OP.includes(o.id)&&o.id!==CHG)||(o.a&&free<2)||(o.po&&!OP.includes(o.po))||opBad(o,OP.filter(x=>x!==CHG),free);return `<button type="button" class="opi" data-pick="${o.id}" data-s="${nrm(o.n+' '+o.sh)}"${dis?' disabled':''}><i style="background:${o.a?'var(--or)':'var(--bl)'}"></i><span>${o.n}</span><small>${o.a?'Anual':'Cuatrimestral'} · ${o.h} h${o.f?' · pide finales de '+o.f.join(', ')+' y TP de '+o.t.join(', '):o.cb?' · pide 2º nivel completo':''}</small></button>`}).join('')+'</div>'}
+  return '<input class="opq" type="search" placeholder="Buscar" aria-label="Buscar" autocomplete="off"><div class="opl">'+OPT_EX.filter(o=>!NOL.has(o.id)||OP.includes(o.id)).map(o=>{const dis=(OP.includes(o.id)&&o.id!==CHG)||(o.a&&free<2)||(o.po&&!OP.includes(o.po))||opBad(o,OP.filter(x=>x!==CHG),free);return `<button type="button" class="opi" data-pick="${o.id}" data-s="${nrm(o.n+' '+o.sh)}"${dis?' disabled':''}><i style="background:${o.a?'var(--or)':'var(--bl)'}"></i><span>${o.n}</span><small>${o.a?'Anual':'Cuatrimestral'} · ${o.h} h${o.f?' · pide finales de '+o.f.join(', ')+' y TP de '+o.t.join(', '):o.cb?' · pide 2º nivel completo':''}</small></button>`}).join('')+'</div>'}
 const nrm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 
-function formF(){const m=by[FID],s=S(FID),n=DR,can=canC(m)||s>=1,dis=FANIM?' disabled':'';if(m.id==='MO'){FCF.innerHTML='<div class="ttl">Optativas</div>'+opH();return}if(!can){FCF.innerHTML=`<div class="ttl">${name(m)}</div>${NM[m.id]?`<div class="fn">${NM[m.id]}</div>`:''}<span class="tag">${Y.find(y=>y[0]===m.y)[1]}</span>${AN.has(m.id)?'<span class="tag">Anual</span>':''}${m.pd?'<span class="tag pdt">Promoción directa</span>':''}<div class="msg lkm">Todavía no podés cursarla.</div>`+(m.op?`<div class="acts"><button type="button" class="qa sec opb" data-chg="${m.op}">Cambiar</button><button type="button" class="qa sec opb" data-rm="${m.op}">Quitar</button></div>`:'');return}
+function formF(){const m=by[FID],s=S(FID),n=DR,can=canC(m)||s>=1,dis=FANIM?' disabled':'';if(m.id==='MO'){FCF.innerHTML='<div class="ttl">Optativas</div>'+opH();return}if(!can){FCF.innerHTML=`<div class="ttl">${name(m)}</div>${NM[m.id]?`<div class="fn">${NM[m.id]}</div>`:''}<span class="tag">${Y.find(y=>y[0]===m.y)[1]}</span>${AN.has(m.id)?'<span class="tag">Anual</span>':''}${m.pd?'<span class="tag pdt">Promoción directa</span>':''}<div class="msg lkm">Todavía no podés cursarla.</div>`+opOut(m)+(m.op?`<div class="acts"><button type="button" class="qa sec opb" data-chg="${m.op}">Cambiar</button><button type="button" class="qa sec opb" data-rm="${m.op}">Quitar</button></div>`:'');return}
   let h=`<div class="ttl">${name(m)}</div>${NM[m.id]?`<div class="fn">${NM[m.id]}</div>`:''}<span class="tag">${Y.find(y=>y[0]===m.y)[1]}</span>${AN.has(m.id)?'<span class="tag">Anual</span>':''}${m.pd?'<span class="tag pdt">Promoción directa</span>':''}`;
   if(m.pd){h+=`<label>Nota<select data-k="n"${can?dis:' disabled'}>${opts(n.n)}</select></label>`;
     h+=`<div class="msg">${!can?'No habilitada.':s===2?'Aprobada.':'Con 4 o más queda aprobada.'}</div>`}
@@ -632,7 +634,7 @@ function formF(){const m=by[FID],s=S(FID),n=DR,can=canC(m)||s>=1,dis=FANIM?' dis
     const msg=!can?'No habilitada.':!c?'Con 7 o más queda promocionada. Con 4 a 6 va a final.':c<4?'Con menos de 4 la cursada no queda aprobada.':c>=7?'Promocionada.':!canRF(m)?'Va a final. Para rendirlo te faltan finales de correlativas.':n.f?(n.f>=4?'Final aprobado.':'Final desaprobado.'):'Va a final.';
     h+=`<div class="msg">${msg}</div>`}
   if(s>0||nt[FID])h+=`<div class="acts"><button type="button" class="qa sec" data-act="del"${dis}>Borrar notas</button></div>`;
-  if(m.op)h+=`<div class="acts"><button type="button" class="qa sec opb" data-chg="${m.op}">Cambiar</button><button type="button" class="qa sec opb" data-rm="${m.op}"${dis}>Quitar</button></div>`;
+  h+=opOut(m);if(m.op)h+=`<div class="acts"><button type="button" class="qa sec opb" data-chg="${m.op}">Cambiar</button><button type="button" class="qa sec opb" data-rm="${m.op}"${dis}>Quitar</button></div>`;
   FCF.innerHTML=h}
 let FANIM=false;
 function applyF(force){const m=by[FID],id=FID,old=S(id);let ns=old,rec={};

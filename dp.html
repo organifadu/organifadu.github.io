@@ -153,6 +153,8 @@ try{const P=JSON.parse(localStorage.getItem('dp-plan-v1')||'null')||{},CAR='dp-p
   add('Tu plan cambió',P.av.k===2?`No salió como estaba planeado: ${L}. Lo que sigue se recalculó. Tocá para verlo y editarlo.`:`Te queda el final de ${L}. Se reacomodaron los finales. Tocá para verlos y editarlos.`,()=>pl('1'))}
  // Terminó el último cuatrimestre de un plan cortado: ofrece sumarle otro año.
  if(P.fin&&Date.now()>+new Date(P.fin,10,17))add('Agregá otro año a tu plan',`Tu plan llega hasta fin de ${P.fin}. Tocá para armar el año que sigue.`,()=>pl('ext'));
+ // Una optativa del plan que no está en la lista aprobada: hay que cambiarla antes de inscribirse.
+ const NOL=["aad", "acc", "dac", "eic", "ens", "est", "eve", "ilu", "int", "ncm"];(P.ag||[]).filter(g=>g.k!=='f'&&!(P.upd||{})[g.key]&&g.ie>Date.now()).forEach(g=>g.it.filter(x=>NOL.includes(x.id.replace('o:',''))&&x.id.startsWith('o:')).forEach(x=>add('Cambiá una optativa',`${x.n} no está entre las aprobadas para 2027. Tocá para elegir otra.`,()=>pl('p'+g.key.replace(/a$/,'')))));
  const g=window.__opg(P);if(g)add(g.ie<Date.now()-864e5?'¿En qué optativa te anotaste?':'Elegí tu optativa',g.t,()=>go('actualizacion.html#'+CAR+'-optativa'))}catch(e){}
 </script>
 <script>
