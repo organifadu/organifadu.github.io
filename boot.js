@@ -254,9 +254,10 @@ async function arrancar(user) {
     setTimeout(() => location.reload(), 2500);
     return;
   }
-  // El foro de cátedras solo se carga en su página.
+  // El foro de cátedras y los servicios solo se cargan en sus páginas.
   const foro = document.documentElement.dataset.foro === undefined ? null : await import('./foro-db.js').then(m => m.crearForo(fs, user.uid)).catch(() => null);
-  window.__cuentaLista({ db: DB, user: { id: async () => user.uid }, foro });
+  const servicios = document.documentElement.dataset.servicios === undefined ? null : await import('./servicios-db.js').then(m => m.crearServicios(fs, user.uid)).catch(() => null);
+  window.__cuentaLista({ db: DB, user: { id: async () => user.uid }, foro, servicios });
   botonSalir(user);
 }
 

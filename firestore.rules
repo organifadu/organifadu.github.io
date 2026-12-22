@@ -67,5 +67,151 @@ service cloud.firestore {
     match /foro_moderadores/{uid} {
       allow get: if entro() && request.auth.uid == uid;
     }
+
+    // ---------- Servicios para estudiantes ----------
+    // La publicación dice de qué cuenta es (duenio), para que nadie se califique a sí mismo. Las reseñas no: funcionan como las de cátedras.
+    function sRuta(sid) { return /databases/$(database)/documents/servicios/$(sid); }
+    function sFotos(sid) { return /databases/$(database)/documents/servicios_fotos/$(sid); }
+    function sNombre(c) { return /databases/$(database)/documents/servicios_nombres/$(c); }
+    function sCupo(uid, n) { return /databases/$(database)/documents/servicios_cupos/$(uid)/c/$(n); }
+    function sMia(sid) { return /databases/$(database)/documents/servicios_mias/$(request.auth.uid)/resenas/$(sid); }
+    function sResena(sid, rid) { return /databases/$(database)/documents/servicios/$(sid)/resenas/$(rid); }
+    function sDenuncia(id) { return /databases/$(database)/documents/servicios_denuncias/$(id + '_' + request.auth.uid); }
+
+    // El nombre sin mayúsculas, tildes, espacios ni signos: es lo que no se puede repetir. Igual que clave() en servicios-db.js.
+    function sClave(n) {
+      return n.replace('[àáâãäåÀÁÂÃÄÅ]', 'a').replace('[èéêëÈÉÊË]', 'e').replace('[ìíîïÌÍÎÏ]', 'i').replace('[òóôõöÒÓÔÕÖ]', 'o')
+        .replace('[ùúûüÙÚÛÜ]', 'u').replace('[ñÑ]', 'n').replace('[çÇ]', 'c').lower().replace('[^a-z0-9]', '');
+    }
+    // Puntaje para ordenar: como si arrancara con 5 calificaciones de 7. Igual que puntos() en servicios-db.js.
+    function sOrdenOk(d) {
+      let v = float(d.s + 35) / float(d.n + 5);
+      return d.o.keys().hasOnly(['todas', d.cat]) && d.o.todas == v && d.o[d.cat] == v;
+    }
+    function servicioOk(d) {
+      return d.keys().hasOnly(['nombre', 'clave', 'pal', 'cat', 'desc', 'wa', 'ig', 'duenio', 'cupo', 'v', 'n', 's', 'o', 'd', 'f', 'ed'])
+        && d.nombre is string && d.nombre.size() <= 40 && d.nombre.matches("[A-Za-z0-9À-ÖØ-öø-ÿ &.,:'’+#@°!¡¿?/()_-]+")
+        && d.clave == sClave(d.nombre) && d.clave.size() >= 2
+        && d.pal is list && d.pal.size() <= 40
+        && d.cat is string && d.cat.matches('[a-z0-9]{2,12}') && d.cat != 'todas'
+        && d.desc is string && d.desc.size() >= 1 && d.desc.size() <= 1000
+        && d.wa is string && d.wa.matches('([0-9]{8,15})?')
+        && d.ig is string && d.ig.matches('([A-Za-z0-9._]{1,30})?')
+        && sOrdenOk(d);
+    }
+    // Cuánto cambian la cantidad y la suma por la reseña que se está guardando en ese mismo momento.
+    function sCuenta(antes, despues, dn, ds) { return despues.n == antes.n + dn && despues.s == antes.s + ds; }
+    function sNueva(sid) { return getAfter(sResena(sid, getAfter(sMia(sid)).data.id)).data.p; }
+    function sVieja(sid) { return get(sResena(sid, get(sMia(sid)).data.id)).data.p; }
+    function sTotalOk(sid) {
+      return exists(sMia(sid))
+        ? (existsAfter(sMia(sid))
+          ? sCuenta(resource.data, request.resource.data, 0, sNueva(sid) - sVieja(sid))
+          : sCuenta(resource.data, request.resource.data, -1, -sVieja(sid)))
+        : (existsAfter(sMia(sid)) && sCuenta(resource.data, request.resource.data, 1, sNueva(sid)));
+    }
+
+    match /servicios/{sid} {
+      allow read: if entro();
+      // Se crea junto con sus fotos, su nombre reservado y uno de los 3 lugares de la cuenta.
+      allow create: if entro() && servicioOk(request.resource.data)
+        && request.resource.data.duenio == request.auth.uid
+        && request.resource.data.n == 0 && request.resource.data.s == 0 && request.resource.data.d == 0 && request.resource.data.v == 1
+        && request.resource.data.f == request.time && !('ed' in request.resource.data)
+        && getAfter(sNombre(request.resource.data.clave)).data.sid == sid
+        && request.resource.data.cupo in [1, 2, 3] && getAfter(sCupo(request.auth.uid, string(request.resource.data.cupo))).data.sid == sid
+        && getAfter(sFotos(sid)).data.v == 1;
+      allow update: if entro() && (
+        // El dueño la edita, sin tocar calificaciones, denuncias ni fecha.
+        (resource.data.duenio == request.auth.uid && servicioOk(request.resource.data) && request.resource.data.ed == request.time
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nombre', 'clave', 'pal', 'cat', 'desc', 'wa', 'ig', 'v', 'o', 'ed'])
+          && getAfter(sFotos(sid)).data.v == request.resource.data.v
+          && (request.resource.data.clave == resource.data.clave
+            || (getAfter(sNombre(request.resource.data.clave)).data.sid == sid && !existsAfter(sNombre(resource.data.clave)))))
+        // Otra persona la califica: el total cambia exactamente lo que vale su reseña.
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n', 's', 'o']) && sOrdenOk(request.resource.data)
+          && resource.data.duenio != request.auth.uid && sTotalOk(sid))
+        // Quien modera descuenta la reseña que quita.
+        || (modera() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n', 's', 'o']) && sOrdenOk(request.resource.data)
+          && request.resource.data.n == resource.data.n - 1 && request.resource.data.s >= 0 && request.resource.data.s < resource.data.s)
+        // Otra persona la denuncia: suma uno, una sola vez por cuenta.
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['d']) && request.resource.data.d == resource.data.d + 1
+          && !exists(sDenuncia(sid)) && existsAfter(sDenuncia(sid)))
+      );
+      allow delete: if entro() && (resource.data.duenio == request.auth.uid || modera())
+        && !existsAfter(sFotos(sid)) && !existsAfter(sNombre(resource.data.clave));
+    }
+
+    match /servicios/{sid}/resenas/{rid} {
+      function resenaServOk(d) {
+        return d.keys().hasOnly(['nombre', 'p', 'texto', 'f', 'ed', 'd']) && puntaje(d.p)
+          && d.nombre is string && d.nombre.size() <= 40 && d.texto is string && d.texto.size() <= 2000;
+      }
+      function mia() { return exists(sMia(sid)) && get(sMia(sid)).data.id == rid; }
+      function suma(dn, ds) { return sCuenta(get(sRuta(sid)).data, getAfter(sRuta(sid)).data, dn, ds); }
+      allow read: if entro();
+      // Una por persona y por servicio, y nunca el dueño.
+      allow create: if entro() && resenaServOk(request.resource.data)
+        && request.resource.data.d == 0 && request.resource.data.f == request.time && !('ed' in request.resource.data)
+        && get(sRuta(sid)).data.duenio != request.auth.uid
+        && !exists(sMia(sid)) && getAfter(sMia(sid)).data.id == rid && suma(1, request.resource.data.p);
+      allow update: if entro() && (
+        (mia() && resenaServOk(request.resource.data) && request.resource.data.ed == request.time
+          && request.resource.data.f == resource.data.f && request.resource.data.d == resource.data.d
+          && suma(0, request.resource.data.p - resource.data.p))
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['d']) && request.resource.data.d == resource.data.d + 1
+          && !exists(sDenuncia(rid)) && existsAfter(sDenuncia(rid)))
+      );
+      allow delete: if entro() && (modera() || (mia() && !existsAfter(sMia(sid)))) && suma(-1, -resource.data.p);
+    }
+
+    match /servicios_fotos/{sid} {
+      allow get: if entro();
+      allow create, update: if entro() && request.resource.data.keys().hasOnly(['portada', 'logo', 'v'])
+        && request.resource.data.portada is bytes && request.resource.data.portada.size() <= 160000
+        && request.resource.data.logo is bytes && request.resource.data.logo.size() <= 40000
+        && getAfter(sRuta(sid)).data.duenio == request.auth.uid
+        && request.resource.data.v == getAfter(sRuta(sid)).data.v
+        && (resource == null || request.resource.data.v == resource.data.v + 1);
+      allow delete: if entro() && !existsAfter(sRuta(sid));
+    }
+
+    match /servicios_nombres/{c} {
+      allow get: if entro();
+      allow create: if entro() && request.resource.data.keys().hasOnly(['sid'])
+        && getAfter(sRuta(request.resource.data.sid)).data.duenio == request.auth.uid
+        && getAfter(sRuta(request.resource.data.sid)).data.clave == c;
+      // Se libera solo cuando la publicación ya no existe o cambió de nombre.
+      allow delete: if entro() && (!existsAfter(sRuta(resource.data.sid)) || getAfter(sRuta(resource.data.sid)).data.clave != c);
+    }
+
+    match /servicios_cupos/{uid}/c/{n} {
+      allow get: if entro() && request.auth.uid == uid;
+      allow create: if entro() && request.auth.uid == uid && request.resource.data.keys().hasOnly(['sid'])
+        && getAfter(sRuta(request.resource.data.sid)).data.duenio == uid
+        && string(getAfter(sRuta(request.resource.data.sid)).data.cupo) == n;
+      allow delete: if entro() && !existsAfter(sRuta(resource.data.sid));
+    }
+
+    match /servicios_mias/{uid}/resenas/{sid} {
+      allow read: if entro() && request.auth.uid == uid;
+      // Solo se puede anotar como propia una reseña que se está creando en ese mismo momento.
+      allow create: if entro() && request.auth.uid == uid && request.resource.data.keys().hasOnly(['id']) && request.resource.data.id is string
+        && !exists(sResena(sid, request.resource.data.id)) && existsAfter(sResena(sid, request.resource.data.id));
+      allow delete: if entro() && request.auth.uid == uid && !existsAfter(sResena(sid, resource.data.id));
+    }
+
+    match /servicios_denuncias/{id} {
+      allow get: if modera() || (entro() && id.matches('.*_' + request.auth.uid));
+      allow list, delete: if modera();
+      allow create: if entro() && request.resource.data.keys().hasOnly(['sid', 'rid', 'f'])
+        && request.resource.data.sid is string && request.resource.data.rid is string && request.resource.data.f == request.time
+        && (request.resource.data.rid == ''
+          ? (id == request.resource.data.sid + '_' + request.auth.uid
+            && getAfter(sRuta(request.resource.data.sid)).data.d == get(sRuta(request.resource.data.sid)).data.d + 1)
+          : (id == request.resource.data.rid + '_' + request.auth.uid
+            && getAfter(sResena(request.resource.data.sid, request.resource.data.rid)).data.d
+               == get(sResena(request.resource.data.sid, request.resource.data.rid)).data.d + 1));
+    }
   }
 }
