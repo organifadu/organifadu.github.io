@@ -150,13 +150,18 @@ try{const P=JSON.parse(localStorage.getItem('dp-plan-v1')||'null')||{},CAR='dp-p
  const g=window.__opg(P);if(g)add(g.ie<Date.now()-864e5?'¿En qué optativa te anotaste?':'Elegí tu optativa',g.t,()=>go('actualizacion.html#'+CAR+'-optativa'))}catch(e){}
 </script>
 <script>
-// Lo próximo del plan activo y su calendario (lo mismo que en "Mis planes"). Las fechas las deja listas el plan en P.ev.
+// Lo próximo del plan activo y su calendario (lo mismo que en "Mis planes"). Las fechas las calcula el plan ('dp-plan-ev').
 {const $=i=>document.getElementById(i),today=new Date();today.setHours(0,0,0,0);
 const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const MESL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fd=d=>d.getDate()+' '+MES[d.getMonth()];
-let EVS=[];try{EVS=((JSON.parse(localStorage.getItem('dp-plan-v1')||'null')||{}).ev||[]).filter(x=>x.u>=+today).map(x=>({...x,d:new Date(x.d)}))}catch(e){}
+const evSig=P=>{const p=(P.plans||[])[P.act|0]||{};return (p.closed||[]).length?JSON.stringify([P.act|0,p.pl,p.fn,p.closed,p.end,P.upd,P.lib,P.promo]):'sin plan'};
+let EVS=[];try{const P=JSON.parse(localStorage.getItem('dp-plan-v1')||'null')||{},c=JSON.parse(localStorage.getItem('dp-plan-ev')||'null'),s=evSig(P);
+ // Sin plan guardado van las inscripciones del calendario de la carrera.
+ // Faltan las fechas de este plan: las calcula la página del plan, oculta, y vuelve acá (una sola vez por cambio).
+ if((!c||c.s!==s)&&sessionStorage.getItem('arq-ev-hop')!==s){sessionStorage.setItem('arq-ev-hop',s);sessionStorage.setItem('arq-redo','1');sessionStorage.setItem('arq-redo-ev','1');document.documentElement.style.visibility='hidden';location.replace(document.querySelector('a.go[href$="plan.html"]').getAttribute('href'))}
+ EVS=((c&&c.e)||[]).filter(x=>x.u>=+today).map(x=>({...x,d:new Date(x.d)}))}catch(e){}
 // Calendario de fechas: círculos azules en los días con algo que hacer; al tocar uno, se corre a la izquierda, crece y al lado aparece qué hay ese día.
 function calSheet(){const DN=['Lu','Ma','Mi','Ju','Vi','Sá','Do'],ev=EVS.filter(x=>x.d>=new Date(today.getFullYear(),today.getMonth(),1)&&x.d<new Date(today.getFullYear()+1,today.getMonth()+1,1));if(!ev.length)return '<p class="calno">No hay fechas próximas.</p>';
  const last=ev[ev.length-1].d,ms=[];for(let y=today.getFullYear(),m=today.getMonth();y<last.getFullYear()||(y===last.getFullYear()&&m<=last.getMonth());m++){if(m>11){m=0;y++}ms.push([y,m]);if(ms.length>12)break}
@@ -178,6 +183,8 @@ function evHide(){if(!EVO)return;const {g,tx,src,back}=EVO,bg=$('evbg');tx.class
  setTimeout(()=>bg.classList.add('out'),400);
  setTimeout(()=>{src.style.transition='none';src.classList.remove('sel');void src.offsetWidth;src.style.transition='';g.remove();tx.remove();bg.classList.remove('open','out');EVO=null},560+260)}
 let shBack=null;
+// El teléfono puede dejar la app abierta de fondo días enteros: al volver después de un rato se recarga, así se ven las fechas y la versión del día.
+{const t0=Date.now();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-t0>18e5)location.reload()})}
 const openSh=()=>{$('shc').innerHTML=calSheet();$('sh').classList.add('open');$('sh').setAttribute('aria-hidden','false');shBack=document.activeElement;setTimeout(()=>$('shx').focus(),50)};
 const closeSh=()=>{$('sh').classList.remove('open');$('sh').setAttribute('aria-hidden','true');if(shBack)shBack.focus()};
 $('shx').onclick=closeSh;$('shv').onclick=closeSh;addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sh').classList.contains('open'))closeSh()});

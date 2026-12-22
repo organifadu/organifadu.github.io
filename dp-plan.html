@@ -38,7 +38,7 @@ window.__pend=(P,C,all)=>{const st=(C&&C.st)||{},S=i=>st[i.startsWith('o:')?'o_'
 // Período con una optativa sin elegir, desde dos semanas antes de su inscripción.
 window.__opg=P=>{const n=Date.now();return ((P&&P.ag)||[]).find(g=>!(P.upd||{})[g.key]&&g.is-14*864e5<=n&&g.it.some(x=>x.id.startsWith('OPT')))};
 // Después de una actualización, esta página se abre oculta solo para recalcular el plan y sigue al menú.
-try{if(sessionStorage.getItem('arq-redo')){sessionStorage.removeItem('arq-redo');window.__redo=true;document.documentElement.style.visibility='hidden';setTimeout(()=>location.replace('dp.html'),4000)}}catch(e){}
+try{if(sessionStorage.getItem('arq-redo')){sessionStorage.removeItem('arq-redo');window.__redo=sessionStorage.getItem('arq-redo-ev')?2:true;sessionStorage.removeItem('arq-redo-ev');document.documentElement.style.visibility='hidden';setTimeout(()=>location.replace('dp.html'),4000)}}catch(e){}
 // Si hay una actualización pendiente, aparece antes que nada (y cada vez que se abre, hasta completarla).
 (()=>{const PK='dp-plan-v1',CK='dp-correl-sync',rd=k=>JSON.parse(localStorage.getItem(k)||'null');
  const go=()=>{try{if(sessionStorage.getItem('arq-act-skip')||!window.__pend(rd(PK),rd(CK)).length)return;document.documentElement.style.visibility='hidden';location.replace('actualizacion.html#'+PK.split('-')[0])}catch(e){}};
@@ -873,7 +873,10 @@ function av(){if(!$("av"))return;
  (fm?`<p class="sub" style="margin-top:12px">Optativas aprobadas: ${Math.min(P.opt,need())} de ${need()}.</p>`:`<div class="ophint"><div class="stp">Optativas aprobadas <button data-o="-1" aria-label="Menos" ${P.opt<=0?'disabled':''}>−</button><b>${Math.min(P.opt,need())}</b><button data-o="1" aria-label="Más" ${P.opt>=need()?'disabled':''}>+</button></div><span class="sub" style="margin:0">de ${need()} (una anual cuenta 2)</span></div>`);
  $('avt').innerHTML=(fm&&MAPHREF?`<a class="pill lk2" href="dp-mapa.html">Ir al mapa</a>`:fm?'':'<button class="pill" id="clr">Vaciar</button>')+(Object.keys(P.pl).length||Object.keys(P.fn).length?'<button class="pill" id="rst">Volver a las sugerencias</button>':'');
 }
-function all(){ST.length=0;run();plan();document.body.classList.toggle('ntoff',!(VIEW!=='wiz'&&OPEN<0&&!EDIT&&YEAR===null));{const ba=$('bact');if(ba.innerHTML!==BACT)ba.innerHTML=BACT;const d=$('dock');if(d.innerHTML!==DOCK)d.innerHTML=DOCK;document.body.classList.toggle('hasdock',!!DOCK)}plans();next();av();if(MAPHREF)syncOpts();agSnap()}
+const evSig=P=>{const p=(P.plans||[])[P.act|0]||{};return (p.closed||[]).length?JSON.stringify([P.act|0,p.pl,p.fn,p.closed,p.end,P.upd,P.lib,P.promo]):'sin plan'};
+function evCache(){if(fixed)return;try{const A=Math.min(P.act|0,P.plans.length-1);stash();const cl=P.plans[A].closed||[];
+ const e=cl.length?simPlan(A).steps.filter(x=>(x.cur.length||x.ren.length)&&x.e.insc[0]-today<730*864e5).map(x=>({d:+x.e.insc[0],u:+x.e.insc[1],...(x.e.est?{est:1}:{}),t:x.e.t,w:evTxt(x)})):events(today.getFullYear()-1).filter(x=>x.insc[1]>=today&&x.insc[0]-today<365*864e5).map(x=>({d:+x.insc[0],u:+x.insc[1],...(x.est?{est:1}:{}),t:x.t,w:evTxt({e:x,cur:x.k==='f'?[]:[0,0],ren:[0,0]})}));localStorage.setItem(PK.replace('-v1','-ev'),JSON.stringify({s:evSig(P),e}))}catch(_){}}
+function all(){ST.length=0;run();plan();document.body.classList.toggle('ntoff',!(VIEW!=='wiz'&&OPEN<0&&!EDIT&&YEAR===null));{const ba=$('bact');if(ba.innerHTML!==BACT)ba.innerHTML=BACT;const d=$('dock');if(d.innerHTML!==DOCK)d.innerHTML=DOCK;document.body.classList.toggle('hasdock',!!DOCK)}plans();next();av();if(MAPHREF&&window.__redo!==2)syncOpts();agSnap();evCache()}
 // ---------- agenda para la pantalla de actualización ----------
 // P.ag guarda, del plan activo, qué se cursa o rinde en cada período. Lo que ya pasó la inscripción queda fijo; lo futuro se rehace con cada cambio.
 const agCur=()=>(P.ag||[]).filter(g=>g.ie<+today&&!(P.upd||{})[g.key]);
@@ -904,10 +907,10 @@ function agSnap(){if(fixed)return;const A=Math.min(P.act|0,P.plans.length-1);sta
     else{put(e,e.id,PN[e.k]+' '+e.y,e.k==='c1'?D(e.y,7,3):e.r[1],L.filter(x=>!isAn(x)),s);put(e,e.id+'a','Anuales '+e.y,D(e.y,11,16),L.filter(isAn),s)}}
    G[e.id].forEach(f=>{if(on||(p.fn||{})[f.e.id])put(f.e,f.e.id,f.e.t,f.e.r[1],f.ren,f)})});
   if(!O.length&&r.end)r.steps.forEach(f=>put(f.e,f.e.id,f.e.t,f.e.r[1],f.ren,f))}
- out.sort((a,b)=>a.end-b.end||(a.key<b.key?-1:1));const inA=planInfo(A),dn=cl.length>0&&inA.done,fin=dn?inA.r.end:0,av=P.av&&P.av.i?avMs(inA.r,P.av.i):null,ev=cl.length?inA.r.steps.filter(x=>(x.cur.length||x.ren.length)&&x.e.insc[0]-today<730*864e5).map(x=>({d:+x.e.insc[0],u:+x.e.insc[1],...(x.e.est?{est:1}:{}),t:x.e.t,w:evTxt(x)})):[];
- if(JSON.stringify(out)===JSON.stringify(P.ag||[])&&!!P.agd===dn&&(P.fin||0)===fin&&JSON.stringify(ev)===JSON.stringify(P.ev||[])&&(!av||JSON.stringify(av)===JSON.stringify(P.av.m)))return;P.ag=out;P.agd=dn;P.fin=fin;P.ev=ev;if(av){if(av.length)P.av.m=av;else delete P.av}if(AGOK)save();else AGD=true}
+ out.sort((a,b)=>a.end-b.end||(a.key<b.key?-1:1));const inA=planInfo(A),dn=cl.length>0&&inA.done,fin=dn?inA.r.end:0,av=P.av&&P.av.i?avMs(inA.r,P.av.i):null;
+ if(JSON.stringify(out)===JSON.stringify(P.ag||[])&&!!P.agd===dn&&(P.fin||0)===fin&&(!av||JSON.stringify(av)===JSON.stringify(P.av.m)))return;P.ag=out;P.agd=dn;P.fin=fin;if(av){if(av.length)P.av.m=av;else delete P.av}if(AGOK)save();else AGD=true}
 // Al abrir, solo se escribe después de comparar con la cuenta (si no, un dispositivo atrasado pisaría lo más nuevo).
-let AGOK=!!window.__redo,AGD=false;(window.__syncP||Promise.resolve(true)).then(ok=>{if(ok){AGOK=true;if(AGD)save()}});
+let AGOK=window.__redo===true,AGD=false;(window.__syncP||Promise.resolve(true)).then(ok=>{if(ok){AGOK=true;if(AGD)save()}});
 // Después de una actualización que no salió como estaba planeada, lo que sigue se recalcula según el modo de cada etapa.
 function redo(){if(!P.redo)return;const A=Math.min(P.act|0,P.plans.length-1);stash();const p=P.plans[A],ev=events(today.getFullYear()-1),fut=k=>ev.some(e=>e.id===k&&e.insc[1]>=today);
  if(P.redo===2){if(!p.orig){p.orig=1;P.plans.push(JSON.parse(JSON.stringify({n:p.n+' (original)',pl:p.pl,fn:p.fn,closed:p.closed,end:p.end,orig:1})))}Object.keys(p.pl||{}).forEach(k=>{if(fut(k)&&p.pl[k])delete p.pl[k].c})}
@@ -1178,7 +1181,7 @@ if(!P.src)$('av').open=true;
 if(MAPHREF){const b=$('back');b.href=MAPHREF;b.hidden=false;$('av').remove()}
 all();
 // Si solo vino a recalcular después de una actualización, sigue al menú, donde está el aviso.
-if(window.__redo){try{sessionStorage.setItem('arq-fwd','1')}catch(e){}save();location.replace(MAPHREF)}
+if(window.__redo){try{if(window.__redo===true)sessionStorage.setItem('arq-fwd','1')}catch(e){}if(window.__redo===true)save();location.replace(MAPHREF)}
 }
 </script>
 <script>window.__home='dp.html'</script><script>
