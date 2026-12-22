@@ -33,13 +33,20 @@ const parecido = (a, b) => {
 };
 const limpio = s => { let t = s.replace(/\s+/g, ' ').replace(/\( /g, '(').replace(/ \)/g, ')').trim(); if ((t.match(/\)/g) || []).length > (t.match(/\(/g) || []).length) t = t.replace(/\)$/, ''); return t; };
 
+// Lo que se ve en la app: solo el nombre, sin adjuntos, a cargo ni aclaraciones. En los datos queda el nombre completo (n), que sirve para reconocerla al año siguiente.
+const corto = s => {
+  const t = separar(s).replace(/\(.*$/, '').replace(/^\s*a\/c\s+/i, '').replace(/\s+a\s?\/\s?c\b.*$/i, '').replace(/[\s\/,-]*\b(adj\.|adjunt[oa]s?\b).*$/i, '')
+    .replace(/\s*\/\s*/g, ' / ').replace(/\s+/g, ' ').trim();
+  return t || s;
+};
+
 function niveles(c) {
   const h = fs.readFileSync(path.join(raiz, (c === 'arq' ? '' : c + '-') + 'mapa.html'), 'utf8');
   const entre = (a, b) => { const i = h.indexOf(a); if (i < 0) throw Error(c + ': no encuentro ' + a); return h.slice(i, h.indexOf(b, i) + b.length); };
   return new Function(entre('const Y=[', '];') + entre('const C5=[', '];') + entre('const M=[', '\n];') + 'return {Y,M:M.map(m=>({id:m.id,y:m.y}))}')();
 }
 
-const dudas = [], juntas = [], salida = {};
+const dudas = [], juntas = [], repetidas = [], salida = {};
 let nuevas = 0, siguen = 0, cambian = 0, cerradas = 0;
 for (const c of Object.keys(CARRERAS)) {
   const H = leer(path.join(dir, c + '.json')), viejo = leer(path.join(raiz, 'foro', c + '.json'), { cat: {} });
@@ -84,10 +91,18 @@ for (const c of Object.keys(CARRERAS)) {
       });
     }
   }
+  // Dos con el mismo nombre corto en la misma materia y turno: se distinguen por la sede o, si no, con el nombre completo.
+  const vivas = Object.values(cat), igual = (a, b) => a !== b && a.m === b.m && a.t === b.t && corto(a.n) === corto(b.n);
+  vivas.forEach(v => {
+    const o = vivas.filter(w => igual(v, w)), k = !o.length ? corto(v.n) : v.s && o.every(w => w.s !== v.s) ? `${corto(v.n)} (${v.s})` : v.n;
+    if (o.length) repetidas.push(`${c} ${v.m} ${v.t}: ${k}`);
+    if (k !== v.n) v.c = k;
+  });
   for (const k in viejo.cat) if (!cat[k]) { if (!viejo.cat[k].x) cerradas++; cat[k] = { ...viejo.cat[k], x: 1 }; }
   salida[c] = { carrera: CARRERAS[c], anio: +anio, niv: niv.filter(n => n.m.length), cat };
 }
 if (juntas.length) console.log('Escritas distinto, tomadas como la misma cátedra:\n ' + juntas.join('\n ') + '\n');
+if (repetidas.length) console.log('Con el mismo nombre en la misma materia y turno:\n ' + repetidas.join('\n ') + '\n');
 console.log(`${siguen} siguen igual, ${cambian} cambiaron de nombre, ${nuevas} nuevas, ${cerradas} ya no se dictan`);
 if (dudas.length && !confirmar) { console.log('\nRevisar antes de guardar (¿cerró o cambió de nombre?):\n\n' + dudas.join('\n')); console.log('\nNo se guardó nada.'); process.exit(2); }
 for (const c in salida) fs.writeFileSync(path.join(raiz, 'foro', c + '.json'), JSON.stringify(salida[c]) + '\n');

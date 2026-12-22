@@ -16,10 +16,11 @@ service cloud.firestore {
     function esMia(cat, rid) { return exists(miaRuta(cat)) && get(miaRuta(cat)).data.id == rid; }
     function puntaje(n) { return n is int && n >= 1 && n <= 10; }
     function resenaOk(d) {
-      return d.keys().hasOnly(['nombre', 'org', 'pun', 'doc', 'exp', 's', 'texto', 'f', 'ed', 'd'])
+      return d.keys().hasOnly(['nombre', 'org', 'pun', 'doc', 'exp', 's', 'titulo', 'texto', 'f', 'ed', 'd'])
         && puntaje(d.org) && puntaje(d.pun) && puntaje(d.doc) && puntaje(d.exp)
         && d.s == d.org + d.pun + d.doc + d.exp
         && d.nombre is string && d.nombre.size() <= 40
+        && d.titulo is string && d.titulo.size() <= 80
         && d.texto is string && d.texto.size() <= 3000;
     }
 

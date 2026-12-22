@@ -61,6 +61,7 @@ h2{font-size:18px;font-weight:600;margin:32px 0 4px}
 .rh .t{flex:none;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
 .rc{display:flex;flex-wrap:wrap;gap:2px 14px;margin:8px 0 0;color:var(--mut);font-size:13.5px}
 .rc b{color:var(--ink);font-weight:600}
+.rs h3{font-size:17px;font-weight:600;line-height:1.3;margin:12px 0 0;overflow-wrap:anywhere}.rs h3+.tx{margin-top:4px}
 .tx{margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
 .ra{display:flex;justify-content:flex-end;gap:4px;margin:2px -10px 0}
 .va{color:var(--mut);margin:14px 0 0}
@@ -91,7 +92,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const plano=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const TUR={m:['Mañana','8:30 a 12:30'],t:['Tarde','14 a 18'],tn:['Tarde y noche','17 a 21'],n:['Noche','19 a 23'],online:['Online','']};
 const CATS=[['org','Organización'],['pun','Puntualidad'],['doc','Equipo docente'],['exp','Experiencia de cursada']];
-const num=x=>x.toFixed(1).replace('.',','),cuantas=n=>n===1?'1 reseña':n+' reseñas';
+const num=x=>x.toFixed(1).replace('.',','),cuantas=n=>n===1?'1 reseña':n+' reseñas',nom=c=>c.c||c.n;
 const fecha=d=>d.toLocaleDateString('es-AR',{day:'numeric',month:'short',year:'numeric'}).replace(/ de /g,' ').replace('.','');
 let D=null,EXT={},DB=null,MOD=false;
 const hayDB=(async()=>{DB=await window.claude.use('foro');if(!DB)throw Error('sin foro');return DB})();hayDB.catch(()=>{});
@@ -136,8 +137,8 @@ function pinta(){
   if(R.length===iT)MAIN.innerHTML=cabeza(antes,titulo,'Elegí el turno')+`<div class="ls">${turnos().map(t=>{const L=cats().filter(([,c])=>c.t===t),n=M?L.length:new Set(L.map(([,c])=>c.m)).size,q=M?'cátedra':'materia';return fila(t,TUR[t][0],(TUR[t][1]?TUR[t][1]+' · ':'')+n+' '+q+(n===1?'':'s'))}).join('')}</div>`;
   else{const L=materias();MAIN.innerHTML=cabeza(antes,titulo,(T?N.n+' · ':'')+'Elegí la materia')+(L.length>12?'<input class="bus" type="search" placeholder="Buscar materia" aria-label="Buscar materia" autocomplete="off">':'')+`<div class="ls">${L.map(m=>fila(m[0],m[1],m[2])).join('')}</div>`}
   return}
- if(R.length===3){const L=cats().sort((a,b)=>a[1].n.localeCompare(b[1].n,'es'));
-  MAIN.innerHTML=cabeza(TURNO_ANTES?tur(T):M[1],M[1],tur(T)+' · Elegí la cátedra')+`<div class="ls">${L.map(([k,c])=>fila(k,c.n,c.s?'Sede '+c.s:'',`<span class="pt no" data-p="${k}"></span>`)).join('')}</div>`;
+ if(R.length===3){const L=cats().sort((a,b)=>nom(a[1]).localeCompare(nom(b[1]),'es'));
+  MAIN.innerHTML=cabeza(TURNO_ANTES?tur(T):M[1],M[1],tur(T)+' · Elegí la cátedra')+`<div class="ls">${L.map(([k,c])=>fila(k,nom(c),'',`<span class="pt no" data-p="${k}"></span>`)).join('')}</div>`;
   L.forEach(async([k])=>{try{const r=await(await hayDB).resumen(k);if(!vigente())return;const e=MAIN.querySelector(`[data-p="${k}"]`);if(r.n){e.className='pt';e.innerHTML=`<b>${num(r.prom)}</b><small>${cuantas(r.n)}</small>`}else e.textContent='Sin reseñas'}catch(e){}});return}
  if(R[4])formulario(vigente);else catedra(vigente)}
 
@@ -146,14 +147,14 @@ let MIA=null;
 const puntajes=(n,prom,C)=>`<div class="gr${n?'':' no'}"><b>${n?num(prom):'–'}</b><span>${n?cuantas(n):'sin reseñas'}</span></div><div class="cs">${CATS.map(([k,t])=>`<div class="ca"><span>${t}</span><b>${n?num(C[k]):'–'}</b><i style="--w:${n?C[k]*10:0}%"></i></div>`).join('')}</div>`;
 // Reseñas de otros sitios (foro/externas.json): se muestran con su crédito y el link al original. No tienen puntaje por categoría, así que no entran en el promedio.
 const externa=x=>{let u='';try{const l=new URL(x.url);if(/^https?:$/.test(l.protocol))u=l.href}catch(e){}return `<article class="rs"><div class="rh"><div><b>Reseña de ${esc(x.sitio)}</b><small>${esc([x.autor,x.f&&fecha(new Date(x.f+'T12:00'))].filter(Boolean).join(' · '))}</small></div></div>${x.texto?`<p class="tx">${esc(x.texto)}</p>`:''}${u?`<div class="ra"><a class="ln" style="display:inline-flex;align-items:center" href="${esc(u)}" target="_blank" rel="noopener">Ver en el sitio original</a></div>`:''}</article>`};
-const cuerpo=r=>`<div class="rc">${CATS.map(([k,t])=>`<span>${t} <b>${r[k]}</b></span>`).join('')}</div>${r.texto?`<p class="tx">${esc(r.texto)}</p>`:''}`;
+const cuerpo=r=>`<div class="rc">${CATS.map(([k,t])=>`<span>${t} <b>${r[k]}</b></span>`).join('')}</div>${r.titulo?`<h3>${esc(r.titulo)}</h3>`:''}${r.texto?`<p class="tx">${esc(r.texto)}</p>`:''}`;
 function resena(r){const mia=MIA&&MIA.id===r.id,oculta=r.d>=3&&!mia&&!MOD;
  return `<article class="rs" data-r="${esc(r.id)}"><div class="rh"><div><b>${esc(r.nombre||'Anónimo')}</b><small>${mia?'Tu reseña · ':''}${fecha(r.f)}${r.ed?' · editada':''}${MOD&&r.d?` · ${r.d===1?'1 denuncia':r.d+' denuncias'}`:''}</small></div><span class="t">${num(r.s/4)}</span></div>
  ${oculta?`<div data-oc><p class="va">Oculta porque varias personas la denunciaron.</p><button class="ln" data-ver style="margin-left:-10px">Mostrar igual</button></div><div hidden>${cuerpo(r)}</div>`:cuerpo(r)}
  <div class="ra">${mia?'<button class="ln" data-editar>Editar</button><button class="ln g" data-borrar>Borrar</button>':`<button class="ln g" data-den>Denunciar</button>${MOD?'<button class="ln g" data-quitar>Quitar</button>':''}`}</div></article>`}
 async function catedra(vigente){
  const id=R[3],c=D.cat[id],M=mat(),X=(EXT[id]||[]).slice().sort((a,b)=>(b.f||'').localeCompare(a.f||''));MIA=null;
- MAIN.innerHTML=cabeza(M[1],c.n,`${M[1]} · ${tur(c.t)}${c.s?' · Sede '+c.s:''}`)+(c.an?`<p class="ruta">Antes: ${esc(c.an.join(', '))}</p>`:'')
+ MAIN.innerHTML=cabeza(M[1],nom(c),`${M[1]} · ${tur(c.t)}`)
   +`<div class="pun" id="pu" aria-live="polite" style="opacity:0">${puntajes(0)}</div><button class="ok" data-dejar disabled>Dejar reseña</button><div id="rs"></div>`;
  try{const db=await hayDB,[r,pg,mia,mod]=await Promise.all([db.resumen(id),db.pagina(id),db.mia(id),db.modera()]),C=r.n?await db.categorias(id):null;
   if(!vigente())return;MIA=mia;MOD=mod;
@@ -170,16 +171,16 @@ async function catedra(vigente){
 let F=null;
 async function formulario(vigente){
  const id=R[3],c=D.cat[id];
- if(!F||F.id!==id){MAIN.innerHTML=cabeza(c.n,'Tu reseña');
-  try{const m=await(await hayDB).mia(id);if(!vigente())return;F=m?{id,ed:1,nombre:m.nombre,texto:m.texto,org:m.org,pun:m.pun,doc:m.doc,exp:m.exp}:{id,nombre:'',texto:''}}catch(e){if(vigente()){R.length=4;guardaRuta();pinta()}return}}
- MAIN.innerHTML=cabeza(c.n,F.ed?'Editar tu reseña':'Dejar reseña',`${c.n} · ${mat()[1]}`)
+ if(!F||F.id!==id){MAIN.innerHTML=cabeza(nom(c),'Tu reseña');
+  try{const m=await(await hayDB).mia(id);if(!vigente())return;F=m?{id,ed:1,nombre:m.nombre,titulo:m.titulo,texto:m.texto,org:m.org,pun:m.pun,doc:m.doc,exp:m.exp}:{id,nombre:'',titulo:'',texto:''}}catch(e){if(vigente()){R.length=4;guardaRuta();pinta()}return}}
+ MAIN.innerHTML=cabeza(nom(c),F.ed?'Editar tu reseña':'Dejar reseña',`${nom(c)} · ${mat()[1]}`)
   +`<div style="margin-top:28px"><label for="nom">Nombre</label><p class="hp">Opcional. Si lo dejás vacío, sale como Anónimo.</p><input class="nom" id="nom" maxlength="40" autocomplete="off" value="${esc(F.nombre)}"></div><div id="pas"></div>`;
  $('nom').oninput=e=>{F.nombre=e.target.value};pasos()}
 function pasos(){const P=$('pas');
  for(const [i,[k,t]] of CATS.entries()){
   if(!P.children[i]){const d=document.createElement('div');d.className='pa';d.innerHTML=`<div class="lb" id="l-${k}">${t}</div><div class="nu" role="radiogroup" aria-labelledby="l-${k}">${Array.from({length:10},(_,n)=>`<button type="button" role="radio" aria-checked="${F[k]===n+1}" data-n="${n+1}" data-k="${k}"><span>${n+1}</span></button>`).join('')}</div>`;P.append(d)}
   if(!F[k])return}
- if(!$('txt')){const d=document.createElement('div');d.className='pa';d.innerHTML=`<label for="txt">Contá cómo fue</label><p class="hp">Opcional. Hablá de la cursada, sin insultos ni datos personales.</p><textarea id="txt" maxlength="3000">${esc(F.texto)}</textarea><div class="pr"><span>Tu puntaje</span><b id="pro"></b></div><button class="ok" data-pub>${F.ed?'Guardar cambios':'Publicar reseña'}</button><p class="er" id="er" role="alert"></p>`;P.append(d);$('txt').oninput=e=>{F.texto=e.target.value}}
+ if(!$('txt')){const d=document.createElement('div');d.className='pa';d.innerHTML=`<label for="tit">Título</label><p class="hp">Opcional.</p><input class="nom" id="tit" maxlength="80" autocomplete="off" value="${esc(F.titulo)}"><label for="txt" style="margin-top:28px">Reseña</label><p class="hp">Opcional. Dejá tu reseña sin insultos ni agresiones.</p><textarea id="txt" maxlength="3000">${esc(F.texto)}</textarea><div class="pr"><span>Tu puntaje</span><b id="pro"></b></div><button class="ok" data-pub>${F.ed?'Guardar cambios':'Publicar reseña'}</button><p class="er" id="er" role="alert"></p>`;P.append(d);$('tit').oninput=e=>{F.titulo=e.target.value};$('txt').oninput=e=>{F.texto=e.target.value}}
  $('pro').textContent=num(CATS.reduce((s,[k])=>s+F[k],0)/4)}
 
 const falla=e=>e&&e.code==='permission-denied'?'No se pudo guardar. Cerrá la app, volvé a abrirla y probá de nuevo.':'No hay conexión. Lo que escribiste sigue acá: probá de nuevo.';
@@ -194,7 +195,7 @@ MAIN.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b
  if('otra' in d){pinta();return}
  if(d.n){F[d.k]=+d.n;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x===b));const n=$('pas').children.length;pasos();const u=$('pas').lastElementChild;if($('pas').children.length>n)u.scrollIntoView({block:'nearest',behavior:quieto()?'auto':'smooth'});return}
  if('pub' in d){b.disabled=true;$('er').textContent='';const {id:_,ed,...x}=F;
-  try{await(await hayDB).guardar(id,{...x,nombre:x.nombre.trim().replace(/\s+/g,' '),texto:x.texto.trim()});F=null;SCR[4]=0;if(R[4]&&R[3]===id)ir(R.slice(0,4),-1)}catch(er){if(b.isConnected){b.disabled=false;$('er').textContent=falla(er)}}return}
+  try{await(await hayDB).guardar(id,{...x,nombre:x.nombre.trim().replace(/\s+/g,' '),titulo:x.titulo.trim().replace(/\s+/g,' '),texto:x.texto.trim()});F=null;SCR[4]=0;if(R[4]&&R[3]===id)ir(R.slice(0,4),-1)}catch(er){if(b.isConnected){b.disabled=false;$('er').textContent=falla(er)}}return}
  const r=b.closest('[data-r]');if(!r)return;const rid=r.dataset.r;
  if('ver' in d){const o=r.querySelector('[data-oc]');o.nextElementSibling.hidden=false;o.remove();return}
  const hacer=async(t,f,fin)=>{if(!seguro(b,t))return;b.disabled=true;try{await f(await hayDB);fin()}catch(er){b.disabled=false;delete b.dataset.si;b.textContent='No se pudo. Probá de nuevo'}};

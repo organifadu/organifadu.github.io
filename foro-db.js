@@ -42,8 +42,8 @@ export function crearForo(fs, uid) {
       const r = await conLimite(getDoc(ref(cat, m.data().id)));
       return r.exists() ? leer(r) : null;
     },
-    async guardar(cat, { nombre, texto, ...p }) {
-      const datos = { nombre, texto, s: 0 };
+    async guardar(cat, { nombre, titulo, texto, ...p }) {
+      const datos = { nombre, titulo, texto, s: 0 };
       CATEGORIAS.forEach(c => { datos[c] = p[c]; datos.s += p[c]; });
       const m = await conLimite(getDocFromServer(refMia(cat))), vieja = m.exists() ? await conLimite(getDocFromServer(ref(cat, m.data().id))) : null;
       const b = writeBatch(fs);
