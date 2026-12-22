@@ -12,6 +12,8 @@ import {
 } from './fb.js';
 
 export const CUPO = 3;
+// Categorías que se unieron con otra (vieja: nueva). Lo publicado con la vieja aparece en la nueva, y queda guardado así cuando su dueño lo edita.
+const UNIDAS = { encuad: 'ploteo' };
 const POR_PAGINA = 10;
 // Sin conexión, Firestore espera para siempre: a los 15 segundos se avisa.
 // Las listas se piden siempre al servidor: sin conexión, getDocs devuelve una lista vacía como si no hubiera nada publicado.
@@ -50,7 +52,7 @@ export function crearServicios(fs, uid) {
   const refMia = id => doc(fs, 'servicios_mias', uid, 'resenas', id);
   const refD = cual => doc(fs, 'servicios_denuncias', cual + '_' + uid);
   const fechas = d => { const x = d.data({ serverTimestamps: 'estimate' }); return { ...x, id: d.id, f: x.f ? x.f.toDate() : new Date(), ed: x.ed ? x.ed.toDate() : null }; };
-  const leer = d => { const x = fechas(d); return { ...x, prom: x.n ? x.s / x.n : null, mio: x.duenio === uid }; };
+  const leer = d => { const x = fechas(d); return { ...x, cat: UNIDAS[x.cat] || x.cat, prom: x.n ? x.s / x.n : null, mio: x.duenio === uid }; };
   const bytes = f => ({ portada: Bytes.fromUint8Array(f.portada), logo: Bytes.fromUint8Array(f.logo) });
   const ficha = x => ({ nombre: x.nombre, clave: clave(x.nombre), pal: comienzos(x.nombre), cat: x.cat, desc: x.desc, wa: x.wa, ig: x.ig });
 
@@ -58,7 +60,13 @@ export function crearServicios(fs, uid) {
     // Mejor puntuados primero, de a 10. cat = 'todas' o el código de una categoría.
     async lista(cat, desde) {
       const r = await conLimite(getDocsFromServer(query(col, orderBy('o.' + cat, 'desc'), ...(desde ? [startAfter(desde)] : []), limit(POR_PAGINA))));
-      return { lista: r.docs.map(leer), sigue: r.docs.length === POR_PAGINA ? r.docs[r.docs.length - 1] : null };
+      let L = r.docs.map(leer);
+      const viejas = desde ? [] : Object.keys(UNIDAS).filter(k => UNIDAS[k] === cat);
+      if (viejas.length) {
+        const v = await conLimite(Promise.all(viejas.map(k => getDocsFromServer(query(col, orderBy('o.' + k, 'desc'), limit(50))))));
+        L = [...L, ...v.flatMap(q => q.docs.map(leer))].sort((a, b) => b.o.todas - a.o.todas);
+      }
+      return { lista: L, sigue: r.docs.length === POR_PAGINA ? r.docs[r.docs.length - 1] : null };
     },
     async buscar(texto, cat) {
       const ps = palabras(texto);

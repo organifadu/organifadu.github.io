@@ -100,7 +100,8 @@ const $=i=>document.getElementById(i),MAIN=$('m');
 const CAR=['arq','dg','di','in','tx','is','dp'].includes(location.hash.slice(1).split('/')[0])?location.hash.slice(1).split('/')[0]:'arq';
 window.__home=CAR+'.html';
 // Para sumar una categoría alcanza con agregarla acá (código de 2 a 12 letras o números, sin repetir y sin cambiar los que ya están).
-const CATS=[['laser','Corte láser'],['tresd','Impresión 3D'],['apoyo','Apoyo académico'],['ploteo','Ploteo e impresión'],['maquetas','Maquetas'],['renders','Renders y modelado'],['foto','Foto y video'],['costura','Costura y confección'],['encuad','Encuadernación'],['materiales','Materiales'],['otros','Otros']];
+// Para unir una categoría con otra: sacarla de acá y anotarla en UNIDAS, en servicios-db.js.
+const CATS=[['laser','Corte láser'],['tresd','Impresión 3D'],['apoyo','Apoyo en materias'],['programas','Clases de programas'],['ploteo','Impresión y encuadernación'],['laminas','Láminas y material gráfico'],['maquetas','Maquetas y prototipos'],['renders','Renders'],['costura','Moldería y costura'],['estampado','Estampado textil'],['foto','Foto, video y sonido'],['equipos','Alquiler de equipos'],['materiales','Materiales y usados'],['otros','Otros']];
 const TAPAR=5; // con estas denuncias, la publicación o la reseña se ve tapada
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=x=>x.toFixed(1).replace('.',','),cuantas=n=>n===1?'1 reseña':n+' reseñas',cat=c=>(CATS.find(x=>x[0]===c)||[0,'Otros'])[1];
