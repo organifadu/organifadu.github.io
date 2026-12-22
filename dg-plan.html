@@ -283,6 +283,10 @@ body.wiz #next,body.wiz #plans,body.wiz #av,body.wiz #grad,body.wiz h1,body.wiz 
 #stage.in-r{transform:translateX(36px);opacity:0;transition:none}#stage.in-l{transform:translateX(-36px);opacity:0;transition:none}
 .yt0{font-size:15px;color:var(--mut);font-weight:700;margin:0 0 6px 4px}
 .pill.yc{flex:1;min-height:52px;padding:0 10px;font-weight:700;border-color:var(--bl)}
+.yps{position:relative;display:flex;align-items:flex-start;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -16px;transition:height .26s cubic-bezier(0,0,.2,1)}.yps::-webkit-scrollbar{display:none}
+.yp{flex:0 0 100%;min-width:0;box-sizing:border-box;padding:0 16px 4px;scroll-snap-align:start;scroll-snap-stop:always}
+.ydots{position:sticky;top:0;z-index:3;display:flex;justify-content:center;gap:0;padding:max(6px,env(safe-area-inset-top)) 0 6px;background:var(--bg)}.ydots i{width:15px;height:23px;display:grid;place-items:center;cursor:pointer}.ydots i::after{content:'';width:7px;height:7px;border-radius:50%;background:var(--con);transition:background .25s,transform .25s}.ydots i.on::after{background:var(--bl);transform:scale(1.2)}.ydots+.yps .wh0{margin-top:6px}
+.yedge{position:fixed;left:0;top:0;bottom:0;width:22px;z-index:4;touch-action:pan-y}
 .yrs+.pill.big{margin-top:14px}
 .pill.big{width:100%;min-height:52px;font-size:17px;font-weight:700}
 .back2{display:block;margin:6px auto 0;border:0;background:transparent;color:var(--mut);min-height:44px;font-size:15px}
@@ -719,6 +723,16 @@ window.__customOK=()=>!!CALBIG||!!EDIT||(YEAR===null&&OPEN>=0&&VIEW!=='wiz'&&typ
 window.__back=()=>{if(EDIT){undoEdit();EDIT=null;CONF=false;all();scrollTo(0,0);return true}if(YEAR!==null){YEAR=null;all();scrollTo(0,0);return true}if(OPEN>=0&&VIEW!=='wiz'){OPEN=-1;all();scrollTo(0,0);return true}if(VIEW==='wiz'&&(P.plans.length>1||P.plans[P.pi].pe)){const d=dropEmpty();VIEW='list';OPEN=d?-1:P.pi;all();return true}return false};
 const PCOL=['var(--bl)','var(--or)','#3fb68b','#a78bfa','#e5c07b','#e06c9f'];
 function planInfo(i){const r=simPlan(i),{O}=groupsOf(r),cl=i===P.pi?P.closed:(P.plans[i].closed||[]);return {r,O,done:(O.length>0||!!r.end)&&O.every(s=>cl.includes(s.e.id))}}
+// Carrusel de años: arrastrar pasa de año (lo mueve el navegador, con el dedo) y los puntitos dicen en cuál estás.
+// El borde izquierdo queda fuera del carrusel (.yedge), así el gesto de volver sigue funcionando igual.
+let YRO=null;
+function yearPager(){const b=$('yps'),L=[...b.children],W=()=>b.clientWidth||1,ds=[...document.querySelectorAll('.ydots i')];let t=0;
+ const mark=()=>{const i=Math.max(0,Math.min(L.length-1,Math.round(b.scrollLeft/W())));YEAR=+L[i].dataset.y;ds.forEach((d,j)=>d.classList.toggle('on',j===i));return i};
+ // El alto es el del año que se ve; mientras se arrastra, el del más alto de los dos.
+ const fitH=()=>{b.style.height=L[mark()].offsetHeight+'px'};
+ b.scrollLeft=L.findIndex(x=>+x.dataset.y===YEAR)*W();fitH();
+ b.addEventListener('scroll',()=>{if(!b.isConnected)return;mark();const x=b.scrollLeft/W(),i=Math.max(0,Math.floor(x+.01)),h=Math.max(L[i].offsetHeight,x-i>.01&&L[i+1]?L[i+1].offsetHeight:0);if(h>b.offsetHeight)b.style.height=h+'px';clearTimeout(t);t=setTimeout(()=>{if(b.isConnected)fitH()},140)},{passive:true});
+ if(YRO)YRO.disconnect();if(window.ResizeObserver){YRO=new ResizeObserver(()=>{if(b.isConnected&&Math.abs(b.scrollLeft/W()-Math.round(b.scrollLeft/W()))<.02)fitH()});L.forEach(x=>YRO.observe(x))}}
 let CHM='c';const TIPS=[];
 const KO={v:0,c1:1,c2:2},KL={v:'V',c1:'1º',c2:'2º'};
 function chartPlans(inf,only){if(only==null&&P.plans.length<2)return '';TIPS.length=0;const ks=only==null?inf.map((_,k)=>k):[only],one=new Set(ks.flatMap(k=>inf[k].O.map(s=>s.e.y))).size<2,cm=one||CHM==='c';
@@ -784,12 +798,14 @@ let DOCK='';const EVS=[];const evTxt=x=>{const fin=!x.cur.length,ids=fin?x.ren:x
  const cols=ys.map(y=>`<div class="col"><button class="cy cyb" data-yr="${y}">${y} ›</button>${['v','c1','c2'].map(k=>{const s=O.find(x=>x.e.y===y&&x.e.k===k);if(!s)return `<div class="ib off2">${YL[k]}<span>—</span></div>`;
    return `<button class="ib ${k}" data-ed="${s.e.id}"><b>${YL[k]}</b><span class="md2">${s.e.k==='v'?VLV[s.lv]:CM[s.md]}</span><span class="mini">${[...(s.cont||[]).map(id=>`<i class="${AN.has(id)?'a':''} sg"></i>`),...s.cur.map(id=>`<i class="${AN.has(id)?'a':''}${id==='OPT'||id.startsWith('o:')?' o':''}"></i>`)].join('')}</span><span class="nn">${cnt(s)?cnt(s)+' materia'+(cnt(s)>1?'s':''):'libre'}</span></button>`}).join('')}<div class="fy">${fins(y)} finales</div></div>`).join('');
  if(EDIT){const s=O.find(x=>x.e.id===EDIT);if(s){document.body.classList.add('yrm');$('plan').innerHTML=`<div class="edv"><button class="back2 tl" data-ecx>‹ ${esc(YEAR!==null?String(YEAR):P.plans[P.pi].n)}</button><div class="yt0">${s.e.y}</div>${per(s,G[EDIT],'edit')}</div>`;return}EDIT=null}
- if(YEAR!==null&&ys.includes(YEAR)){
-  const ss=['v','c1','c2'].map(k=>O.find(x=>x.e.y===YEAR&&x.e.k===k)).filter(Boolean);
-  $('plan').innerHTML=`<div class="yrv"><button class="back2 tl" data-yback>‹ ${esc(P.plans[P.pi].n)}</button><div class="wh0"><b>${YEAR}</b><span>${ss.reduce((a,s)=>a+s.cur.length,0)} materias · ${fins(YEAR)} finales</span></div>${ss.map(s=>per(s,G[s.e.id],'ys')).join('')}</div>`;
-  document.body.classList.add('yrm');return}
+ const yOk=ys.filter(y=>O.every(s=>s.e.y!==y||P.closed.includes(s.e.id))); // años ya guardados
+ if(YEAR!==null&&yOk.includes(YEAR)){
+  const sl=y=>{const ss=['v','c1','c2'].map(k=>O.find(x=>x.e.y===y&&x.e.k===k)).filter(Boolean);
+   return `<section class="yp" data-y="${y}" aria-label="${y}"><div class="wh0"><b>${y}</b><span>${ss.reduce((a,s)=>a+s.cur.length,0)} materias · ${fins(y)} finales</span></div>${ss.map(s=>per(s,G[s.e.id],'ys')).join('')}</section>`};
+  $('plan').innerHTML=`<div class="yrv"><button class="back2 tl" data-yback>‹ ${esc(P.plans[P.pi].n)}</button>${yOk.length>1?`<div class="ydots" aria-hidden="true">${yOk.map(y=>`<i data-yd="${y}"></i>`).join('')}</div>`:''}<div class="yps" id="yps">${yOk.map(sl).join('')}</div><div class="yedge"></div></div>`;
+  document.body.classList.add('yrm');yearPager();return}
  document.body.classList.remove('yrm');YEAR=null;
- const yb=ys.filter(y=>O.every(s=>s.e.y!==y||P.closed.includes(s.e.id))).map(y=>{const ss=O.filter(s=>s.e.y===y);return `<button class="yb" data-yr="${y}"><b>${y}</b><span class="mini">${ss.map(s=>`<span class="ms">${[...(s.cont||[]).map(id=>`<i class="${isAn(id)?'a':''} sg"></i>`),...s.cur.map(id=>`<i class="${isAn(id)?'a':''}"></i>`)].join('')||'<em>—</em>'}</span>`).join('')}</span><span class="nn">${ss.reduce((a,s)=>a+s.cur.length,0)} materias</span><svg class="chev" width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l8 6 8-6"/></svg></button>`}).join('');
+ const yb=yOk.map(y=>{const ss=O.filter(s=>s.e.y===y);return `<button class="yb" data-yr="${y}"><b>${y}</b><span class="mini">${ss.map(s=>`<span class="ms">${[...(s.cont||[]).map(id=>`<i class="${isAn(id)?'a':''} sg"></i>`),...s.cur.map(id=>`<i class="${isAn(id)?'a':''}"></i>`)].join('')||'<em>—</em>'}</span>`).join('')}</span><span class="nn">${ss.reduce((a,s)=>a+s.cur.length,0)} materias</span><svg class="chev" width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l8 6 8-6"/></svg></button>`}).join('');
  const inf=P.plans.map((_,i)=>planInfo(i));
  if(OPEN===P.pi){const dn=inf[P.pi].done,p=P.plans[P.pi];document.body.classList.add('yrm');
   $('plan').innerHTML=`<div class="yrv"><button class="back2 tl" data-plback>‹ Mis planes</button><div class="plc plh hd${P.pi===(P.act|0)?' act':''}"><span class="pt2"><b>${esc(p.n)}</b></span><span class="pd">${dn?recTxt(r):'sin terminar · '+gradTxt(r)}</span><svg class="chev" width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l8 6 8-6"/></svg></div>${yb?`<div class="yrs">${yb}</div>`:r.end&&dn?`<div class="yrs"><p class="done0">${r.steps.some(s=>s.ren.length)?'Ya empezaron todos los períodos de este plan. Te quedan estos finales:':'Ya empezaron todos los períodos de este plan.'}</p>${wins(r.steps.filter(s=>s.e.k==='f'),true)}</div>`:''}${dn?`${r.end?`<button class="pill big" data-ext>Agregar ${sigY(r.end)}</button>`:''}${(DOCK=chartPlans(inf,P.pi),'')}`:`<button class="pill on big" data-cont>Seguir armando</button>`}<div class="pla">${P.pi===(P.act|0)?'':'<button class="pill" data-apl>Usar como activo</button>'}</div></div>`;BACT='<button class="pill" data-dpl>Borrar</button>';
@@ -935,9 +951,9 @@ let SW=null,AD=null,SUBV=false;
 const fixP=pid=>{const st=MAIN.steps.find(x=>x.e.id===pid);if(!st)return;P.pl[pid]={...(P.pl[pid]||{}),c:[...st.cur]};const i=MAIN.steps.indexOf(st);for(let k=i+1;k<MAIN.steps.length&&MAIN.steps[k].e.k==='f';k++){const f=MAIN.steps[k];P.fn[f.e.id]=[...f.ren]}};
 const clearAfter=pid=>{const i=MAIN.steps.findIndex(x=>x.e.id===pid);MAIN.steps.slice(i+1).forEach(x=>{if(x.e.k==='f')delete P.fn[x.e.id];else if(P.pl[x.e.id])delete P.pl[x.e.id].c})};
 // Cambio de pantalla como el de la elección de carreras: la saliente se corre un poco y se apaga, la entrante llega un poco de costado y se enciende.
-const OVL=(old,getNew,dir)=>{const r=old.getBoundingClientRect(),gh=old.cloneNode(true);gh.removeAttribute('id');gh.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));
+const OVL=(old,getNew,dir)=>{const r=old.getBoundingClientRect(),gh=old.cloneNode(true);{const q='#back,#next,#today,h1',c=gh.querySelectorAll(q);old.querySelectorAll(q).forEach((x,i)=>{if(!x.offsetParent)c[i].style.display='none'})}gh.removeAttribute('id');gh.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));
  Object.assign(gh.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',margin:'0',pointerEvents:'none',zIndex:'5',transition:'none',transform:''});
- document.body.appendChild(gh);const neu=getNew();if(!neu){gh.remove();return}
+ document.body.appendChild(gh);{const a=old.querySelector('.yps'),c=gh.querySelector('.yps');if(a&&c)c.scrollLeft=a.scrollLeft}const neu=getNew();if(!neu){gh.remove();return}
  Object.assign(neu.style,{transition:'none',transform:`translateX(${dir*36}px)`,opacity:'0'});void neu.offsetWidth;document.documentElement.style.overflowX='hidden';
  requestAnimationFrame(()=>{gh.style.transition='transform .24s cubic-bezier(.4,0,1,1),opacity .24s';gh.style.transform=`translateX(${-dir*36}px)`;gh.style.opacity='0';
   neu.style.transition='transform .26s cubic-bezier(0,0,.2,1) 110ms,opacity .26s 110ms';neu.style.transform='';neu.style.opacity=''});
@@ -1019,7 +1035,7 @@ const tGhost=(el,txt)=>{const r=el.getBoundingClientRect(),cs=getComputedStyle(e
 const srcOf=id=>{const b=document.querySelector(`.ib[data-ed="${id}"]`);if(b)return {box:b,t:b.querySelector('b')};const p=document.querySelector(`[data-ed="${id}"]`);const per=p&&p.closest('.per');return per?{box:per,t:per.querySelector('.ph .t')}:null};
 const MVT='transform .4s cubic-bezier(.3,.7,.2,1),color .4s ease';
 function edOpen(id){const m=MA(),S0=srcOf(id);hideTip();
- const enter=()=>{EDIT=id;SNAP=JSON.stringify({pl:P.pl,fn:P.fn,closed:P.closed});CONF=false};
+ const enter=()=>{if(YEAR!==null)YEAR=+id.slice(0,4);EDIT=id;SNAP=JSON.stringify({pl:P.pl,fn:P.fn,closed:P.closed});CONF=false};
  if(!S0||!S0.t||RMO()){go(enter,1);return}
  const g=tGhost(S0.t),gb=ghost(S0.box,S0.box.getBoundingClientRect());gb.querySelectorAll('*').forEach(x=>x.style.visibility='hidden');S0.box.style.visibility='hidden';
  gb.style.transition=BX+',opacity .3s';requestAnimationFrame(()=>{gb.classList.add('unbox');gb.style.opacity='0'});
@@ -1126,6 +1142,7 @@ document.addEventListener('click',ev=>{const t=ev.target;
  const cmb=t.closest('[data-chm]');if(cmb){CHM=cmb.dataset.chm;all();return}
  const tp=t.closest('[data-tp]');if(tp){showTip(tp);return}else if(!t.closest('#tip'))hideTip();
  const yr=t.closest('[data-yr]');if(yr){const y=+yr.dataset.yr;go(()=>{YEAR=y},1);return}
+ const yd=t.closest('[data-yd]');if(yd){const b=$('yps'),x=b&&b.querySelector(`[data-y="${yd.dataset.yd}"]`);if(x)b.scrollTo({left:x.offsetLeft-b.offsetLeft,behavior:RMO()?'auto':'smooth'});return}
  if(t.closest('[data-yback]')){go(()=>{YEAR=null},-1);return}
  const cbb=t.closest('[data-cbig]');if(cbb){calOpen(cbb.dataset.cbig);return}
  if(t.closest('[data-csmall]')){calClose();return}
