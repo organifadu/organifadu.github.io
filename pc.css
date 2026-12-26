@@ -110,7 +110,7 @@ html.pc.plan #dock .lc{display:flex;flex-direction:column}
 html.pc.plan .pch{flex:none;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:12px}
 html.pc.plan .pch .chm{flex:none}html.pc.plan .pch .chn{margin:6px 4px 0;font-size:14px}
 html.pc.plan .pch .lnl{display:flex;flex-wrap:wrap;gap:4px 6px;margin:0}
-html.pc.plan .pcg{flex:1;min-height:0;overflow:hidden}html.pc.plan .pcg svg{display:block;width:100%;height:100%}
+html.pc.plan .pcg{flex:1;min-height:0}html.pc.plan .pcg svg{display:block;width:100%;height:100%;overflow:visible}
 html.pc.plan .pcg .ax{font-size:12.5px}
 /* un año: los tres períodos uno al lado del otro */
 html.pc.plan .ydots{gap:6px;padding:28px 0 6px;position:static}
